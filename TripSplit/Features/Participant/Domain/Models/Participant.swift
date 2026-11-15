@@ -12,7 +12,7 @@ struct Participant {
     var name: String
     var email: String?
     var createdAt: Date
-    
+
     init(id: UUID = UUID(), name: String, email: String? = nil, createdAt: Date = .now) {
         self.id = id
         self.name = name

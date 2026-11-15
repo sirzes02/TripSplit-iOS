@@ -8,11 +8,7 @@
 import Foundation
 
 enum PreviewData {
-
-    // MARK: - Trips
-
     enum Trips {
-
         static let sanAndres = Trip(
             name: "Vacaciones",
             destination: "San Andrés",
@@ -49,7 +45,7 @@ enum PreviewData {
             sanAndres,
             bogota,
             medellin,
-            europe
+            europe,
         ]
 
         static let empty: [Trip] = []

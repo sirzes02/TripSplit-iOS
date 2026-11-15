@@ -192,6 +192,7 @@
     "SWIFT_COMPILATION_MODE[config=Release]": "wholemodule",
     "SWIFT_EMIT_LOC_STRINGS": "YES",
     "SWIFT_OPTIMIZATION_LEVEL[config=Debug]": "-Onone",
+    "SWIFT_VERSION": "6.0",
     "VALIDATE_PRODUCT[config=Release]": "YES",
   },
   "last-upgrade": "27.2",

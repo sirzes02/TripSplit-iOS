@@ -12,16 +12,16 @@ import SwiftData
 final class TripEntity {
     @Attribute(.unique)
     var id: UUID
-    
+
     var name: String
     var destination: String
     var startDate: Date
     var endDate: Date
     var createdAt: Date
-    
+
     @Relationship(deleteRule: .cascade, inverse: \ParticipantEntity.trip)
     var participants: [ParticipantEntity] = []
-    
+
     init(
         id: UUID = UUID(),
         name: String,

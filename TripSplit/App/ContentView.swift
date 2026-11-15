@@ -9,7 +9,7 @@ import SwiftUI
 
 struct ContentView: View {
     let repository: any TripRepositoryProtocol
-    
+
     var body: some View {
         TripListView(repository: repository)
     }

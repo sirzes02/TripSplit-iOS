@@ -12,12 +12,12 @@ import SwiftData
 final class ParticipantEntity {
     @Attribute(.unique)
     var id: UUID
-    
+
     var name: String
     var email: String?
     var createdAt: Date
     var trip: TripEntity?
-    
+
     init(
         id: UUID = UUID(),
         name: String,

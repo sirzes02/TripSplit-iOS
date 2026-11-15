@@ -1,5 +1,5 @@
 //
-//  TripEntity+Mapping.swift
+//  TripMapper.swift
 //  TripSplit
 //
 //  Created by Santiago Varela on 15/11/26.
@@ -8,7 +8,6 @@
 import Foundation
 
 enum TripMapper {
-
     static func toEntity(
         _ trip: Trip
     ) -> TripEntity {
@@ -35,4 +34,3 @@ enum TripMapper {
         )
     }
 }
-

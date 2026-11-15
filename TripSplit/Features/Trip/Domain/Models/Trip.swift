@@ -14,7 +14,7 @@ struct Trip: Identifiable {
     var startDate: Date
     var endDate: Date
     var createdAt: Date
-    
+
     init(
         id: UUID = UUID(),
         name: String,
