@@ -12,13 +12,18 @@ import SwiftData
 final class DependencyContainer {
     let modelContainer: ModelContainer
     let tripRepository: any TripRepositoryProtocol
+    let participantRepository: any ParticipantRepositoryProtocol
     
     init() throws {
-        let schema = Schema([TripEntity.self])
+        let schema = Schema([TripEntity.self, ParticipantEntity.self])
         let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
         let container = try ModelContainer(for: schema, configurations: [configuration])
         
         self.modelContainer = container
-        self.tripRepository = LocalTripRepository(context: container.mainContext)
+        
+        let context = container.mainContext
+        
+        self.tripRepository = LocalTripRepository(context: context)
+        self.participantRepository = LocalParticipantRepository(context: context)
     }
 }

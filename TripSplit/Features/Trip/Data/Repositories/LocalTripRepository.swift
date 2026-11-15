@@ -24,7 +24,7 @@ final class LocalTripRepository: TripRepositoryProtocol {
         )
         let entities = try context.fetch(descriptor)
         
-        return entities.map { $0.toDomain() }
+        return entities.map { TripMapper.toDomain($0) }
     }
     
     func saveTrip(_ trip: Trip) async throws {
@@ -37,7 +37,7 @@ final class LocalTripRepository: TripRepositoryProtocol {
             existing.startDate = trip.startDate
             existing.endDate = trip.endDate
         } else {
-            let entity = TripEntity(from: trip)
+            let entity = TripMapper.toEntity(trip)
             context.insert(entity)
         }
         
@@ -49,7 +49,7 @@ final class LocalTripRepository: TripRepositoryProtocol {
         let entities = try context.fetch(descriptor)
         
         guard let entity = entities.first(where: { $0.id == id }) else {
-            return
+            throw RepositoryError.notFound
         }
         
         context.delete(entity)

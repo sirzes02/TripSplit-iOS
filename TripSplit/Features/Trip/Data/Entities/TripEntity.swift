@@ -19,6 +19,9 @@ final class TripEntity {
     var endDate: Date
     var createdAt: Date
     
+    @Relationship(deleteRule: .cascade, inverse: \ParticipantEntity.trip)
+    var participants: [ParticipantEntity] = []
+    
     init(
         id: UUID = UUID(),
         name: String,
