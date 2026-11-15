@@ -6,12 +6,29 @@
 //
 
 import SwiftUI
+import SwiftData
 
 @main
+@MainActor
 struct TripSplitApp: App {
+    private let dependencies: DependencyContainer
+    
+    init() {
+        do {
+            dependencies = try DependencyContainer()
+        } catch {
+            fatalError("failed to initialize dependencies: \(error)")
+        }
+    }
+    
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .environment(
+                    \.modelContext,
+                     dependencies.modelContainer.mainContext
+                )
         }
+        .modelContainer(dependencies.modelContainer)
     }
 }
