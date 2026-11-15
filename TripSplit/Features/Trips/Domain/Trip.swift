@@ -13,7 +13,7 @@ struct Trip: Identifiable {
     var destination: String
     var startDate: Date
     var endDate: Date
-    var createdAt: Date = .now
+    var createdAt: Date
     
     init(
         id: UUID = UUID(),
@@ -21,7 +21,7 @@ struct Trip: Identifiable {
         destination: String,
         startDate: Date,
         endDate: Date,
-        createdAt: Date
+        createdAt: Date = .now
     ) {
         self.id = id
         self.name = name

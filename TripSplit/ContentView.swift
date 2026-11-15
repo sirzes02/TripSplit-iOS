@@ -8,17 +8,17 @@
 import SwiftUI
 
 struct ContentView: View {
+    let repository: any TripRepositoryProtocol
+    
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
-        }
-        .padding()
+        TripListView(repository: repository)
     }
 }
 
 #Preview {
-    ContentView()
+    ContentView(
+        repository: MockTripRepository(
+            trips: PreviewData.Trips.all
+        )
+    )
 }

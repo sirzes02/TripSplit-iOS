@@ -23,7 +23,7 @@ struct TripSplitApp: App {
     
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ContentView(repository: dependencies.tripRepository)
                 .environment(
                     \.modelContext,
                      dependencies.modelContainer.mainContext
