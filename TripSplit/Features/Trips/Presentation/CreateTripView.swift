@@ -25,27 +25,27 @@ struct CreateTripView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Información del viaje") {
-                    TextField("Nombre del viaje", text: $name)
-                    TextField("Destino", text: $destination)
+                Section("trips.create.tripInformation") {
+                    TextField("trips.create.tripName", text: $name)
+                    TextField("trips.create.tripDestination", text: $destination)
                 }
                 
-                Section("Fechas") {
-                    DatePicker("Fecha de inicio", selection: $startDate, displayedComponents: .date)
-                    DatePicker("Fecha de finalización", selection: $startDate, in: startDate..., displayedComponents: .date)
+                Section("trips.create.tripDates") {
+                    DatePicker("trips.create.startDateTrip", selection: $startDate, displayedComponents: .date)
+                    DatePicker("trips.create.endDateTrip", selection: $startDate, in: startDate..., displayedComponents: .date)
                 }
             }
-            .navigationTitle("Nuevo viaje")
+            .navigationTitle("trips.create.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancelar") {
+                    Button("general.alert.cancel") {
                         dissmis()
                     }
                 }
                 
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Guardar") {
+                    Button("general.alert.save") {
                         Task {
                             let trip = Trip(
                                 name: name.trimmingCharacters(in: .whitespacesAndNewlines),

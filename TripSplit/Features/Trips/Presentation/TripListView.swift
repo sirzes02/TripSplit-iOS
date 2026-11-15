@@ -19,14 +19,14 @@ struct TripListView: View {
         NavigationStack {
             Group {
                 if viewModel.isLoading {
-                    ProgressView("Cargando viajes...")
+                    ProgressView("trips.list.loading")
                 } else if viewModel.trips.isEmpty{
                     emptyState
                 } else {
                     tripList
                 }
             }
-            .navigationTitle("Mis viajes")
+            .navigationTitle("trips.list.title")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
@@ -51,7 +51,7 @@ struct TripListView: View {
                     set: { if !$0 { viewModel.errorMessage = nil } }
                 )
             ) {
-                Button("Aceptar", role: .cancel) {
+                Button("trips.list.title", role: .cancel) {
                     viewModel.errorMessage = nil
                 }
             } message: {
@@ -62,11 +62,11 @@ struct TripListView: View {
     
     private var emptyState: some View {
         ContentUnavailableView {
-            Label("Todavía no tienes viajes", systemImage: "airplane")
+            Label("trips.list.empty.title", systemImage: "airplane")
         } description: {
-            Text("Crea un viaje y empieza a organizar los gastos con tus amigos.")
+            Text("trips.list.empty.description")
         } actions: {
-            Button("Crear mi primer viaje") {
+            Button("trips.list.empty.create") {
                 showingCreateTrip = true
             }
             .buttonStyle(.borderedProminent)
@@ -100,7 +100,7 @@ struct TripListView: View {
                             await viewModel.deleteTrip(trip)
                         }
                     } label: {
-                        Label("Eliminar", systemImage: "trash")
+                        Label("general.alert.delete", systemImage: "trash")
                     }
                 }
             }
