@@ -46,6 +46,15 @@ final class TripViewModel {
         }
     }
 
+    func updateTrip(_ trip: Trip) async {
+        do {
+            try await repository.saveTrip(trip)
+            await loadTrips()
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
     func deleteTrip(_ trip: Trip) async {
         do {
             try await repository.deleteTrip(id: trip.id)

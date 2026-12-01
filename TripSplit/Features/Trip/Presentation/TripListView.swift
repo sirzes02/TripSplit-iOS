@@ -10,8 +10,10 @@ import SwiftUI
 struct TripListView: View {
     @State private var viewModel: TripViewModel
     @State private var showingCreateTrip: Bool = false
+    private let repository: any TripRepositoryProtocol
 
     init(repository: any TripRepositoryProtocol) {
+        self.repository = repository
         _viewModel = State(initialValue: TripViewModel(repository: repository))
     }
 
@@ -36,10 +38,15 @@ struct TripListView: View {
                     }
                 }
             }
-            .sheet(isPresented: $showingCreateTrip) {
-                CreateTripView { trip in
-                    await viewModel.createTrip(trip)
+            .sheet(
+                isPresented: $showingCreateTrip,
+                onDismiss: {
+                    Task {
+                        await viewModel.loadTrips()
+                    }
                 }
+            ) {
+                TripFormView(repository: repository)
             }
             .task {
                 await viewModel.loadTrips()
@@ -81,8 +88,7 @@ struct TripListView: View {
         List {
             ForEach(viewModel.trips) { trip in
                 NavigationLink {
-                    Text(trip.name)
-                        .navigationTitle(trip.name)
+                    TripDetailView(trip: trip, repository: repository)
                 } label: {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(trip.name)
