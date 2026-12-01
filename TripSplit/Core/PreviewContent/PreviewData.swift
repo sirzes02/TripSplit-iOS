@@ -52,6 +52,32 @@ enum PreviewData {
         static let single: [Trip] = [sanAndres]
     }
 
+    enum Participants {
+        static let santiago = Participant(
+            name: "Santiago",
+            email: "santiago@example.com"
+        )
+
+        static let laura = Participant(
+            name: "Laura",
+            email: "laura@example.com"
+        )
+
+        static let andres = Participant(
+            name: "Andrés",
+            email: "andres@example.com"
+        )
+
+        static let all: [Participant] = [
+            santiago,
+            laura,
+            andres,
+        ]
+
+        static let empty: [Participant] = []
+        static let single: [Participant] = [santiago]
+    }
+
     // MARK: - Date Helpers
 
     private static func date(

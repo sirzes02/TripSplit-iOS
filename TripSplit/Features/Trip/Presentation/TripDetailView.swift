@@ -4,11 +4,17 @@ struct TripDetailView: View {
     @State private var trip: Trip
     @State private var showingEditTrip = false
 
-    private let repository: any TripRepositoryProtocol
+    private let tripRepository: any TripRepositoryProtocol
+    private let participantRepository: any ParticipantRepositoryProtocol
 
-    init(trip: Trip, repository: any TripRepositoryProtocol) {
+    init(
+        trip: Trip,
+        tripRepository: any TripRepositoryProtocol,
+        participantRepository: any ParticipantRepositoryProtocol
+    ) {
         _trip = State(initialValue: trip)
-        self.repository = repository
+        self.tripRepository = tripRepository
+        self.participantRepository = participantRepository
     }
 
     var body: some View {
@@ -28,6 +34,15 @@ struct TripDetailView: View {
                     value: trip.endDate.formattedDate()
                 )
             }
+
+            Section("participants.list.title") {
+                NavigationLink("participants.list.open") {
+                    ParticipantListView(
+                        tripId: trip.id,
+                        repository: participantRepository
+                    )
+                }
+            }
         }
         .navigationTitle(trip.name)
         .toolbar {
@@ -42,7 +57,7 @@ struct TripDetailView: View {
         .sheet(isPresented: $showingEditTrip) {
             TripFormView(
                 trip: trip,
-                repository: repository,
+                repository: tripRepository,
                 onSaved: { updatedTrip in
                     trip = updatedTrip
                 }
@@ -55,7 +70,13 @@ struct TripDetailView: View {
     NavigationStack {
         TripDetailView(
             trip: PreviewData.Trips.sanAndres,
-            repository: MockTripRepository(trips: PreviewData.Trips.all)
+            tripRepository: MockTripRepository(
+                trips: PreviewData.Trips.all
+            ),
+            participantRepository: MockParticipantRepository(
+                participants: PreviewData.Participants.all,
+                tripId: PreviewData.Trips.sanAndres.id
+            )
         )
     }
 }

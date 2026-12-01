@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct Participant {
+struct Participant: Identifiable {
     var id: UUID
     var name: String
     var email: String?

@@ -24,11 +24,16 @@ final class ParticipantViewModel {
 
     func loadParticipants(for tripID: UUID) async {
         isLoading = true
-        errorMessage = nil
 
         defer {
             isLoading = false
         }
+
+        await refreshParticipants(for: tripID)
+    }
+
+    func refreshParticipants(for tripID: UUID) async {
+        errorMessage = nil
 
         do {
             participants = try await repository.fetchParticipants(tripId: tripID)
@@ -63,10 +68,10 @@ final class ParticipantViewModel {
         }
     }
 
-    func deleteParticipant(id: UUID, from tripID: UUID) async {
+    func deleteParticipant(id: UUID, from _: UUID) async {
         do {
             try await repository.deleteParticipant(id: id)
-            await loadParticipants(for: tripID)
+            participants.removeAll { $0.id == id }
         } catch {
             errorMessage = error.localizedDescription
         }

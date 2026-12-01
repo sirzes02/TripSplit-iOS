@@ -8,17 +8,25 @@
 import SwiftUI
 
 struct ContentView: View {
-    let repository: any TripRepositoryProtocol
+    let tripRepository: any TripRepositoryProtocol
+    let participantRepository: any ParticipantRepositoryProtocol
 
     var body: some View {
-        TripListView(repository: repository)
+        TripListView(
+            tripRepository: tripRepository,
+            participantRepository: participantRepository
+        )
     }
 }
 
-#Preview {
+#Preview("Content") {
     ContentView(
-        repository: MockTripRepository(
+        tripRepository: MockTripRepository(
             trips: PreviewData.Trips.all
+        ),
+        participantRepository: MockParticipantRepository(
+            participants: PreviewData.Participants.all,
+            tripId: PreviewData.Trips.sanAndres.id
         )
     )
 }
