@@ -14,6 +14,15 @@ git config core.hooksPath scripts/hooks
 
 The hook runs SwiftFormat and SwiftLint before each commit. SwiftFormat applies formatting automatically and stages the formatted Swift files. If SwiftLint reports errors, the commit is stopped; fix the reported issues and try again.
 
+The commit message is also validated. Use the Conventional Commits format:
+
+```text
+type: short description
+type(scope): short description
+```
+
+Allowed types are `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, and `revert`. For example: `feat(expenses): add shared expense tracking`.
+
 You can also run both tools manually at any time:
 
 ```sh
