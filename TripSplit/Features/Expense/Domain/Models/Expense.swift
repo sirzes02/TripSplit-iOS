@@ -17,7 +17,7 @@ struct Expense: Identifiable {
     var occurredAt: Date
     var createdAt: Date
     var shares: [ExpenseShare]
-    
+
     init(
         id: UUID = UUID(),
         tripId: UUID,
@@ -28,8 +28,7 @@ struct Expense: Identifiable {
         occurredAt: Date = .now,
         createdAt: Date = .now,
         shares: [ExpenseShare] = []
-    )
-    {
+    ) {
         self.id = id
         self.tripId = tripId
         self.description = description

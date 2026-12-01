@@ -13,7 +13,7 @@ enum ExpenseMapper {
         guard let tripId = entity.trip?.id, let paidByParticipantId = entity.paidBy?.id else {
             return nil
         }
-        
+
         return Expense(
             id: entity.id,
             tripId: tripId,
@@ -26,7 +26,7 @@ enum ExpenseMapper {
             shares: entity.shares.compactMap(ExpenseShareMapper.toDomain)
         )
     }
-    
+
     static func toEntity(
         _ expense: Expense,
         trip: TripEntity,
@@ -42,7 +42,7 @@ enum ExpenseMapper {
             trip: trip,
             paidBy: paidBy
         )
-        
+
         entity.shares = expense.shares.map { share in
             ExpenseShareMapper.toEntity(
                 share,
@@ -50,7 +50,7 @@ enum ExpenseMapper {
                 participant: trip.participants.first { $0.id == share.participantId }
             )
         }
-        
+
         return entity
     }
 }

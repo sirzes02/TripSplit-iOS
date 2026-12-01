@@ -15,14 +15,14 @@ struct ExpenseShare: Identifiable {
     var shareBasisPoints: Int
     /// Final import assigned, save in minimun currency value
     var amountOwedCents: Int
-    
+
     init(
         id: UUID = UUID(),
         expenseId: UUID,
         participantId: UUID,
         shareBasisPoints: Int,
-        amountOwedCents: Int)
-    {
+        amountOwedCents: Int
+    ) {
         self.id = id
         self.expenseId = expenseId
         self.participantId = participantId

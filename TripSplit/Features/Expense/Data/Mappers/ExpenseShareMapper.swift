@@ -11,10 +11,10 @@ enum ExpenseShareMapper {
         guard
             let expenseId = entity.expense?.id,
             let participantId = entity.participant?.id
-                else {
+        else {
             return nil
         }
-        
+
         return ExpenseShare(
             id: entity.id,
             expenseId: expenseId,
@@ -23,7 +23,7 @@ enum ExpenseShareMapper {
             amountOwedCents: entity.amountOwedCents
         )
     }
-    
+
     static func toEntity(
         _ share: ExpenseShare,
         expense: ExpenseEntity,

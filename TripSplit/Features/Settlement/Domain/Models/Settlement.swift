@@ -36,4 +36,4 @@ struct Settlement: Identifiable {
         self.paidAt = paidAt
         self.note = note
     }
-
+}

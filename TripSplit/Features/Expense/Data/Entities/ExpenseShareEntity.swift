@@ -12,13 +12,13 @@ import SwiftData
 final class ExpenseShareEntity {
     @Attribute(.unique)
     var id: UUID
-    
+
     var shareBasisPoints: Int
     var amountOwedCents: Int
-    
+
     var expense: ExpenseEntity?
     var participant: ParticipantEntity?
-    
+
     init(
         id: UUID = UUID(),
         shareBasisPoints: Int,

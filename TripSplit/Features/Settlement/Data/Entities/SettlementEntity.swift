@@ -12,16 +12,16 @@ import SwiftData
 final class SettlementEntity {
     @Attribute(.unique)
     var id: UUID
-    
+
     var amountCents: Int
     var currencyCode: String
     var paidAt: Date
     var note: String?
-    
+
     var trip: TripEntity?
     var fromParticipant: ParticipantEntity?
     var toParticipant: ParticipantEntity?
-    
+
     init(
         id: UUID = UUID(),
         amountCents: Int,

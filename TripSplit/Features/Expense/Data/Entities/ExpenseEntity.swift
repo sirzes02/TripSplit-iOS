@@ -12,19 +12,19 @@ import SwiftData
 final class ExpenseEntity {
     @Attribute(.unique)
     var id: UUID
-    
+
     var descriptionText: String
     var amountCents: Int
     var currencyCode: String
     var occurredAt: Date
     var createdAt: Date
-    
+
     var trip: TripEntity?
     var paidBy: ParticipantEntity?
-    
+
     @Relationship(deleteRule: .cascade, inverse: \ExpenseShareEntity.expense)
     var shares: [ExpenseShareEntity] = []
-    
+
     init(
         id: UUID = UUID(),
         descriptionText: String,

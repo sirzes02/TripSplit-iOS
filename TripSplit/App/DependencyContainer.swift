@@ -19,7 +19,7 @@ final class DependencyContainer {
             TripEntity.self,
             ParticipantEntity.self,
             ExpenseEntity.self,
-            ExpenseShareEntity.self
+            ExpenseShareEntity.self,
         ])
         let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
         let container = try ModelContainer(for: schema, configurations: [configuration])

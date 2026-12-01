@@ -26,33 +26,32 @@ final class LocalSettlementRepository: SettlementRepositoryProtocol {
     }
 
     func saveSettlement(_ settlement: Settlement) async throws {
+        let tripId = settlement.tripId
+        let settlementId = settlement.id
         let tripDescriptor = FetchDescriptor<TripEntity>(
-            predicate: #Predicate { $0.id == settlement.tripId }
+            predicate: #Predicate { $0.id == tripId }
         )
 
-        guard let trip = try context.fetch(tripDescriptor).first else {
-            throw RepositoryError.notFound
-        }
-
-        guard
-            let fromParticipant = trip.participants.first(where: {
-                $0.id == settlement.fromParticipantId
-            }),
-            let toParticipant = trip.participants.first(where: {
-                $0.id == settlement.toParticipantId
-            })
+        guard let trip = try context.fetch(tripDescriptor).first,
+              let fromParticipant = trip.participants.first(where: {
+                  $0.id == settlement.fromParticipantId
+              }),
+              let toParticipant = trip.participants.first(where: {
+                  $0.id == settlement.toParticipantId
+              })
         else {
             throw RepositoryError.notFound
         }
 
-        let descriptor = FetchDescriptor<SettlementEntity>(
-            predicate: #Predicate { $0.id == settlement.id }
+        let settlementDescriptor = FetchDescriptor<SettlementEntity>(
+            predicate: #Predicate { $0.id == settlementId }
         )
 
         let entity: SettlementEntity
 
-        if let existing = try context.fetch(descriptor).first {
+        if let existing = try context.fetch(settlementDescriptor).first {
             entity = existing
+            entity.trip = trip
             entity.amountCents = settlement.amountCents
             entity.currencyCode = settlement.currencyCode
             entity.paidAt = settlement.paidAt

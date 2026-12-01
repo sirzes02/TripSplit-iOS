@@ -1,0 +1,20 @@
+#!/bin/sh
+
+set -eu
+
+PROJECT_ROOT="$(git rev-parse --show-toplevel)"
+cd "$PROJECT_ROOT"
+
+echo "🎨 Running SwiftFormat..."
+swiftformat .
+
+echo "📦 Staging formatted Swift files..."
+git add -- '*.swift'
+
+echo "🔍 Running SwiftLint..."
+if ! swiftlint lint; then
+    echo "❌ SwiftLint found errors. Fix them and try committing again."
+    exit 1
+fi
+
+echo "✅ SwiftFormat and SwiftLint passed."

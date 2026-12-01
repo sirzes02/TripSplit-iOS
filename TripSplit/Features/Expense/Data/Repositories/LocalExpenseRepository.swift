@@ -26,15 +26,14 @@ final class LocalExpenseRepository: ExpenseRepositoryProtocol {
     }
 
     func saveExpense(_ expense: Expense) async throws {
+        let tripId = expense.tripId
+        let expenseId = expense.id
+
         let tripDescriptor = FetchDescriptor<TripEntity>(
-            predicate: #Predicate { $0.id == expense.tripId }
+            predicate: #Predicate { $0.id == tripId }
         )
 
-        guard let trip = try context.fetch(tripDescriptor).first else {
-            throw RepositoryError.notFound
-        }
-
-        guard let payer = trip.participants.first(where: {
+        guard let trip = try context.fetch(tripDescriptor).first, let payer = trip.participants.first(where: {
             $0.id == expense.paidByParticipantId
         }) else {
             throw RepositoryError.notFound
@@ -42,7 +41,7 @@ final class LocalExpenseRepository: ExpenseRepositoryProtocol {
 
         if let existing = try context.fetch(
             FetchDescriptor<ExpenseEntity>(
-                predicate: #Predicate { $0.id == expense.id }
+                predicate: #Predicate { $0.id == expenseId }
             )
         ).first {
             existing.descriptionText = expense.description
