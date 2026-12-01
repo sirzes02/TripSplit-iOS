@@ -15,7 +15,12 @@ final class DependencyContainer {
     let participantRepository: any ParticipantRepositoryProtocol
 
     init() throws {
-        let schema = Schema([TripEntity.self, ParticipantEntity.self])
+        let schema = Schema([
+            TripEntity.self,
+            ParticipantEntity.self,
+            ExpenseEntity.self,
+            ExpenseShareEntity.self
+        ])
         let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
         let container = try ModelContainer(for: schema, configurations: [configuration])
 
