@@ -1,0 +1,32 @@
+name: iOS CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  test:
+    runs-on: xcode-27
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install SwiftFormat and SwiftLint
+        run: brew install swiftformat swiftlint
+
+      - name: Check Swift formatting
+        run: swiftformat --lint .
+
+      - name: Run SwiftLint
+        run: swiftlint lint
+
+      - name: Run unit tests
+        run: >-
+          xcodebuild test
+          -project TripSplit.xcodeproj
+          -scheme TripSplit
+          -destination 'platform=iOS Simulator,name=iPhone Duo,OS=27.1'
+          CODE_SIGNING_ALLOWED=NO

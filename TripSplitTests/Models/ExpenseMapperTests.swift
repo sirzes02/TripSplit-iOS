@@ -75,6 +75,7 @@ final class ExpenseShareMapperTests: XCTestCase {
         let trip = TripMapper.toEntity(TestData.trip)
         let participant = ParticipantMapper.toEntity(TestData.participant, trip: trip)
         let expense = ExpenseEntity(
+            id: TestData.expense.id,
             descriptionText: "Dinner",
             amountCents: 12000,
             currencyCode: "COP",
