@@ -16,6 +16,7 @@ struct Expense: Identifiable {
     var paidByParticipantId: UUID
     var occurredAt: Date
     var createdAt: Date
+    var receiptAttachmentId: UUID?
     var shares: [ExpenseShare]
 
     init(
@@ -27,6 +28,7 @@ struct Expense: Identifiable {
         paidByParticipantId: UUID,
         occurredAt: Date = .now,
         createdAt: Date = .now,
+        receiptAttachmentId: UUID? = nil,
         shares: [ExpenseShare] = []
     ) {
         self.id = id
@@ -37,6 +39,7 @@ struct Expense: Identifiable {
         self.paidByParticipantId = paidByParticipantId
         self.occurredAt = occurredAt
         self.createdAt = createdAt
+        self.receiptAttachmentId = receiptAttachmentId
         self.shares = shares
     }
 }

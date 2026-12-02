@@ -94,6 +94,7 @@ final class TripViewModelTests: XCTestCase {
         ]
 
         let sut = TripViewModel(repository: repository)
+        await sut.loadTrips()
 
         await sut.deleteTrip(TestData.trip)
 

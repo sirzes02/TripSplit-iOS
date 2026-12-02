@@ -110,6 +110,40 @@
         }
       }
     },
+    "participants.delete.confirmation.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This participant will be removed from the trip."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este participante se eliminará del viaje."
+          }
+        }
+      }
+    },
+    "participants.delete.confirmation.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete participant?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar participante?"
+          }
+        }
+      }
+    },
     "participants.for.email" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -276,40 +310,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aún no hay participantes"
-          }
-        }
-      }
-    },
-    "participants.delete.confirmation.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete participant?"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Eliminar participante?"
-          }
-        }
-      }
-    },
-    "participants.delete.confirmation.message" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This participant will be removed from the trip."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este participante se eliminará del viaje."
           }
         }
       }
@@ -484,19 +484,19 @@
         }
       }
     },
-    "trips.edit.title" : {
+    "trips.delete.confirmation.message" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Edit Trip"
+            "value" : "This trip and its associated information will be removed."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Editar Viaje"
+            "value" : "Este viaje y su información asociada se eliminarán."
           }
         }
       }
@@ -518,19 +518,19 @@
         }
       }
     },
-    "trips.delete.confirmation.message" : {
+    "trips.edit.title" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This trip and its associated information will be removed."
+            "value" : "Edit Trip"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este viaje y su información asociada se eliminarán."
+            "value" : "Editar Viaje"
           }
         }
       }
@@ -616,6 +616,77 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mis Viajes"
+          }
+        }
+      }
+    },
+    "TripSplit" : {
+
+    },
+    "welcome.signIn" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar sesión"
+          }
+        }
+      }
+    },
+    "welcome.signIn.disabledHint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in is not available yet"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar sesión todavía no está disponible"
+          }
+        }
+      }
+    },
+    "welcome.start" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get started"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comenzar"
+          }
+        }
+      }
+    },
+    "welcome.tagline" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Travel, share,\nand split expenses"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viaja, comparte\ny divide gastos"
           }
         }
       }

@@ -22,6 +22,9 @@ final class ExpenseEntity {
     var trip: TripEntity?
     var paidBy: ParticipantEntity?
 
+    @Relationship(deleteRule: .cascade, inverse: \ExpenseAttachmentEntity.expense)
+    var receiptAttachment: ExpenseAttachmentEntity?
+
     @Relationship(deleteRule: .cascade, inverse: \ExpenseShareEntity.expense)
     var shares: [ExpenseShareEntity] = []
 

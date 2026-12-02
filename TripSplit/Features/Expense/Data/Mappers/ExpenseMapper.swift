@@ -23,6 +23,7 @@ enum ExpenseMapper {
             paidByParticipantId: paidByParticipantId,
             occurredAt: entity.occurredAt,
             createdAt: entity.createdAt,
+            receiptAttachmentId: entity.receiptAttachment?.id,
             shares: entity.shares.compactMap(ExpenseShareMapper.toDomain)
         )
     }
