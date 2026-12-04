@@ -18,6 +18,7 @@ final class MockParticipantRepository: ParticipantRepositoryProtocol {
     var deleteError: Error?
 
     private(set) var fetchCallCount = 0
+    private(set) var fetchParticipantCountsCallCount = 0
     private(set) var addCallCount = 0
     private(set) var updateCallCount = 0
     private(set) var deleteCallCount = 0
@@ -30,6 +31,20 @@ final class MockParticipantRepository: ParticipantRepositoryProtocol {
         }
 
         return participants[tripId, default: []]
+    }
+
+    func fetchParticipantCounts(for tripIds: Set<UUID>) async throws -> [UUID: Int] {
+        fetchParticipantCountsCallCount += 1
+
+        if let fetchError {
+            throw fetchError
+        }
+
+        return tripIds.reduce(
+            into: Dictionary(uniqueKeysWithValues: tripIds.map { ($0, 0) })
+        ) { counts, tripId in
+            counts[tripId] = participants[tripId, default: []].count
+        }
     }
 
     func addParticipant(

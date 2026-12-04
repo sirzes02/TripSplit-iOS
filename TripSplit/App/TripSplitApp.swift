@@ -1,35 +1,112 @@
-//
-//  TripSplitApp.swift
-//  TripSplit
-//
-//  Created by Santiago Varela on 15/11/26.
-//
-
 import SwiftData
 import SwiftUI
 
 @main
 @MainActor
 struct TripSplitApp: App {
-    private let dependencies: DependencyContainer
+    var body: some Scene {
+        WindowGroup {
+            AppBootstrapView()
+        }
+    }
+}
 
-    init() {
-        do {
-            dependencies = try DependencyContainer()
-        } catch {
-            fatalError("failed to initialize dependencies: \(error)")
+@MainActor
+private struct AppBootstrapView: View {
+    @State private var dependencyContainer: DependencyContainer?
+    @State private var startupError: StartupError?
+
+    var body: some View {
+        Group {
+            if let dependencyContainer {
+                ContentView()
+                    .environment(
+                        \.appDependencies,
+                        dependencyContainer.appDependencies
+                    )
+                    .environment(
+                        \.modelContext,
+                        dependencyContainer.modelContainer.mainContext
+                    )
+                    .modelContainer(dependencyContainer.modelContainer)
+            } else if let startupError {
+                StartupFailureView(
+                    technicalDetails: startupError.technicalDetails,
+                    onRetry: initializeDependencies
+                )
+            } else {
+                ProgressView("Starting TripSplit")
+                    .controlSize(.large)
+                    .tint(.tripSplitBlue)
+            }
+        }
+        .task {
+            initializeDependenciesIfNeeded()
         }
     }
 
-    var body: some Scene {
-        WindowGroup {
-            ContentView()
-                .environment(\.appDependencies, dependencies.appDependencies)
-                .environment(
-                    \.modelContext,
-                    dependencies.modelContainer.mainContext
-                )
+    private func initializeDependenciesIfNeeded() {
+        guard dependencyContainer == nil, startupError == nil else {
+            return
         }
-        .modelContainer(dependencies.modelContainer)
+
+        initializeDependencies()
+    }
+
+    private func initializeDependencies() {
+        startupError = nil
+
+        do {
+            dependencyContainer = try DependencyContainer()
+        } catch {
+            dependencyContainer = nil
+            startupError = StartupError(error: error)
+        }
+    }
+}
+
+private struct StartupError {
+    let technicalDetails: String?
+
+    init(error: Error) {
+        #if DEBUG
+            technicalDetails = String(reflecting: error)
+        #else
+            technicalDetails = nil
+        #endif
+    }
+}
+
+private struct StartupFailureView: View {
+    let technicalDetails: String?
+    let onRetry: () -> Void
+
+    var body: some View {
+        ZStack {
+            TripSplitScreenBackground()
+
+            ContentUnavailableView {
+                Label(
+                    "Unable to start TripSplit",
+                    systemImage: "externaldrive.badge.exclamationmark"
+                )
+            } description: {
+                Text("Your local data is temporarily unavailable. Try again.")
+            } actions: {
+                Button("Try again", action: onRetry)
+                    .buttonStyle(.borderedProminent)
+                    .tint(Color.tripSplitBlue)
+
+                #if DEBUG
+                    if let technicalDetails {
+                        Text(technicalDetails)
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                            .textSelection(.enabled)
+                            .padding(.top, 8)
+                    }
+                #endif
+            }
+        }
     }
 }

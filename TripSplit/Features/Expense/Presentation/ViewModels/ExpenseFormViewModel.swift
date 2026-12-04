@@ -149,7 +149,10 @@ final class ExpenseFormViewModel {
             try await repository.saveExpense(expense, receiptData: jpegData)
             return true
         } catch {
-            errorMessage = String(localized: "expenses.error.save")
+            errorMessage = AppErrorMessage.userMessage(
+                for: error,
+                key: .expensesSave
+            )
             return false
         }
     }

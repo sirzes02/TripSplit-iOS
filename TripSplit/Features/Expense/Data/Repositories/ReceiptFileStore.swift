@@ -11,6 +11,7 @@ protocol ReceiptFileStore {
     func save(_ data: Data, id: UUID) throws
     func load(id: UUID) throws -> Data
     func delete(id: UUID) throws
+    func removeOrphanedFiles(excluding ids: Set<UUID>) throws
 }
 
 struct LocalReceiptFileStore: ReceiptFileStore {
@@ -46,6 +47,21 @@ struct LocalReceiptFileStore: ReceiptFileStore {
 
         if fileManager.fileExists(atPath: url.path) {
             try fileManager.removeItem(at: url)
+        }
+    }
+
+    func removeOrphanedFiles(excluding ids: Set<UUID>) throws {
+        let directory = try receiptsDirectory
+        let files = try fileManager.contentsOfDirectory(
+            at: directory,
+            includingPropertiesForKeys: nil
+        )
+
+        for file in files where file.pathExtension.lowercased() == "jpg" {
+            let fileId = UUID(uuidString: file.deletingPathExtension().lastPathComponent)
+            if let fileId, !ids.contains(fileId) {
+                try fileManager.removeItem(at: file)
+            }
         }
     }
 

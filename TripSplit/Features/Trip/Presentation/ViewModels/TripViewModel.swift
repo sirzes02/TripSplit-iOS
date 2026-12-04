@@ -60,7 +60,10 @@ final class TripViewModel {
             trips.removeAll { $0.id == trip.id }
             participantCounts[trip.id] = nil
         } catch {
-            errorMessage = error.localizedDescription
+            errorMessage = AppErrorMessage.userMessage(
+                for: error,
+                key: .tripsDelete
+            )
         }
     }
 
@@ -83,7 +86,10 @@ final class TripViewModel {
         } catch is CancellationError {
             return
         } catch {
-            errorMessage = error.localizedDescription
+            errorMessage = AppErrorMessage.userMessage(
+                for: error,
+                key: .tripsLoad
+            )
         }
     }
 
@@ -93,26 +99,20 @@ final class TripViewModel {
             return
         }
 
-        var counts: [UUID: Int] = [:]
-        var firstError: Error?
-
-        for trip in trips {
-            do {
-                let participants = try await participantRepository.fetchParticipants(
-                    tripId: trip.id
-                )
-                counts[trip.id] = participants.count
-            } catch is CancellationError {
-                return
-            } catch {
-                counts[trip.id] = 0
-                firstError = firstError ?? error
-            }
-        }
-
-        participantCounts = counts
-        if let firstError {
-            errorMessage = firstError.localizedDescription
+        do {
+            participantCounts = try await participantRepository.fetchParticipantCounts(
+                for: Set(trips.map(\.id))
+            )
+        } catch is CancellationError {
+            return
+        } catch {
+            participantCounts = Dictionary(
+                uniqueKeysWithValues: trips.map { ($0.id, 0) }
+            )
+            errorMessage = AppErrorMessage.userMessage(
+                for: error,
+                key: .tripsLoad
+            )
         }
     }
 
@@ -129,7 +129,10 @@ final class TripViewModel {
         } catch is CancellationError {
             return false
         } catch {
-            errorMessage = error.localizedDescription
+            errorMessage = AppErrorMessage.userMessage(
+                for: error,
+                key: .tripsSave
+            )
             return false
         }
     }

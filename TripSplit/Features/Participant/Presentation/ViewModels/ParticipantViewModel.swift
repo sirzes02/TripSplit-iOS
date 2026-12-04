@@ -48,7 +48,10 @@ final class ParticipantViewModel {
         } catch is CancellationError {
             return false
         } catch {
-            errorMessage = error.localizedDescription
+            errorMessage = AppErrorMessage.userMessage(
+                for: error,
+                key: .participantsSave
+            )
             return false
         }
     }
@@ -65,7 +68,10 @@ final class ParticipantViewModel {
         } catch is CancellationError {
             return false
         } catch {
-            errorMessage = error.localizedDescription
+            errorMessage = AppErrorMessage.userMessage(
+                for: error,
+                key: .participantsSave
+            )
             return false
         }
     }
@@ -77,7 +83,10 @@ final class ParticipantViewModel {
         } catch is CancellationError {
             return
         } catch {
-            errorMessage = error.localizedDescription
+            errorMessage = AppErrorMessage.userMessage(
+                for: error,
+                key: .participantsDelete
+            )
         }
     }
 
@@ -99,7 +108,10 @@ final class ParticipantViewModel {
         } catch is CancellationError {
             return false
         } catch {
-            errorMessage = error.localizedDescription
+            errorMessage = AppErrorMessage.userMessage(
+                for: error,
+                key: .participantsLoad
+            )
             return false
         }
     }

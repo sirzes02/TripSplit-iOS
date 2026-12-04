@@ -30,6 +30,21 @@ final class LocalParticipantRepository: ParticipantRepositoryProtocol {
         return entities.map { ParticipantMapper.toDomain($0) }
     }
 
+    func fetchParticipantCounts(for tripIds: Set<UUID>) async throws -> [UUID: Int] {
+        guard !tripIds.isEmpty else { return [:] }
+
+        let entities = try context.fetch(FetchDescriptor<ParticipantEntity>())
+        return entities.reduce(
+            into: Dictionary(uniqueKeysWithValues: tripIds.map { ($0, 0) })
+        ) { counts, participant in
+            guard let tripId = participant.trip?.id, tripIds.contains(tripId) else {
+                return
+            }
+
+            counts[tripId, default: 0] += 1
+        }
+    }
+
     func addParticipant(_ participant: Participant, to tripId: UUID) async throws {
         let tripDescriptor = FetchDescriptor<TripEntity>(
             predicate: #Predicate {

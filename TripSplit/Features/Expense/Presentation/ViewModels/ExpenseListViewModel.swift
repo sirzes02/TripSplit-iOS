@@ -43,7 +43,10 @@ final class ExpenseListViewModel {
         } catch is CancellationError {
             return
         } catch {
-            errorMessage = String(localized: "expenses.error.load")
+            errorMessage = AppErrorMessage.userMessage(
+                for: error,
+                key: .expensesLoad
+            )
         }
     }
 
@@ -56,7 +59,10 @@ final class ExpenseListViewModel {
         } catch is CancellationError {
             return
         } catch {
-            errorMessage = String(localized: "expenses.error.delete")
+            errorMessage = AppErrorMessage.userMessage(
+                for: error,
+                key: .expensesDelete
+            )
         }
     }
 

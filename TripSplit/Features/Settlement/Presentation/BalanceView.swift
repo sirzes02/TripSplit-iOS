@@ -31,7 +31,7 @@ struct BalanceView: View {
                                 .foregroundStyle(.orange)
 
                             VStack(alignment: .leading, spacing: 4) {
-                                Text("\(debt.debtorName) debe a \(debt.creditorName)")
+                                Text(verbatim: debt.debtorName + " debe a " + debt.creditorName)
                                     .font(.body.weight(.semibold))
 
                                 Text(

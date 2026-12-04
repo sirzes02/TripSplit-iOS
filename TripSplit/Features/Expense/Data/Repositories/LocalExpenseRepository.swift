@@ -12,10 +12,16 @@ import SwiftData
 final class LocalExpenseRepository: ExpenseRepositoryProtocol {
     private let context: ModelContext
     private let receiptFileStore: any ReceiptFileStore
+    private let saveContext: () throws -> Void
 
-    init(context: ModelContext, receiptFileStore: any ReceiptFileStore = LocalReceiptFileStore()) {
+    init(
+        context: ModelContext,
+        receiptFileStore: (any ReceiptFileStore)? = nil,
+        saveContext: (() throws -> Void)? = nil
+    ) {
         self.context = context
-        self.receiptFileStore = receiptFileStore
+        self.receiptFileStore = receiptFileStore ?? LocalReceiptFileStore()
+        self.saveContext = saveContext ?? { try context.save() }
     }
 
     func fetchExpenses(tripId: UUID) async throws -> [Expense] {
@@ -55,6 +61,12 @@ final class LocalExpenseRepository: ExpenseRepositoryProtocol {
             throw RepositoryError.invalidData
         }
 
+        let normalizedReceiptData: Data? = if let receiptData {
+            try ReceiptImageProcessor.process(receiptData)
+        } else {
+            nil
+        }
+
         let previousReceiptData: Data? = if let currentAttachmentId,
                                             currentAttachmentId == expense.receiptAttachmentId,
                                             receiptData != nil
@@ -64,8 +76,8 @@ final class LocalExpenseRepository: ExpenseRepositoryProtocol {
             nil
         }
 
-        if let receiptData, let attachmentId = expense.receiptAttachmentId {
-            try receiptFileStore.save(receiptData, id: attachmentId)
+        if let normalizedReceiptData, let attachmentId = expense.receiptAttachmentId {
+            try receiptFileStore.save(normalizedReceiptData, id: attachmentId)
         }
 
         let savedExpense: ExpenseEntity
@@ -118,8 +130,10 @@ final class LocalExpenseRepository: ExpenseRepositoryProtocol {
         }
 
         do {
-            try context.save()
+            try saveContext()
         } catch {
+            context.rollback()
+
             if let attachmentId = expense.receiptAttachmentId, receiptData != nil {
                 if let previousReceiptData {
                     try? receiptFileStore.save(previousReceiptData, id: attachmentId)
@@ -134,6 +148,7 @@ final class LocalExpenseRepository: ExpenseRepositoryProtocol {
         if let oldAttachment, oldAttachment.id != expense.receiptAttachmentId {
             try receiptFileStore.delete(id: oldAttachment.id)
         }
+        try? cleanupOrphanedReceiptFiles()
     }
 
     func deleteExpense(id: UUID) async throws {
@@ -147,11 +162,18 @@ final class LocalExpenseRepository: ExpenseRepositoryProtocol {
 
         let attachmentId = expense.receiptAttachment?.id
         context.delete(expense)
-        try context.save()
+        try saveContext()
 
         if let attachmentId {
             try receiptFileStore.delete(id: attachmentId)
         }
+        try? cleanupOrphanedReceiptFiles()
+    }
+
+    func cleanupOrphanedReceiptFiles() throws {
+        let attachments = try context.fetch(FetchDescriptor<ExpenseAttachmentEntity>())
+        let attachmentIds = Set(attachments.map(\.id))
+        try receiptFileStore.removeOrphanedFiles(excluding: attachmentIds)
     }
 
     func fetchReceiptData(attachmentId: UUID) throws -> Data {

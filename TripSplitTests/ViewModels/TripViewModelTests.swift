@@ -52,7 +52,38 @@ final class TripViewModelTests: XCTestCase {
 
         XCTAssertTrue(sut.trips.isEmpty)
         XCTAssertFalse(sut.isLoading)
-        XCTAssertEqual(sut.errorMessage, "Fetch failed")
+        XCTAssertEqual(sut.errorMessage, String(localized: "trips.error.load"))
+    }
+
+    func testLoadTrips_fetchesParticipantCountsInOneOperation() async {
+        let repository = MockTripRepository()
+        repository.trips = [TestData.trip, TestData.anotherTrip]
+
+        let participantRepository = MockParticipantRepository()
+        participantRepository.participants[TestData.trip.id] = [
+            TestData.participant,
+        ]
+        participantRepository.participants[TestData.anotherTrip.id] = [
+            TestData.anotherParticipant,
+        ]
+
+        let sut = TripViewModel(
+            repository: repository,
+            participantRepository: participantRepository
+        )
+
+        await sut.loadTrips()
+
+        XCTAssertEqual(
+            sut.participantCount(for: TestData.trip.id),
+            1
+        )
+        XCTAssertEqual(
+            sut.participantCount(for: TestData.anotherTrip.id),
+            1
+        )
+        XCTAssertEqual(participantRepository.fetchParticipantCountsCallCount, 1)
+        XCTAssertEqual(participantRepository.fetchCallCount, 0)
     }
 
     // MARK: - Create Trip
@@ -61,7 +92,7 @@ final class TripViewModelTests: XCTestCase {
         let repository = MockTripRepository()
         let sut = TripViewModel(repository: repository)
 
-        await sut.createTrip(TestData.trip)
+        _ = await sut.createTrip(TestData.trip)
 
         XCTAssertEqual(repository.saveCallCount, 1)
         XCTAssertEqual(repository.fetchCallCount, 1)
@@ -76,12 +107,12 @@ final class TripViewModelTests: XCTestCase {
 
         let sut = TripViewModel(repository: repository)
 
-        await sut.createTrip(TestData.trip)
+        _ = await sut.createTrip(TestData.trip)
 
         XCTAssertEqual(repository.saveCallCount, 1)
         XCTAssertEqual(repository.fetchCallCount, 0)
         XCTAssertTrue(sut.trips.isEmpty)
-        XCTAssertEqual(sut.errorMessage, "Save failed")
+        XCTAssertEqual(sut.errorMessage, String(localized: "trips.error.save"))
     }
 
     // MARK: - Delete Trip
@@ -120,6 +151,6 @@ final class TripViewModelTests: XCTestCase {
         XCTAssertEqual(repository.deleteCallCount, 1)
         XCTAssertEqual(repository.fetchCallCount, 0)
         XCTAssertEqual(sut.trips.count, 0)
-        XCTAssertEqual(sut.errorMessage, "Delete failed")
+        XCTAssertEqual(sut.errorMessage, String(localized: "trips.error.delete"))
     }
 }

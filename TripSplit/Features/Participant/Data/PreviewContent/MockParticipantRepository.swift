@@ -19,6 +19,16 @@ final class MockParticipantRepository: ParticipantRepositoryProtocol {
         participantsByTrip[tripId, default: []]
     }
 
+    func fetchParticipantCounts(for tripIds: Set<UUID>) async throws -> [UUID: Int] {
+        guard !tripIds.isEmpty else { return [:] }
+
+        return tripIds.reduce(
+            into: Dictionary(uniqueKeysWithValues: tripIds.map { ($0, 0) })
+        ) { counts, tripId in
+            counts[tripId] = participantsByTrip[tripId, default: []].count
+        }
+    }
+
     func addParticipant(_ participant: Participant, to tripId: UUID) async throws {
         participantsByTrip[tripId, default: []].append(participant)
     }

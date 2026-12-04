@@ -1,0 +1,48 @@
+import Foundation
+import UIKit
+
+enum ReceiptImageProcessor {
+    static let maxInputBytes = 25 * 1024 * 1024
+    static let maxStoredBytes = 5 * 1024 * 1024
+    static let maxPixelDimension: CGFloat = 2048
+
+    static func process(_ data: Data) throws -> Data {
+        guard data.count <= maxInputBytes, let image = UIImage(data: data) else {
+            throw RepositoryError.invalidData
+        }
+
+        let renderedImage = resizedImageIfNeeded(image)
+        var quality: CGFloat = 0.8
+
+        while quality >= 0.4 {
+            if let jpegData = renderedImage.jpegData(compressionQuality: quality),
+               jpegData.count <= maxStoredBytes
+            {
+                return jpegData
+            }
+
+            quality -= 0.1
+        }
+
+        throw RepositoryError.invalidData
+    }
+
+    private static func resizedImageIfNeeded(_ image: UIImage) -> UIImage {
+        let longestSide = max(image.size.width, image.size.height)
+        guard longestSide > maxPixelDimension else {
+            return image
+        }
+
+        let scale = maxPixelDimension / longestSide
+        let targetSize = CGSize(
+            width: image.size.width * scale,
+            height: image.size.height * scale
+        )
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+
+        return UIGraphicsImageRenderer(size: targetSize, format: format).image { _ in
+            image.draw(in: CGRect(origin: .zero, size: targetSize))
+        }
+    }
+}

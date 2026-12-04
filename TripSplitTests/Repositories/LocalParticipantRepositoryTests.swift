@@ -133,6 +133,31 @@ final class LocalParticipantRepositoryTests: XCTestCase {
         )
     }
 
+    func testFetchParticipantCounts_returnsCountsForRequestedTripsInOneOperation() async throws {
+        let environment = try makeSUT()
+        let sut = environment.sut
+        let context = environment.context
+
+        try insertTrip(TestData.trip, into: context)
+        try insertTrip(TestData.anotherTrip, into: context)
+
+        try await sut.addParticipant(
+            TestData.participant,
+            to: TestData.trip.id
+        )
+        try await sut.addParticipant(
+            TestData.anotherParticipant,
+            to: TestData.trip.id
+        )
+
+        let counts = try await sut.fetchParticipantCounts(
+            for: [TestData.trip.id, TestData.anotherTrip.id]
+        )
+
+        XCTAssertEqual(counts[TestData.trip.id], 2)
+        XCTAssertEqual(counts[TestData.anotherTrip.id], 0)
+    }
+
     // MARK: - Add Participant
 
     func testAddParticipant_insertsParticipantToTrip() async throws {

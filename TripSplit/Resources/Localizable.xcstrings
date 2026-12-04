@@ -31,20 +31,22 @@
         }
       }
     },
-    "%@ debe a %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ debe a %2$@"
-          }
-        }
-      }
-    },
     "%lld" : {
 
     },
     "0" : {
+
+    },
+    "Add expense" : {
+
+    },
+    "Add participant" : {
+
+    },
+    "All settled" : {
+
+    },
+    "Balances" : {
 
     },
     "balances.empty.description" : {
@@ -96,6 +98,7 @@
       }
     },
     "balances.open" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -155,6 +158,9 @@
           }
         }
       }
+    },
+    "Expenses" : {
+
     },
     "expenses.delete.confirmation.message" : {
       "extractionState" : "manual",
@@ -843,6 +849,15 @@
         }
       }
     },
+    "Manage trip" : {
+
+    },
+    "No expenses yet" : {
+
+    },
+    "Participants" : {
+
+    },
     "participants.delete.confirmation.message" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -873,6 +888,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Eliminar participante?"
+          }
+        }
+      }
+    },
+    "participants.error.delete" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not delete participant."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo eliminar el participante."
+          }
+        }
+      }
+    },
+    "participants.error.load" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not load participants."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron cargar los participantes."
+          }
+        }
+      }
+    },
+    "participants.error.save" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not save participant."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar el participante."
           }
         }
       }
@@ -1098,6 +1161,18 @@
         }
       }
     },
+    "Recent expenses" : {
+
+    },
+    "Starting TripSplit" : {
+
+    },
+    "Total spent" : {
+
+    },
+    "Trip overview" : {
+
+    },
     "trips.create.endDateTrip" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1268,6 +1343,54 @@
         }
       }
     },
+    "trips.error.delete" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not delete trip."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo eliminar el viaje."
+          }
+        }
+      }
+    },
+    "trips.error.load" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not load trips."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron cargar los viajes."
+          }
+        }
+      }
+    },
+    "trips.error.save" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not save trip."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar el viaje."
+          }
+        }
+      }
+    },
     "trips.list.empty.create" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1356,6 +1479,12 @@
     "TripSplit" : {
 
     },
+    "Try again" : {
+
+    },
+    "Unable to start TripSplit" : {
+
+    },
     "welcome.signIn" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1423,6 +1552,9 @@
           }
         }
       }
+    },
+    "Your local data is temporarily unavailable. Try again." : {
+
     }
   },
   "version" : "1.3"
