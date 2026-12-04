@@ -8,17 +8,20 @@
 import SwiftUI
 
 struct ContentView: View {
-    let tripRepository: any TripRepositoryProtocol
-    let participantRepository: any ParticipantRepositoryProtocol
+    @Environment(\.appDependencies) private var dependencies
     @State private var hasStarted = false
 
     var body: some View {
         Group {
             if hasStarted {
-                TripListView(
-                    tripRepository: tripRepository,
-                    participantRepository: participantRepository
-                )
+                if let dependencies {
+                    TripListView(dependencies: dependencies)
+                } else {
+                    ContentUnavailableView(
+                        "Dependencies unavailable",
+                        systemImage: "exclamationmark.triangle"
+                    )
+                }
             } else {
                 WelcomeView {
                     hasStarted = true
@@ -79,13 +82,19 @@ private struct WelcomeView: View {
 }
 
 #Preview("Content") {
-    ContentView(
-        tripRepository: MockTripRepository(
-            trips: PreviewData.Trips.all
-        ),
-        participantRepository: MockParticipantRepository(
-            participants: PreviewData.Participants.all,
-            tripId: PreviewData.Trips.sanAndres.id
+    ContentView()
+        .environment(
+            \.appDependencies,
+            AppDependencies(
+                tripRepository: MockTripRepository(
+                    trips: PreviewData.Trips.all
+                ),
+                participantRepository: MockParticipantRepository(
+                    participants: PreviewData.Participants.all,
+                    tripId: PreviewData.Trips.sanAndres.id
+                ),
+                expenseRepository: MockExpenseRepository(),
+                settlementRepository: MockSettlementRepository()
+            )
         )
-    )
 }

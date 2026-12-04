@@ -4,17 +4,11 @@ struct TripDetailView: View {
     @State private var trip: Trip
     @State private var showingEditTrip = false
 
-    private let tripRepository: any TripRepositoryProtocol
-    private let participantRepository: any ParticipantRepositoryProtocol
+    private let dependencies: AppDependencies
 
-    init(
-        trip: Trip,
-        tripRepository: any TripRepositoryProtocol,
-        participantRepository: any ParticipantRepositoryProtocol
-    ) {
+    init(trip: Trip, dependencies: AppDependencies) {
         _trip = State(initialValue: trip)
-        self.tripRepository = tripRepository
-        self.participantRepository = participantRepository
+        self.dependencies = dependencies
     }
 
     var body: some View {
@@ -39,7 +33,21 @@ struct TripDetailView: View {
                 NavigationLink("participants.list.open") {
                     ParticipantListView(
                         tripId: trip.id,
-                        repository: participantRepository
+                        dependencies: dependencies
+                    )
+                }
+            }
+
+            Section("expenses.list.open") {
+                NavigationLink {
+                    ExpenseListView(
+                        tripId: trip.id,
+                        dependencies: dependencies
+                    )
+                } label: {
+                    Label(
+                        "expenses.list.open",
+                        systemImage: "creditcard"
                     )
                 }
             }
@@ -57,7 +65,7 @@ struct TripDetailView: View {
         .sheet(isPresented: $showingEditTrip) {
             TripFormView(
                 trip: trip,
-                repository: tripRepository,
+                dependencies: dependencies,
                 onSaved: { updatedTrip in
                     trip = updatedTrip
                 }
@@ -70,12 +78,16 @@ struct TripDetailView: View {
     NavigationStack {
         TripDetailView(
             trip: PreviewData.Trips.sanAndres,
-            tripRepository: MockTripRepository(
-                trips: PreviewData.Trips.all
-            ),
-            participantRepository: MockParticipantRepository(
-                participants: PreviewData.Participants.all,
-                tripId: PreviewData.Trips.sanAndres.id
+            dependencies: AppDependencies(
+                tripRepository: MockTripRepository(
+                    trips: PreviewData.Trips.all
+                ),
+                participantRepository: MockParticipantRepository(
+                    participants: PreviewData.Participants.all,
+                    tripId: PreviewData.Trips.sanAndres.id
+                ),
+                expenseRepository: MockExpenseRepository(),
+                settlementRepository: MockSettlementRepository()
             )
         )
     }

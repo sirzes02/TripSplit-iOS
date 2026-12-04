@@ -16,7 +16,8 @@ final class TripViewModel {
 
     private(set) var trips: [Trip] = []
     private(set) var participantCounts: [UUID: Int] = [:]
-    private(set) var isLoading: Bool = false
+    private(set) var isLoading = false
+    private(set) var isSaving = false
 
     var errorMessage: String?
 
@@ -29,24 +30,11 @@ final class TripViewModel {
     }
 
     func loadTrips() async {
-        isLoading = true
-
-        defer {
-            isLoading = false
-        }
-
-        await refreshTrips()
+        await fetchTrips(showLoading: true)
     }
 
     func refreshTrips() async {
-        errorMessage = nil
-
-        do {
-            trips = try await repository.fetchTrips()
-            await loadParticipantCounts()
-        } catch {
-            errorMessage = error.localizedDescription
-        }
+        await fetchTrips(showLoading: false)
     }
 
     func participantCount(for tripId: UUID) -> Int {
@@ -58,45 +46,12 @@ final class TripViewModel {
         return "\(trip.startDate.formatted(format)) – \(trip.endDate.formatted(format))"
     }
 
-    private func loadParticipantCounts() async {
-        guard let participantRepository else {
-            participantCounts = [:]
-            return
-        }
-
-        var counts: [UUID: Int] = [:]
-
-        for trip in trips {
-            do {
-                let participants = try await participantRepository.fetchParticipants(
-                    tripId: trip.id
-                )
-                counts[trip.id] = participants.count
-            } catch {
-                counts[trip.id] = 0
-                errorMessage = error.localizedDescription
-            }
-        }
-
-        participantCounts = counts
+    func createTrip(_ trip: Trip) async -> Bool {
+        await save(trip)
     }
 
-    func createTrip(_ trip: Trip) async {
-        do {
-            try await repository.saveTrip(trip)
-            await loadTrips()
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-    }
-
-    func updateTrip(_ trip: Trip) async {
-        do {
-            try await repository.saveTrip(trip)
-            await loadTrips()
-        } catch {
-            errorMessage = error.localizedDescription
-        }
+    func updateTrip(_ trip: Trip) async -> Bool {
+        await save(trip)
     }
 
     func deleteTrip(_ trip: Trip) async {
@@ -106,6 +61,76 @@ final class TripViewModel {
             participantCounts[trip.id] = nil
         } catch {
             errorMessage = error.localizedDescription
+        }
+    }
+
+    private func fetchTrips(showLoading: Bool) async {
+        if showLoading {
+            isLoading = true
+        }
+        defer {
+            if showLoading {
+                isLoading = false
+            }
+        }
+
+        errorMessage = nil
+
+        do {
+            let fetchedTrips = try await repository.fetchTrips()
+            trips = fetchedTrips
+            await loadParticipantCounts()
+        } catch is CancellationError {
+            return
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func loadParticipantCounts() async {
+        guard let participantRepository else {
+            participantCounts = [:]
+            return
+        }
+
+        var counts: [UUID: Int] = [:]
+        var firstError: Error?
+
+        for trip in trips {
+            do {
+                let participants = try await participantRepository.fetchParticipants(
+                    tripId: trip.id
+                )
+                counts[trip.id] = participants.count
+            } catch is CancellationError {
+                return
+            } catch {
+                counts[trip.id] = 0
+                firstError = firstError ?? error
+            }
+        }
+
+        participantCounts = counts
+        if let firstError {
+            errorMessage = firstError.localizedDescription
+        }
+    }
+
+    private func save(_ trip: Trip) async -> Bool {
+        guard !isSaving else { return false }
+
+        isSaving = true
+        defer { isSaving = false }
+
+        do {
+            try await repository.saveTrip(trip)
+            await fetchTrips(showLoading: false)
+            return true
+        } catch is CancellationError {
+            return false
+        } catch {
+            errorMessage = error.localizedDescription
+            return false
         }
     }
 }

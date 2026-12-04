@@ -7,12 +7,36 @@
 
 import Foundation
 import SwiftData
+import SwiftUI
+
+@MainActor
+final class AppDependencies {
+    let tripRepository: any TripRepositoryProtocol
+    let participantRepository: any ParticipantRepositoryProtocol
+    let expenseRepository: any ExpenseRepositoryProtocol
+    let settlementRepository: any SettlementRepositoryProtocol
+
+    init(
+        tripRepository: any TripRepositoryProtocol,
+        participantRepository: any ParticipantRepositoryProtocol,
+        expenseRepository: any ExpenseRepositoryProtocol,
+        settlementRepository: any SettlementRepositoryProtocol
+    ) {
+        self.tripRepository = tripRepository
+        self.participantRepository = participantRepository
+        self.expenseRepository = expenseRepository
+        self.settlementRepository = settlementRepository
+    }
+}
+
+extension EnvironmentValues {
+    @Entry var appDependencies: AppDependencies?
+}
 
 @MainActor
 final class DependencyContainer {
     let modelContainer: ModelContainer
-    let tripRepository: any TripRepositoryProtocol
-    let participantRepository: any ParticipantRepositoryProtocol
+    let appDependencies: AppDependencies
 
     init() throws {
         let schema = Schema([
@@ -28,8 +52,11 @@ final class DependencyContainer {
         modelContainer = container
 
         let context = container.mainContext
-
-        tripRepository = LocalTripRepository(context: context)
-        participantRepository = LocalParticipantRepository(context: context)
+        appDependencies = AppDependencies(
+            tripRepository: LocalTripRepository(context: context),
+            participantRepository: LocalParticipantRepository(context: context),
+            expenseRepository: LocalExpenseRepository(context: context),
+            settlementRepository: LocalSettlementRepository(context: context)
+        )
     }
 }

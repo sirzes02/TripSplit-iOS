@@ -25,11 +25,19 @@ struct ParticipantFormView: View {
         !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
-    init(tripId: UUID, repository: any ParticipantRepositoryProtocol, participant: Participant? = nil) {
+    init(
+        tripId: UUID,
+        dependencies: AppDependencies,
+        participant: Participant? = nil
+    ) {
         self.tripId = tripId
         existingParticipant = participant
 
-        _viewModel = State(initialValue: ParticipantViewModel(repository: repository))
+        _viewModel = State(
+            initialValue: ParticipantViewModel(
+                repository: dependencies.participantRepository
+            )
+        )
         _name = State(initialValue: participant?.name ?? "")
         _email = State(initialValue: participant?.email ?? "")
     }
@@ -65,6 +73,7 @@ struct ParticipantFormView: View {
                                 in: .whitespacesAndNewlines
                             )
 
+                            let didSave: Bool
                             if let existingParticipant {
                                 let updatedParticipant = Participant(
                                     id: existingParticipant.id,
@@ -73,23 +82,41 @@ struct ParticipantFormView: View {
                                     createdAt: existingParticipant.createdAt
                                 )
 
-                                await viewModel.updateParticipant(
+                                didSave = await viewModel.updateParticipant(
                                     updatedParticipant,
                                     for: tripId
                                 )
                             } else {
-                                await viewModel.addParticipant(
+                                didSave = await viewModel.addParticipant(
                                     name: cleanedName,
                                     email: cleanedEmail.isEmpty ? nil : cleanedEmail,
                                     to: tripId
                                 )
                             }
 
+                            guard didSave else { return }
                             dismiss()
                         }
                     }
-                    .disabled(!isValid)
+                    .disabled(!isValid || viewModel.isSaving)
                 }
+            }
+            .alert(
+                "Error",
+                isPresented: Binding(
+                    get: { viewModel.errorMessage != nil },
+                    set: { isPresented in
+                        if !isPresented {
+                            viewModel.errorMessage = nil
+                        }
+                    }
+                )
+            ) {
+                Button("general.alert.accept", role: .cancel) {
+                    viewModel.errorMessage = nil
+                }
+            } message: {
+                Text(viewModel.errorMessage ?? "")
             }
         }
     }
@@ -98,9 +125,14 @@ struct ParticipantFormView: View {
 #Preview("Create participant") {
     ParticipantFormView(
         tripId: PreviewData.Trips.sanAndres.id,
-        repository: MockParticipantRepository(
-            participants: PreviewData.Participants.empty,
-            tripId: PreviewData.Trips.sanAndres.id
+        dependencies: AppDependencies(
+            tripRepository: MockTripRepository(),
+            participantRepository: MockParticipantRepository(
+                participants: PreviewData.Participants.empty,
+                tripId: PreviewData.Trips.sanAndres.id
+            ),
+            expenseRepository: MockExpenseRepository(),
+            settlementRepository: MockSettlementRepository()
         )
     )
 }
@@ -108,9 +140,14 @@ struct ParticipantFormView: View {
 #Preview("Edit participant") {
     ParticipantFormView(
         tripId: PreviewData.Trips.sanAndres.id,
-        repository: MockParticipantRepository(
-            participants: PreviewData.Participants.all,
-            tripId: PreviewData.Trips.sanAndres.id
+        dependencies: AppDependencies(
+            tripRepository: MockTripRepository(),
+            participantRepository: MockParticipantRepository(
+                participants: PreviewData.Participants.all,
+                tripId: PreviewData.Trips.sanAndres.id
+            ),
+            expenseRepository: MockExpenseRepository(),
+            settlementRepository: MockSettlementRepository()
         ),
         participant: PreviewData.Participants.santiago
     )

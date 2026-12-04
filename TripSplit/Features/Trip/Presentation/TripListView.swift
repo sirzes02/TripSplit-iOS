@@ -12,19 +12,14 @@ struct TripListView: View {
     @State private var showingCreateTrip = false
     @State private var tripToDelete: Trip?
 
-    private let tripRepository: any TripRepositoryProtocol
-    private let participantRepository: any ParticipantRepositoryProtocol
+    private let dependencies: AppDependencies
 
-    init(
-        tripRepository: any TripRepositoryProtocol,
-        participantRepository: any ParticipantRepositoryProtocol
-    ) {
-        self.tripRepository = tripRepository
-        self.participantRepository = participantRepository
+    init(dependencies: AppDependencies) {
+        self.dependencies = dependencies
         _viewModel = State(
             initialValue: TripViewModel(
-                repository: tripRepository,
-                participantRepository: participantRepository
+                repository: dependencies.tripRepository,
+                participantRepository: dependencies.participantRepository
             )
         )
     }
@@ -56,7 +51,7 @@ struct TripListView: View {
                     }
                 }
             ) {
-                TripFormView(repository: tripRepository)
+                TripFormView(dependencies: dependencies)
             }
             .task {
                 await viewModel.loadTrips()
@@ -100,8 +95,7 @@ struct TripListView: View {
                 NavigationLink {
                     TripDetailView(
                         trip: trip,
-                        tripRepository: tripRepository,
-                        participantRepository: participantRepository
+                        dependencies: dependencies
                     )
                 } label: {
                     HStack(spacing: 14) {
@@ -207,20 +201,28 @@ struct TripListView: View {
 
 #Preview("No trips") {
     TripListView(
-        tripRepository: MockTripRepository(trips: PreviewData.Trips.empty),
-        participantRepository: MockParticipantRepository(
-            participants: PreviewData.Participants.empty,
-            tripId: PreviewData.Trips.sanAndres.id
+        dependencies: AppDependencies(
+            tripRepository: MockTripRepository(trips: PreviewData.Trips.empty),
+            participantRepository: MockParticipantRepository(
+                participants: PreviewData.Participants.empty,
+                tripId: PreviewData.Trips.sanAndres.id
+            ),
+            expenseRepository: MockExpenseRepository(),
+            settlementRepository: MockSettlementRepository()
         )
     )
 }
 
 #Preview("Several trips") {
     TripListView(
-        tripRepository: MockTripRepository(trips: PreviewData.Trips.all),
-        participantRepository: MockParticipantRepository(
-            participants: PreviewData.Participants.all,
-            tripId: PreviewData.Trips.sanAndres.id
+        dependencies: AppDependencies(
+            tripRepository: MockTripRepository(trips: PreviewData.Trips.all),
+            participantRepository: MockParticipantRepository(
+                participants: PreviewData.Participants.all,
+                tripId: PreviewData.Trips.sanAndres.id
+            ),
+            expenseRepository: MockExpenseRepository(),
+            settlementRepository: MockSettlementRepository()
         )
     )
 }

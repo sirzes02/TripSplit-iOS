@@ -31,12 +31,17 @@ struct TripFormView: View {
 
     init(
         trip: Trip? = nil,
-        repository: any TripRepositoryProtocol,
+        dependencies: AppDependencies,
         onSaved: ((Trip) -> Void)? = nil
     ) {
         existingTrip = trip
         self.onSaved = onSaved
-        _viewModel = State(initialValue: TripViewModel(repository: repository))
+        _viewModel = State(
+            initialValue: TripViewModel(
+                repository: dependencies.tripRepository,
+                participantRepository: dependencies.participantRepository
+            )
+        )
 
         _name = State(initialValue: trip?.name ?? "")
         _destination = State(initialValue: trip?.destination ?? "")
@@ -87,18 +92,36 @@ struct TripFormView: View {
                                 createdAt: existingTrip?.createdAt ?? .now
                             )
 
-                            if existingTrip == nil {
+                            let didSave: Bool = if existingTrip == nil {
                                 await viewModel.createTrip(trip)
                             } else {
                                 await viewModel.updateTrip(trip)
                             }
 
+                            guard didSave else { return }
                             onSaved?(trip)
                             dismiss()
                         }
                     }
-                    .disabled(!isValid)
+                    .disabled(!isValid || viewModel.isSaving)
                 }
+            }
+            .alert(
+                "Error",
+                isPresented: Binding(
+                    get: { viewModel.errorMessage != nil },
+                    set: { isPresented in
+                        if !isPresented {
+                            viewModel.errorMessage = nil
+                        }
+                    }
+                )
+            ) {
+                Button("general.alert.accept", role: .cancel) {
+                    viewModel.errorMessage = nil
+                }
+            } message: {
+                Text(viewModel.errorMessage ?? "")
             }
         }
     }
@@ -106,8 +129,16 @@ struct TripFormView: View {
 
 #Preview("Create trip") {
     TripFormView(
-        repository: MockTripRepository(
-            trips: PreviewData.Trips.empty
+        dependencies: AppDependencies(
+            tripRepository: MockTripRepository(
+                trips: PreviewData.Trips.empty
+            ),
+            participantRepository: MockParticipantRepository(
+                participants: PreviewData.Participants.empty,
+                tripId: PreviewData.Trips.sanAndres.id
+            ),
+            expenseRepository: MockExpenseRepository(),
+            settlementRepository: MockSettlementRepository()
         )
     )
 }
@@ -115,8 +146,16 @@ struct TripFormView: View {
 #Preview("Edit trip") {
     TripFormView(
         trip: PreviewData.Trips.all[0],
-        repository: MockTripRepository(
-            trips: PreviewData.Trips.all
+        dependencies: AppDependencies(
+            tripRepository: MockTripRepository(
+                trips: PreviewData.Trips.all
+            ),
+            participantRepository: MockParticipantRepository(
+                participants: PreviewData.Participants.all,
+                tripId: PreviewData.Trips.sanAndres.id
+            ),
+            expenseRepository: MockExpenseRepository(),
+            settlementRepository: MockSettlementRepository()
         )
     )
 }

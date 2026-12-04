@@ -15,6 +15,7 @@ final class ParticipantViewModel {
 
     private(set) var participants: [Participant] = []
     private(set) var isLoading = false
+    private(set) var isSaving = false
 
     var errorMessage: String?
 
@@ -23,48 +24,49 @@ final class ParticipantViewModel {
     }
 
     func loadParticipants(for tripID: UUID) async {
-        isLoading = true
-
-        defer {
-            isLoading = false
-        }
-
-        await refreshParticipants(for: tripID)
+        _ = await fetchParticipants(for: tripID, showLoading: true)
     }
 
     func refreshParticipants(for tripID: UUID) async {
-        errorMessage = nil
-
-        do {
-            participants = try await repository.fetchParticipants(tripId: tripID)
-        } catch {
-            errorMessage = error.localizedDescription
-        }
+        _ = await fetchParticipants(for: tripID, showLoading: false)
     }
 
-    func addParticipant(name: String, email: String?, to tripID: UUID) async {
+    func addParticipant(name: String, email: String?, to tripID: UUID) async -> Bool {
         let participant = Participant(
             name: name,
             email: email?.isEmpty == true ? nil : email
         )
 
+        guard !isSaving else { return false }
+
+        isSaving = true
+        defer { isSaving = false }
+
         do {
-            try await repository.addParticipant(
-                participant,
-                to: tripID
-            )
-            await loadParticipants(for: tripID)
+            try await repository.addParticipant(participant, to: tripID)
+            return await fetchParticipants(for: tripID, showLoading: false)
+        } catch is CancellationError {
+            return false
         } catch {
             errorMessage = error.localizedDescription
+            return false
         }
     }
 
-    func updateParticipant(_ participant: Participant, for tripID: UUID) async {
+    func updateParticipant(_ participant: Participant, for tripID: UUID) async -> Bool {
+        guard !isSaving else { return false }
+
+        isSaving = true
+        defer { isSaving = false }
+
         do {
             try await repository.updateParticipant(participant)
-            await loadParticipants(for: tripID)
+            return await fetchParticipants(for: tripID, showLoading: false)
+        } catch is CancellationError {
+            return false
         } catch {
             errorMessage = error.localizedDescription
+            return false
         }
     }
 
@@ -72,8 +74,33 @@ final class ParticipantViewModel {
         do {
             try await repository.deleteParticipant(id: id)
             participants.removeAll { $0.id == id }
+        } catch is CancellationError {
+            return
         } catch {
             errorMessage = error.localizedDescription
+        }
+    }
+
+    private func fetchParticipants(for tripID: UUID, showLoading: Bool) async -> Bool {
+        if showLoading {
+            isLoading = true
+        }
+        defer {
+            if showLoading {
+                isLoading = false
+            }
+        }
+
+        errorMessage = nil
+
+        do {
+            participants = try await repository.fetchParticipants(tripId: tripID)
+            return true
+        } catch is CancellationError {
+            return false
+        } catch {
+            errorMessage = error.localizedDescription
+            return false
         }
     }
 }

@@ -14,13 +14,17 @@ struct ParticipantListView: View {
     @State private var participantToDelete: Participant?
 
     private let tripId: UUID
-    private let repository: any ParticipantRepositoryProtocol
+    private let dependencies: AppDependencies
 
-    init(tripId: UUID, repository: any ParticipantRepositoryProtocol) {
+    init(tripId: UUID, dependencies: AppDependencies) {
         self.tripId = tripId
-        self.repository = repository
+        self.dependencies = dependencies
 
-        _viewModel = State(initialValue: ParticipantViewModel(repository: repository))
+        _viewModel = State(
+            initialValue: ParticipantViewModel(
+                repository: dependencies.participantRepository
+            )
+        )
     }
 
     var body: some View {
@@ -51,7 +55,7 @@ struct ParticipantListView: View {
         ) {
             ParticipantFormView(
                 tripId: tripId,
-                repository: repository
+                dependencies: dependencies
             )
         }
         .sheet(
@@ -64,7 +68,7 @@ struct ParticipantListView: View {
         ) { participant in
             ParticipantFormView(
                 tripId: tripId,
-                repository: repository,
+                dependencies: dependencies,
                 participant: participant
             )
         }
@@ -204,9 +208,14 @@ struct ParticipantListView: View {
     NavigationStack {
         ParticipantListView(
             tripId: PreviewData.Trips.sanAndres.id,
-            repository: MockParticipantRepository(
-                participants: PreviewData.Participants.empty,
-                tripId: PreviewData.Trips.sanAndres.id
+            dependencies: AppDependencies(
+                tripRepository: MockTripRepository(),
+                participantRepository: MockParticipantRepository(
+                    participants: PreviewData.Participants.empty,
+                    tripId: PreviewData.Trips.sanAndres.id
+                ),
+                expenseRepository: MockExpenseRepository(),
+                settlementRepository: MockSettlementRepository()
             )
         )
     }
@@ -216,9 +225,14 @@ struct ParticipantListView: View {
     NavigationStack {
         ParticipantListView(
             tripId: PreviewData.Trips.sanAndres.id,
-            repository: MockParticipantRepository(
-                participants: PreviewData.Participants.all,
-                tripId: PreviewData.Trips.sanAndres.id
+            dependencies: AppDependencies(
+                tripRepository: MockTripRepository(),
+                participantRepository: MockParticipantRepository(
+                    participants: PreviewData.Participants.all,
+                    tripId: PreviewData.Trips.sanAndres.id
+                ),
+                expenseRepository: MockExpenseRepository(),
+                settlementRepository: MockSettlementRepository()
             )
         )
     }

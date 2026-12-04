@@ -1,0 +1,347 @@
+//
+//  ExpenseFormView.swift
+//  TripSplit
+//
+//  Created by Santiago Varela on 4/12/26.
+//
+
+import PhotosUI
+import SwiftUI
+import UIKit
+
+struct ExpenseFormView: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var viewModel: ExpenseFormViewModel
+
+    @State private var description: String
+    @State private var amountText: String
+    @State private var currencyCode: String
+    @State private var occurredAt: Date
+    @State private var paidByParticipantId: UUID?
+    @State private var selectedParticipantIds: Set<UUID>
+    @State private var receiptAttachmentId: UUID?
+    @State private var selectedPhoto: PhotosPickerItem?
+    @State private var receiptImageData: Data?
+
+    private let tripId: UUID
+    private let participants: [Participant]
+    private let existingExpense: Expense?
+    private let onSaved: () -> Void
+
+    private var draft: ExpenseFormDraft {
+        ExpenseFormDraft(
+            description: description,
+            amountText: amountText,
+            currencyCode: currencyCode,
+            paidByParticipantId: paidByParticipantId,
+            occurredAt: occurredAt,
+            selectedParticipantIds: selectedParticipantIds,
+            receiptAttachmentId: receiptAttachmentId
+        )
+    }
+
+    init(
+        tripId: UUID,
+        participants: [Participant],
+        dependencies: AppDependencies,
+        expense: Expense? = nil,
+        onSaved: @escaping () -> Void
+    ) {
+        self.tripId = tripId
+        self.participants = participants
+        existingExpense = expense
+        self.onSaved = onSaved
+
+        _viewModel = State(
+            initialValue: ExpenseFormViewModel(
+                tripId: tripId,
+                participants: participants,
+                repository: dependencies.expenseRepository,
+                expense: expense
+            )
+        )
+
+        _description = State(initialValue: expense?.description ?? "")
+        _amountText = State(
+            initialValue: ExpenseFormViewModel.amountText(
+                fromCents: expense?.amountCents
+            )
+        )
+        _currencyCode = State(initialValue: expense?.currencyCode ?? "COP")
+        _occurredAt = State(initialValue: expense?.occurredAt ?? .now)
+        _paidByParticipantId = State(
+            initialValue: expense?.paidByParticipantId ?? participants.first?.id
+        )
+        _receiptAttachmentId = State(
+            initialValue: expense?.receiptAttachmentId
+        )
+
+        if let expense, !expense.shares.isEmpty {
+            _selectedParticipantIds = State(
+                initialValue: Set(expense.shares.map(\.participantId))
+            )
+        } else {
+            _selectedParticipantIds = State(
+                initialValue: Set(participants.map(\.id))
+            )
+        }
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("expenses.form.descriptionSection") {
+                    TextField(
+                        "expenses.form.descriptionPlaceholder",
+                        text: $description
+                    )
+
+                    HStack {
+                        TextField("expenses.form.amount", text: $amountText)
+                            .keyboardType(.decimalPad)
+
+                        TextField("expenses.form.currency", text: $currencyCode)
+                            .textInputAutocapitalization(.characters)
+                            .autocorrectionDisabled()
+                            .frame(width: 80)
+                    }
+                }
+
+                Section("expenses.form.when") {
+                    DatePicker(
+                        "expenses.form.dateTime",
+                        selection: $occurredAt,
+                        displayedComponents: [.date, .hourAndMinute]
+                    )
+                }
+
+                Section("expenses.form.payer") {
+                    if participants.isEmpty {
+                        Text("expenses.form.noParticipants")
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Picker(
+                            "expenses.form.payer",
+                            selection: $paidByParticipantId
+                        ) {
+                            ForEach(participants) { participant in
+                                Text(participant.name)
+                                    .tag(Optional(participant.id))
+                            }
+                        }
+                    }
+                }
+
+                splitBetweenSection
+
+                receiptSection
+            }
+            .navigationTitle(
+                existingExpense == nil
+                    ? "expenses.form.title"
+                    : "expenses.form.editTitle"
+            )
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("general.alert.cancel") {
+                        dismiss()
+                    }
+                }
+
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("general.alert.save") {
+                        Task { await saveExpense() }
+                    }
+                    .disabled(
+                        !viewModel.canSave(draft)
+                            || viewModel.isSaving
+                    )
+                }
+            }
+            .task {
+                await loadExistingReceipt()
+            }
+            .onChange(of: selectedPhoto) { _, item in
+                Task { await loadPhoto(from: item) }
+            }
+            .alert(
+                "Error",
+                isPresented: Binding(
+                    get: { viewModel.errorMessage != nil },
+                    set: {
+                        if !$0 {
+                            viewModel.errorMessage = nil
+                        }
+                    }
+                )
+            ) {
+                Button("general.alert.accept", role: .cancel) {
+                    viewModel.errorMessage = nil
+                }
+            } message: {
+                Text(viewModel.errorMessage ?? "")
+            }
+        }
+    }
+
+    private func participantSelection(for id: UUID) -> Binding<Bool> {
+        Binding(
+            get: { selectedParticipantIds.contains(id) },
+            set: { isSelected in
+                if isSelected {
+                    selectedParticipantIds.insert(id)
+                } else {
+                    selectedParticipantIds.remove(id)
+                }
+            }
+        )
+    }
+
+    private var splitBetweenSection: some View {
+        Section("expenses.form.splitBetween") {
+            ForEach(participants, id: \.id) { participant in
+                participantToggle(for: participant)
+            }
+        }
+    }
+
+    private var receiptSection: some View {
+        Section("expenses.form.receipt") {
+            if
+                let receiptImageData,
+                let image = UIImage(data: receiptImageData)
+            {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxHeight: 220)
+
+                Button(
+                    "expenses.form.removeReceipt",
+                    role: .destructive
+                ) {
+                    selectedPhoto = nil
+                    self.receiptImageData = nil
+                    receiptAttachmentId = nil
+                }
+            }
+
+            PhotosPicker(
+                selection: $selectedPhoto,
+                matching: .images
+            ) {
+                Label(
+                    "expenses.form.addReceipt",
+                    systemImage: "photo"
+                )
+            }
+        }
+    }
+
+    private func participantToggle(for participant: Participant) -> some View {
+        Toggle(
+            isOn: participantSelection(for: participant.id)
+        ) {
+            Text(participant.name)
+        }
+    }
+
+    private func loadExistingReceipt() async {
+        guard
+            let attachmentId = receiptAttachmentId,
+            let data = await viewModel.loadReceiptData(attachmentId: attachmentId)
+        else {
+            return
+        }
+
+        receiptImageData = data
+    }
+
+    private func loadPhoto(from item: PhotosPickerItem?) async {
+        guard let item else { return }
+
+        do {
+            guard let data = try await item.loadTransferable(type: Data.self) else {
+                viewModel.reportPhotoLoadingError()
+                return
+            }
+
+            receiptImageData = data
+        } catch {
+            viewModel.reportPhotoLoadingError()
+        }
+    }
+
+    private func saveExpense() async {
+        let didSave = await viewModel.saveExpense(
+            from: draft,
+            receiptImageData: receiptImageData
+        )
+
+        if didSave {
+            onSaved()
+            dismiss()
+        }
+    }
+}
+
+private enum ExpenseFormPreviewData {
+    static let expenseId = UUID()
+    static let participants = PreviewData.Participants.all
+
+    static let expense = Expense(
+        id: expenseId,
+        tripId: PreviewData.Trips.sanAndres.id,
+        description: "Cena en la playa",
+        amountCents: 120_000,
+        currencyCode: "COP",
+        paidByParticipantId: participants[0].id,
+        occurredAt: .now,
+        shares: participants.enumerated().map { index, participant in
+            ExpenseShare(
+                expenseId: expenseId,
+                participantId: participant.id,
+                shareBasisPoints: index == 0 ? 3334 : 3333,
+                amountOwedCents: 40000
+            )
+        }
+    )
+}
+
+#Preview("Create expense") {
+    ExpenseFormView(
+        tripId: PreviewData.Trips.sanAndres.id,
+        participants: PreviewData.Participants.all,
+        dependencies: AppDependencies(
+            tripRepository: MockTripRepository(),
+            participantRepository: MockParticipantRepository(
+                participants: PreviewData.Participants.empty,
+                tripId: PreviewData.Trips.sanAndres.id
+            ),
+            expenseRepository: MockExpenseRepository(),
+            settlementRepository: MockSettlementRepository()
+        ),
+        onSaved: {}
+    )
+}
+
+#Preview("Edit expense") {
+    ExpenseFormView(
+        tripId: PreviewData.Trips.sanAndres.id,
+        participants: ExpenseFormPreviewData.participants,
+        dependencies: AppDependencies(
+            tripRepository: MockTripRepository(),
+            participantRepository: MockParticipantRepository(
+                participants: ExpenseFormPreviewData.participants,
+                tripId: PreviewData.Trips.sanAndres.id
+            ),
+            expenseRepository: MockExpenseRepository(
+                expenses: [ExpenseFormPreviewData.expense]
+            ),
+            settlementRepository: MockSettlementRepository()
+        ),
+        expense: ExpenseFormPreviewData.expense,
+        onSaved: {}
+    )
+}
