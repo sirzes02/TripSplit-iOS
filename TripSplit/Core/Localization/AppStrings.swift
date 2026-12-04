@@ -60,6 +60,10 @@ enum AppStrings {
         "participants.delete.confirmation.message",
         defaultValue: "This participant will be removed from the trip."
     )
+    static let participantsDeleteHasFinancialDataError = resource(
+        "participants.delete.financialDataError",
+        defaultValue: "This participant cannot be deleted while they are used by an expense or settlement."
+    )
     static let participantsInformation = resource(
         "participants.form.information",
         defaultValue: "Participant information"

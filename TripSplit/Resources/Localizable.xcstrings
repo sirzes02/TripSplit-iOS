@@ -1518,6 +1518,9 @@
     "This expense and its receipt photo will be deleted." : {
 
     },
+    "This participant cannot be deleted while they are used by an expense or settlement." : {
+
+    },
     "This participant will be removed from the trip." : {
 
     },

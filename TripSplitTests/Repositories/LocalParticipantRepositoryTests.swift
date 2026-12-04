@@ -23,6 +23,10 @@ final class LocalParticipantRepositoryTests: XCTestCase {
         let schema = Schema([
             TripEntity.self,
             ParticipantEntity.self,
+            ExpenseEntity.self,
+            ExpenseShareEntity.self,
+            ExpenseAttachmentEntity.self,
+            SettlementEntity.self,
         ])
         let configuration = ModelConfiguration(
             schema: schema,
@@ -274,6 +278,44 @@ final class LocalParticipantRepositoryTests: XCTestCase {
         )
 
         XCTAssertTrue(participants.isEmpty)
+    }
+
+    func testDeleteParticipant_whenUsedByExpense_throwsParticipantHasFinancialData() async throws {
+        let environment = try makeSUT()
+        let context = environment.context
+        try insertTrip(TestData.trip, into: context)
+        try await environment.sut.addParticipant(TestData.participant, to: TestData.trip.id)
+        try await environment.sut.addParticipant(TestData.anotherParticipant, to: TestData.trip.id)
+
+        let trip = try XCTUnwrap(
+            context.fetch(FetchDescriptor<TripEntity>()).first
+        )
+        let payer = try XCTUnwrap(
+            trip.participants.first { $0.id == TestData.participant.id }
+        )
+        let expense = ExpenseEntity(
+            descriptionText: "Dinner",
+            amountCents: 1000,
+            currencyCode: "COP",
+            occurredAt: .now,
+            createdAt: .now,
+            trip: trip,
+            paidBy: payer
+        )
+        context.insert(expense)
+        try context.save()
+
+        do {
+            try await environment.sut.deleteParticipant(id: TestData.participant.id)
+            XCTFail("Expected RepositoryError.participantHasFinancialData")
+        } catch RepositoryError.participantHasFinancialData {
+            // Expected.
+        }
+
+        let remainingParticipants = try await environment.sut.fetchParticipants(
+            tripId: TestData.trip.id
+        )
+        XCTAssertEqual(remainingParticipants.count, 2)
     }
 
     func testDeleteParticipant_whenParticipantDoesNotExist_throwsNotFound() async throws {

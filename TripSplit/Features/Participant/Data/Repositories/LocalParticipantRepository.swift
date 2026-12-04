@@ -91,6 +91,25 @@ final class LocalParticipantRepository: ParticipantRepositoryProtocol {
             throw RepositoryError.notFound
         }
 
+        let hasExpenseReferences = try context.fetch(
+            FetchDescriptor<ExpenseEntity>()
+        ).contains { expense in
+            expense.paidBy?.id == id
+                || expense.shares.contains { share in
+                    share.participant?.id == id
+                }
+        }
+        let hasSettlementReferences = try context.fetch(
+            FetchDescriptor<SettlementEntity>()
+        ).contains { settlement in
+            settlement.fromParticipant?.id == id
+                || settlement.toParticipant?.id == id
+        }
+
+        guard !hasExpenseReferences, !hasSettlementReferences else {
+            throw RepositoryError.participantHasFinancialData
+        }
+
         context.delete(entity)
         try context.save()
     }

@@ -85,6 +85,8 @@ final class ParticipantViewModel {
             participants.removeAll { $0.id == id }
         } catch is CancellationError {
             return
+        } catch RepositoryError.participantHasFinancialData {
+            errorMessage = String(localized: AppStrings.participantsDeleteHasFinancialDataError)
         } catch {
             errorMessage = AppErrorMessage.userMessage(
                 for: error,
