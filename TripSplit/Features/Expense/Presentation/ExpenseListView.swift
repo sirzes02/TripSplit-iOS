@@ -24,11 +24,17 @@ struct ExpenseListView: View {
     }
 
     var body: some View {
-        Group {
-            if viewModel.isLoading {
-                ProgressView("expenses.list.loading")
-            } else {
-                expenseList
+        ZStack {
+            TripSplitScreenBackground()
+
+            Group {
+                if viewModel.isLoading {
+                    ProgressView("expenses.list.loading")
+                        .controlSize(.large)
+                        .tint(.tripSplitBlue)
+                } else {
+                    expenseList
+                }
             }
         }
         .navigationTitle("expenses.list.open")
@@ -128,7 +134,9 @@ struct ExpenseListView: View {
                 emptyState
             }
         }
+        .scrollContentBackground(.hidden)
         .listStyle(.insetGrouped)
+        .listRowSpacing(8)
         .refreshable {
             await viewModel.refreshExpenses(for: tripId)
         }

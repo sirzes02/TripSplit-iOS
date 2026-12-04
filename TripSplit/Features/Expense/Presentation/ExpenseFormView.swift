@@ -167,6 +167,8 @@ struct ExpenseFormView: View {
 
                 receiptSection
             }
+            .scrollContentBackground(.hidden)
+            .background(TripSplitScreenBackground())
             .navigationTitle(
                 existingExpense == nil
                     ? "expenses.form.title"

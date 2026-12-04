@@ -40,34 +40,39 @@ private struct WelcomeView: View {
             VStack(spacing: 0) {
                 Spacer(minLength: 24)
 
-                Image("TripSplitBrand")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: min(geometry.size.width * 0.58, 250))
-                    .accessibilityLabel("TripSplit")
+                VStack(spacing: 20) {
+                    Image("TripSplitBrand")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: min(geometry.size.width * 0.58, 250))
+                        .accessibilityLabel("TripSplit")
 
-                Text("welcome.tagline")
-                    .font(.title3)
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(.secondary)
-                    .padding(.top, 18)
+                    Text("welcome.tagline")
+                        .font(.title3)
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(.secondary)
+                }
+                .padding(.vertical, 28)
+                .frame(maxWidth: .infinity)
+                .tripSplitCard()
 
                 Spacer(minLength: 32)
 
-                VStack(spacing: 12) {
+                VStack(spacing: 14) {
                     Button(action: onStart) {
-                        Text("welcome.start")
+                        Label("welcome.start", systemImage: "arrow.right")
                             .font(.headline)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 8)
                     }
                     .buttonStyle(.borderedProminent)
-                    .tint(.blue)
+                    .tint(Color.tripSplitBlue)
+                    .controlSize(.large)
 
                     Button("welcome.signIn") {}
                         .font(.body)
                         .buttonStyle(.plain)
-                        .foregroundStyle(.blue)
+                        .foregroundStyle(Color.tripSplitBlue)
                         .disabled(true)
                         .accessibilityHint("welcome.signIn.disabledHint")
                 }
@@ -76,7 +81,7 @@ private struct WelcomeView: View {
             }
             .padding(.horizontal, 24)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color(uiColor: .systemBackground))
+            .background(TripSplitScreenBackground())
         }
     }
 }

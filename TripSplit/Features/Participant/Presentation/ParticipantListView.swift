@@ -28,11 +28,17 @@ struct ParticipantListView: View {
     }
 
     var body: some View {
-        Group {
-            if viewModel.isLoading {
-                ProgressView("participants.list.loading")
-            } else {
-                participantList
+        ZStack {
+            TripSplitScreenBackground()
+
+            Group {
+                if viewModel.isLoading {
+                    ProgressView("participants.list.loading")
+                        .controlSize(.large)
+                        .tint(.tripSplitBlue)
+                } else {
+                    participantList
+                }
             }
         }
         .navigationTitle("participants.list.title")
@@ -169,8 +175,9 @@ struct ParticipantListView: View {
                 emptyState
             }
         }
+        .scrollContentBackground(.hidden)
         .listStyle(.insetGrouped)
-        .listRowSpacing(0)
+        .listRowSpacing(8)
         .refreshable {
             await viewModel.refreshParticipants(for: tripId)
         }

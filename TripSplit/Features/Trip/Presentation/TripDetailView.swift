@@ -13,6 +13,14 @@ struct TripDetailView: View {
 
     var body: some View {
         Form {
+            Section {
+                TripSplitSectionHeader(
+                    "trips.create.tripInformation",
+                    subtitle: "trips.create.tripDestination"
+                )
+                .listRowBackground(Color.clear)
+            }
+
             Section("trips.create.tripInformation") {
                 LabeledContent("trips.create.tripName", value: trip.name)
                 LabeledContent("trips.create.tripDestination", value: trip.destination)
@@ -29,13 +37,17 @@ struct TripDetailView: View {
                 )
             }
 
-            Section("participants.list.title") {
-                NavigationLink("participants.list.open") {
+            Section {
+                NavigationLink {
                     ParticipantListView(
                         tripId: trip.id,
                         dependencies: dependencies
                     )
+                } label: {
+                    Label("participants.list.open", systemImage: "person.2.fill")
                 }
+            } header: {
+                Label("participants.list.title", systemImage: "person.2")
             }
 
             Section("expenses.list.open") {
@@ -63,6 +75,8 @@ struct TripDetailView: View {
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(TripSplitScreenBackground())
         .navigationTitle(trip.name)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

@@ -54,6 +54,8 @@ struct ParticipantFormView: View {
                         .autocorrectionDisabled()
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(TripSplitScreenBackground())
             .navigationTitle(isEditing ? "participants.form.editTitle" : "participants.form.createTitle")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -10,36 +10,44 @@ struct BalanceView: View {
     }
 
     var body: some View {
-        Group {
-            if viewModel.isLoading {
-                ProgressView()
-            } else if viewModel.debts.isEmpty {
-                ContentUnavailableView(
-                    "balances.empty.title",
-                    systemImage: "checkmark.circle",
-                    description: Text("balances.empty.description")
-                )
-            } else {
-                List(viewModel.debts) { debt in
-                    HStack(spacing: 12) {
-                        Image(systemName: "arrow.right.circle.fill")
-                            .foregroundStyle(.orange)
+        ZStack {
+            TripSplitScreenBackground()
 
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("\(debt.debtorName) debe a \(debt.creditorName)")
-                                .font(.body.weight(.semibold))
+            Group {
+                if viewModel.isLoading {
+                    ProgressView()
+                        .controlSize(.large)
+                        .tint(.tripSplitBlue)
+                } else if viewModel.debts.isEmpty {
+                    ContentUnavailableView(
+                        "balances.empty.title",
+                        systemImage: "checkmark.circle",
+                        description: Text("balances.empty.description")
+                    )
+                } else {
+                    List(viewModel.debts) { debt in
+                        HStack(spacing: 12) {
+                            Image(systemName: "arrow.right.circle.fill")
+                                .foregroundStyle(.orange)
 
-                            Text(
-                                Decimal(debt.amountCents) / 100,
-                                format: .currency(code: debt.currencyCode)
-                            )
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("\(debt.debtorName) debe a \(debt.creditorName)")
+                                    .font(.body.weight(.semibold))
+
+                                Text(
+                                    Decimal(debt.amountCents) / 100,
+                                    format: .currency(code: debt.currencyCode)
+                                )
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                            }
                         }
+                        .padding(.vertical, 4)
                     }
-                    .padding(.vertical, 4)
+                    .scrollContentBackground(.hidden)
+                    .listStyle(.insetGrouped)
+                    .listRowSpacing(8)
                 }
-                .listStyle(.insetGrouped)
             }
         }
         .navigationTitle("balances.title")

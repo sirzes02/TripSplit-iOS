@@ -71,6 +71,8 @@ struct TripFormView: View {
                     )
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(TripSplitScreenBackground())
             .navigationTitle(isEditing ? "trips.edit.title" : "trips.create.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -26,11 +26,17 @@ struct TripListView: View {
 
     var body: some View {
         NavigationStack {
-            Group {
-                if viewModel.isLoading {
-                    ProgressView("trips.list.loading")
-                } else {
-                    tripList
+            ZStack {
+                TripSplitScreenBackground()
+
+                Group {
+                    if viewModel.isLoading {
+                        ProgressView("trips.list.loading")
+                            .controlSize(.large)
+                            .tint(.tripSplitBlue)
+                    } else {
+                        tripList
+                    }
                 }
             }
             .navigationTitle("trips.list.title")
@@ -168,7 +174,9 @@ struct TripListView: View {
                 emptyState
             }
         }
+        .scrollContentBackground(.hidden)
         .listStyle(.insetGrouped)
+        .listRowSpacing(8)
         .refreshable {
             await viewModel.refreshTrips()
         }
