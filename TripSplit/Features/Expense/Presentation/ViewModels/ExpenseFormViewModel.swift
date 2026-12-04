@@ -16,6 +16,8 @@ struct ExpenseFormDraft {
     let paidByParticipantId: UUID?
     let occurredAt: Date
     let selectedParticipantIds: Set<UUID>
+    /// Basis points per selected participant. Nil keeps the automatic equal split.
+    let manualShareBasisPoints: [UUID: Int]?
     let receiptAttachmentId: UUID?
 }
 
@@ -135,10 +137,11 @@ final class ExpenseFormViewModel {
             occurredAt: draft.occurredAt,
             createdAt: existingExpense?.createdAt ?? .now,
             receiptAttachmentId: attachmentId,
-            shares: makeEqualShares(
+            shares: makeShares(
                 expenseId: expenseId,
                 amountCents: amountCents,
-                participants: includedParticipants
+                participants: includedParticipants,
+                manualShareBasisPoints: draft.manualShareBasisPoints
             )
         )
 
@@ -161,6 +164,7 @@ final class ExpenseFormViewModel {
         case currency
         case payer
         case participants
+        case shares
     }
 
     private func validationError(
@@ -188,10 +192,22 @@ final class ExpenseFormViewModel {
             return .payer
         }
 
-        if !participants.contains(where: {
+        let selectedParticipants = participants.filter {
             draft.selectedParticipantIds.contains($0.id)
-        }) {
+        }
+        if selectedParticipants.isEmpty {
             return .participants
+        }
+
+        if let manualShareBasisPoints = draft.manualShareBasisPoints {
+            let hasAllShares = selectedParticipants.allSatisfy {
+                manualShareBasisPoints[$0.id] != nil
+            }
+            if !hasAllShares || selectedParticipants.reduce(0, {
+                $0 + (manualShareBasisPoints[$1.id] ?? 0)
+            }) != 10000 {
+                return .shares
+            }
         }
 
         return nil
@@ -209,6 +225,8 @@ final class ExpenseFormViewModel {
             String(localized: "expenses.error.payer")
         case .participants:
             String(localized: "expenses.error.selectSplit")
+        case .shares:
+            String(localized: "expenses.error.invalidShares")
         }
     }
 
@@ -239,25 +257,40 @@ final class ExpenseFormViewModel {
         return result > 0 ? result : nil
     }
 
-    private func makeEqualShares(
+    private func makeShares(
         expenseId: UUID,
         amountCents: Int,
-        participants: [Participant]
+        participants: [Participant],
+        manualShareBasisPoints: [UUID: Int]?
     ) -> [ExpenseShare] {
-        let count = participants.count
-        let baseCents = amountCents / count
-        let centsRemainder = amountCents % count
-        let baseBasisPoints = 10000 / count
-        let basisPointsRemainder = 10000 % count
+        let basisPoints: [Int]
+        if let manualShareBasisPoints {
+            basisPoints = participants.map { manualShareBasisPoints[$0.id] ?? 0 }
+        } else {
+            let count = participants.count
+            let baseBasisPoints = 10000 / count
+            let basisPointsRemainder = 10000 % count
+            basisPoints = participants.indices.map {
+                baseBasisPoints + ($0 < basisPointsRemainder ? 1 : 0)
+            }
+        }
+
+        var allocatedCents = 0
 
         return participants.enumerated().map { index, participant in
-            ExpenseShare(
+            let amountOwedCents: Int
+            if index == participants.index(before: participants.endIndex) {
+                amountOwedCents = amountCents - allocatedCents
+            } else {
+                amountOwedCents = (amountCents * basisPoints[index]) / 10000
+                allocatedCents += amountOwedCents
+            }
+
+            return ExpenseShare(
                 expenseId: expenseId,
                 participantId: participant.id,
-                shareBasisPoints: baseBasisPoints
-                    + (index < basisPointsRemainder ? 1 : 0),
-                amountOwedCents: baseCents
-                    + (index < centsRemainder ? 1 : 0)
+                shareBasisPoints: basisPoints[index],
+                amountOwedCents: amountOwedCents
             )
         }
     }

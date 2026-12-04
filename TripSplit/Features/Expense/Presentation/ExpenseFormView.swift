@@ -19,6 +19,8 @@ struct ExpenseFormView: View {
     @State private var occurredAt: Date
     @State private var paidByParticipantId: UUID?
     @State private var selectedParticipantIds: Set<UUID>
+    @State private var manualShareEnabled: Bool
+    @State private var sharePercentageText: [UUID: String]
     @State private var receiptAttachmentId: UUID?
     @State private var selectedPhoto: PhotosPickerItem?
     @State private var receiptImageData: Data?
@@ -36,6 +38,13 @@ struct ExpenseFormView: View {
             paidByParticipantId: paidByParticipantId,
             occurredAt: occurredAt,
             selectedParticipantIds: selectedParticipantIds,
+            manualShareBasisPoints: manualShareEnabled
+                ? sharePercentageText.reduce(into: [UUID: Int]()) { result, entry in
+                    if let basisPoints = basisPoints(from: entry.value) {
+                        result[entry.key] = basisPoints
+                    }
+                }
+                : nil,
             receiptAttachmentId: receiptAttachmentId
         )
     }
@@ -76,15 +85,35 @@ struct ExpenseFormView: View {
             initialValue: expense?.receiptAttachmentId
         )
 
-        if let expense, !expense.shares.isEmpty {
-            _selectedParticipantIds = State(
-                initialValue: Set(expense.shares.map(\.participantId))
-            )
+        let initialParticipantIds = if let expense, !expense.shares.isEmpty {
+            Set(expense.shares.map(\.participantId))
         } else {
-            _selectedParticipantIds = State(
-                initialValue: Set(participants.map(\.id))
-            )
+            Set(participants.map(\.id))
         }
+        _selectedParticipantIds = State(initialValue: initialParticipantIds)
+        let hasCustomShares: Bool = {
+            guard let expense, !expense.shares.isEmpty else { return false }
+            let selectedParticipants = participants.filter { participant in
+                expense.shares.contains { share in
+                    share.participantId == participant.id
+                }
+            }
+            let base = 10000 / max(selectedParticipants.count, 1)
+            let remainder = 10000 % max(selectedParticipants.count, 1)
+            let equalShares = Dictionary(uniqueKeysWithValues: selectedParticipants.enumerated().map { index, participant in
+                (participant.id, base + (index < remainder ? 1 : 0))
+            })
+            return expense.shares.contains {
+                equalShares[$0.participantId] != $0.shareBasisPoints
+            }
+        }()
+        _manualShareEnabled = State(initialValue: hasCustomShares)
+        _sharePercentageText = State(
+            initialValue: Self.initialShareTexts(
+                participants: participants,
+                shares: expense?.shares
+            )
+        )
     }
 
     var body: some View {
@@ -133,6 +162,8 @@ struct ExpenseFormView: View {
                 }
 
                 splitBetweenSection
+
+                manualSplitSection
 
                 receiptSection
             }
@@ -206,6 +237,38 @@ struct ExpenseFormView: View {
         }
     }
 
+    private var manualSplitSection: some View {
+        Section {
+            Toggle("expenses.form.customSplit", isOn: $manualShareEnabled)
+
+            if manualShareEnabled {
+                ForEach(participants.filter { selectedParticipantIds.contains($0.id) }) { participant in
+                    HStack {
+                        Text(participant.name)
+                        Spacer()
+                        TextField(
+                            "0",
+                            text: Binding(
+                                get: { sharePercentageText[participant.id] ?? "0" },
+                                set: { sharePercentageText[participant.id] = $0 }
+                            )
+                        )
+                        .keyboardType(.decimalPad)
+                        .multilineTextAlignment(.trailing)
+                        .frame(width: 70)
+                        Text("%")
+                    }
+                }
+
+                Text("expenses.form.customSplitHint")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        } header: {
+            Text("expenses.form.splitMode")
+        }
+    }
+
     private var receiptSection: some View {
         Section("expenses.form.receipt") {
             if
@@ -245,6 +308,34 @@ struct ExpenseFormView: View {
         ) {
             Text(participant.name)
         }
+    }
+
+    private static func initialShareTexts(
+        participants: [Participant],
+        shares: [ExpenseShare]?
+    ) -> [UUID: String] {
+        if let shares, !shares.isEmpty {
+            return Dictionary(uniqueKeysWithValues: shares.map {
+                ($0.participantId, percentageText(from: $0.shareBasisPoints))
+            })
+        }
+
+        guard !participants.isEmpty else { return [:] }
+        let base = 10000 / participants.count
+        let remainder = 10000 % participants.count
+        return Dictionary(uniqueKeysWithValues: participants.enumerated().map { index, participant in
+            (participant.id, percentageText(from: base + (index < remainder ? 1 : 0)))
+        })
+    }
+
+    private static func percentageText(from basisPoints: Int) -> String {
+        String(format: "%.2f", Double(basisPoints) / 100)
+    }
+
+    private func basisPoints(from text: String) -> Int? {
+        let normalized = text.replacingOccurrences(of: ",", with: ".")
+        guard let value = Double(normalized), value >= 0 else { return nil }
+        return Int((value * 100).rounded())
     }
 
     private func loadExistingReceipt() async {

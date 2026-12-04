@@ -51,6 +51,17 @@ struct TripDetailView: View {
                     )
                 }
             }
+
+            Section("balances.title") {
+                NavigationLink {
+                    BalanceView(
+                        tripId: trip.id,
+                        dependencies: dependencies
+                    )
+                } label: {
+                    Label("balances.open", systemImage: "arrow.left.arrow.right")
+                }
+            }
         }
         .navigationTitle(trip.name)
         .toolbar {

@@ -1,6 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%" : {
+
+    },
     "%@ – %@" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -18,8 +21,127 @@
         }
       }
     },
+    "%@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "%@ debe a %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ debe a %2$@"
+          }
+        }
+      }
+    },
     "%lld" : {
 
+    },
+    "0" : {
+
+    },
+    "balances.empty.description" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "There are no outstanding debts."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "No hay deudas pendientes."
+          }
+        }
+      }
+    },
+    "balances.empty.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "All settled"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Todo saldado"
+          }
+        }
+      }
+    },
+    "balances.error.load" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Could not load balances."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "No se pudieron cargar los balances."
+          }
+        }
+      }
+    },
+    "balances.open" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "View balances"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ver balances"
+          }
+        }
+      }
+    },
+    "balances.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Balances"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Balances"
+          }
+        }
+      }
+    },
+    "balances.unknownParticipant" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Unknown participant"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Participante desconocido"
+          }
+        }
+      }
     },
     "Dependencies unavailable" : {
 
@@ -30,6 +152,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Error"
+          }
+        }
+      }
+    },
+    "expenses.delete.confirmation.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This expense and its receipt photo will be deleted."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se eliminarán este gasto y la foto de su factura."
+          }
+        }
+      }
+    },
+    "expenses.delete.confirmation.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete expense?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar gasto?"
           }
         }
       }
@@ -64,6 +220,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escribe un código de moneda de tres letras, como COP."
+          }
+        }
+      }
+    },
+    "expenses.error.delete" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The expense could not be deleted. Try again."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo eliminar el gasto. Inténtalo de nuevo."
           }
         }
       }
@@ -119,6 +292,39 @@
         }
       }
     },
+    "expenses.error.invalidShares" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "The percentages must add up to one hundred percent."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los porcentajes deben sumar 100 por ciento."
+          }
+        }
+      }
+    },
+    "expenses.error.load" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expenses could not be loaded. Try again."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron cargar los gastos. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
     "expenses.error.payer" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -170,6 +376,23 @@
         }
       }
     },
+    "expenses.form.add" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add expense"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar gasto"
+          }
+        }
+      }
+    },
     "expenses.form.addReceipt" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -217,6 +440,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Moneda"
+          }
+        }
+      }
+    },
+    "expenses.form.customSplit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Custom split"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "División personalizada"
+          }
+        }
+      }
+    },
+    "expenses.form.customSplitHint" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "The percentages must add up to one hundred percent."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La suma de los porcentajes debe ser del 100 por ciento."
           }
         }
       }
@@ -374,6 +629,22 @@
         }
       }
     },
+    "expenses.form.splitMode" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Split method"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Forma de dividir"
+          }
+        }
+      }
+    },
     "expenses.form.title" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -404,6 +675,91 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cuándo"
+          }
+        }
+      }
+    },
+    "expenses.list.empty.description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record the costs for this trip and split them with everyone."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra los gastos del viaje y divídelos entre todos."
+          }
+        }
+      }
+    },
+    "expenses.list.empty.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No expenses yet"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay gastos"
+          }
+        }
+      }
+    },
+    "expenses.list.loading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading expenses…"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando gastos…"
+          }
+        }
+      }
+    },
+    "expenses.list.open" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expenses"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gastos"
+          }
+        }
+      }
+    },
+    "expenses.list.unknownPayer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown participant"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Participante desconocido"
           }
         }
       }
@@ -978,76 +1334,6 @@
             "value" : "Cargando Viajes..."
           }
         }
-      }
-    },
-    "expenses.delete.confirmation.message" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "This expense and its receipt photo will be deleted." } },
-        "es-419" : { "stringUnit" : { "state" : "translated", "value" : "Se eliminarán este gasto y la foto de su factura." } }
-      }
-    },
-    "expenses.delete.confirmation.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Delete expense?" } },
-        "es-419" : { "stringUnit" : { "state" : "translated", "value" : "¿Eliminar gasto?" } }
-      }
-    },
-    "expenses.error.delete" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "The expense could not be deleted. Try again." } },
-        "es-419" : { "stringUnit" : { "state" : "translated", "value" : "No se pudo eliminar el gasto. Inténtalo de nuevo." } }
-      }
-    },
-    "expenses.error.load" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Expenses could not be loaded. Try again." } },
-        "es-419" : { "stringUnit" : { "state" : "translated", "value" : "No se pudieron cargar los gastos. Inténtalo de nuevo." } }
-      }
-    },
-    "expenses.form.add" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add expense" } },
-        "es-419" : { "stringUnit" : { "state" : "translated", "value" : "Agregar gasto" } }
-      }
-    },
-    "expenses.list.empty.description" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Record the costs for this trip and split them with everyone." } },
-        "es-419" : { "stringUnit" : { "state" : "translated", "value" : "Registra los gastos del viaje y divídelos entre todos." } }
-      }
-    },
-    "expenses.list.empty.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "No expenses yet" } },
-        "es-419" : { "stringUnit" : { "state" : "translated", "value" : "Aún no hay gastos" } }
-      }
-    },
-    "expenses.list.loading" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Loading expenses…" } },
-        "es-419" : { "stringUnit" : { "state" : "translated", "value" : "Cargando gastos…" } }
-      }
-    },
-    "expenses.list.open" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Expenses" } },
-        "es-419" : { "stringUnit" : { "state" : "translated", "value" : "Gastos" } }
-      }
-    },
-    "expenses.list.unknownPayer" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Unknown participant" } },
-        "es-419" : { "stringUnit" : { "state" : "translated", "value" : "Participante desconocido" } }
       }
     },
     "trips.list.title" : {
