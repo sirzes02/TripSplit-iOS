@@ -54,7 +54,9 @@ struct TripFormView: View {
             Form {
                 Section("trips.create.tripInformation") {
                     TextField("trips.create.tripName", text: $name)
+                        .accessibilityIdentifier("trip.form.name")
                     TextField("trips.create.tripDestination", text: $destination)
+                        .accessibilityIdentifier("trip.form.destination")
                 }
 
                 Section("trips.create.tripDates") {
@@ -80,6 +82,7 @@ struct TripFormView: View {
                     Button("general.alert.cancel") {
                         dismiss()
                     }
+                    .accessibilityIdentifier("trip.form.cancel")
                 }
 
                 ToolbarItem(placement: .confirmationAction) {
@@ -106,6 +109,7 @@ struct TripFormView: View {
                         }
                     }
                     .disabled(!isValid || viewModel.isSaving)
+                    .accessibilityIdentifier("trip.form.save")
                 }
             }
             .alert(

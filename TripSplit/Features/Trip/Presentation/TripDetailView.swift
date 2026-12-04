@@ -162,11 +162,13 @@ private struct TripQuickActions: View {
                 actionButton(
                     title: "Add expense",
                     systemImage: "plus.circle.fill",
+                    accessibilityIdentifier: "trip.detail.add-expense",
                     action: onAddExpense
                 )
                 actionButton(
                     title: "Add participant",
                     systemImage: "person.badge.plus",
+                    accessibilityIdentifier: "trip.detail.add-participant",
                     action: onAddParticipant
                 )
             }
@@ -175,11 +177,13 @@ private struct TripQuickActions: View {
                 actionButton(
                     title: "Add expense",
                     systemImage: "plus.circle.fill",
+                    accessibilityIdentifier: "trip.detail.add-expense",
                     action: onAddExpense
                 )
                 actionButton(
                     title: "Add participant",
                     systemImage: "person.badge.plus",
+                    accessibilityIdentifier: "trip.detail.add-participant",
                     action: onAddParticipant
                 )
             }
@@ -189,6 +193,7 @@ private struct TripQuickActions: View {
     private func actionButton(
         title: LocalizedStringKey,
         systemImage: String,
+        accessibilityIdentifier: String,
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
@@ -199,6 +204,7 @@ private struct TripQuickActions: View {
         }
         .buttonStyle(.borderedProminent)
         .tint(Color.tripSplitBlue)
+        .accessibilityIdentifier(accessibilityIdentifier)
     }
 }
 
@@ -418,7 +424,8 @@ private struct TripManagementLinks: View {
                 } label: {
                     managementRow(
                         title: "Participants",
-                        systemImage: "person.2.fill"
+                        systemImage: "person.2.fill",
+                        accessibilityIdentifier: "trip.detail.participants"
                     )
                 }
 
@@ -432,7 +439,8 @@ private struct TripManagementLinks: View {
                 } label: {
                     managementRow(
                         title: "Expenses",
-                        systemImage: "creditcard.fill"
+                        systemImage: "creditcard.fill",
+                        accessibilityIdentifier: "trip.detail.expenses"
                     )
                 }
 
@@ -446,7 +454,8 @@ private struct TripManagementLinks: View {
                 } label: {
                     managementRow(
                         title: "Balances",
-                        systemImage: "arrow.left.arrow.right"
+                        systemImage: "arrow.left.arrow.right",
+                        accessibilityIdentifier: "trip.detail.balances"
                     )
                 }
             }
@@ -457,13 +466,15 @@ private struct TripManagementLinks: View {
 
     private func managementRow(
         title: LocalizedStringKey,
-        systemImage: String
+        systemImage: String,
+        accessibilityIdentifier: String
     ) -> some View {
         Label(title, systemImage: systemImage)
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(.primary)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.vertical, 14)
+            .accessibilityIdentifier(accessibilityIdentifier)
     }
 }
 

@@ -127,7 +127,14 @@ struct ExpenseFormView: View {
 
                     HStack {
                         TextField("expenses.form.amount", text: $amountText)
+                            .accessibilityIdentifier("expense.form.amount")
                             .keyboardType(.decimalPad)
+                            .onChange(of: amountText) { _, newValue in
+                                let formattedValue = formattedAmountText(newValue)
+                                if formattedValue != newValue {
+                                    amountText = formattedValue
+                                }
+                            }
 
                         TextField("expenses.form.currency", text: $currencyCode)
                             .textInputAutocapitalization(.characters)
@@ -190,6 +197,7 @@ struct ExpenseFormView: View {
                         !viewModel.canSave(draft)
                             || viewModel.isSaving
                     )
+                    .accessibilityIdentifier("expense.form.save")
                 }
             }
             .task {
@@ -332,6 +340,50 @@ struct ExpenseFormView: View {
 
     private static func percentageText(from basisPoints: Int) -> String {
         String(format: "%.2f", Double(basisPoints) / 100)
+    }
+
+    private func formattedAmountText(_ text: String) -> String {
+        let locale = Locale.current
+        let groupingSeparator = locale.groupingSeparator ?? "."
+        let decimalSeparator = locale.decimalSeparator ?? ","
+        let ungroupedText = text.replacingOccurrences(
+            of: groupingSeparator,
+            with: ""
+        )
+        let components = ungroupedText.split(
+            separator: Character(decimalSeparator),
+            maxSplits: 1,
+            omittingEmptySubsequences: false
+        )
+        let integerDigits = components.first?.compactMap(\.wholeNumberValue) ?? []
+        guard !integerDigits.isEmpty else {
+            return ""
+        }
+
+        let integerValue = integerDigits.reduce(into: 0) { result, digit in
+            result = min(result * 10 + digit, Int.max)
+        }
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        formatter.locale = locale
+        formatter.minimumFractionDigits = 0
+        formatter.maximumFractionDigits = 0
+
+        let groupedInteger = formatter.string(
+            from: NSNumber(value: integerValue)
+        ) ?? String(integerValue)
+
+        guard components.count == 2 else {
+            return groupedInteger
+        }
+
+        let fractionDigits = components[1]
+            .compactMap(\.wholeNumberValue)
+            .prefix(2)
+            .map(String.init)
+            .joined()
+
+        return groupedInteger + decimalSeparator + fractionDigits
     }
 
     private func basisPoints(from text: String) -> Int? {

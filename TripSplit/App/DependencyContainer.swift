@@ -38,7 +38,7 @@ final class DependencyContainer {
     let modelContainer: ModelContainer
     let appDependencies: AppDependencies
 
-    init() throws {
+    init(isStoredInMemoryOnly: Bool = false) throws {
         let schema = Schema([
             TripEntity.self,
             ParticipantEntity.self,
@@ -46,7 +46,10 @@ final class DependencyContainer {
             ExpenseShareEntity.self,
             ExpenseAttachmentEntity.self,
         ])
-        let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
+        let configuration = ModelConfiguration(
+            schema: schema,
+            isStoredInMemoryOnly: isStoredInMemoryOnly
+        )
         let container = try ModelContainer(for: schema, configurations: [configuration])
 
         modelContainer = container

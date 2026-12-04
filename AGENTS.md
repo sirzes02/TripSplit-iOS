@@ -33,3 +33,11 @@
 - Use `BuildProject` to validate compilation.
 - Use `XcodeRefreshCodeIssuesInFile` while editing.
 - Preserve existing previews and mock repositories.
+
+## Repository discovery
+
+- Treat the repository root as the source of truth, not only the files visible in the Xcode project navigator.
+- Before planning changes, inspect tracked files with `git ls-files` and include hidden files and directories when auditing the project.
+- Review `.github/workflows`, scripts, format/lint configuration, documentation, and project configuration files when the task involves CI, testing, tooling, or build behavior.
+- Xcode project tools may omit hidden files such as `.github`; use a read-only repository scan when those files are relevant.
+- Do not modify or index generated files, `.git` internals, build products, or local user data unless explicitly requested.

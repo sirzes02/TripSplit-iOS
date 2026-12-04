@@ -47,6 +47,7 @@ struct TripListView: View {
                     } label: {
                         Image(systemName: "plus")
                     }
+                    .accessibilityIdentifier("trips.list.add")
                 }
             }
             .sheet(
@@ -92,6 +93,7 @@ struct TripListView: View {
                 showingCreateTrip = true
             }
             .buttonStyle(.borderedProminent)
+            .accessibilityIdentifier("trips.list.empty.create")
         }
     }
 
@@ -158,6 +160,7 @@ struct TripListView: View {
                     .padding(.horizontal, 6)
                     .padding(.vertical, 6)
                 }
+                .accessibilityIdentifier("trip.row.\(trip.name)")
                 .listRowSeparator(.hidden)
                 .swipeActions {
                     Button {

@@ -47,8 +47,10 @@ struct ParticipantFormView: View {
             Form {
                 Section("participants.form.information") {
                     TextField("participants.for.name", text: $name)
+                        .accessibilityIdentifier("participant.form.name")
 
                     TextField("participants.for.email", text: $email)
+                        .accessibilityIdentifier("participant.form.email")
                         .keyboardType(.emailAddress)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
@@ -101,6 +103,7 @@ struct ParticipantFormView: View {
                         }
                     }
                     .disabled(!isValid || viewModel.isSaving)
+                    .accessibilityIdentifier("participant.form.save")
                 }
             }
             .alert(

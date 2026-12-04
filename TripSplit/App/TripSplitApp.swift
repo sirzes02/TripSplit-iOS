@@ -57,7 +57,10 @@ private struct AppBootstrapView: View {
         startupError = nil
 
         do {
-            dependencyContainer = try DependencyContainer()
+            let isUITesting = ProcessInfo.processInfo.arguments.contains("-ui-testing")
+            dependencyContainer = try DependencyContainer(
+                isStoredInMemoryOnly: isUITesting
+            )
         } catch {
             dependencyContainer = nil
             startupError = StartupError(error: error)

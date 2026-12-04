@@ -49,6 +49,7 @@ struct ParticipantListView: View {
                 } label: {
                     Image(systemName: "plus")
                 }
+                .accessibilityIdentifier("participants.list.add")
             }
         }
         .sheet(

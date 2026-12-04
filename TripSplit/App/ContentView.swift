@@ -68,6 +68,7 @@ private struct WelcomeView: View {
                     .buttonStyle(.borderedProminent)
                     .tint(Color.tripSplitBlue)
                     .controlSize(.large)
+                    .accessibilityIdentifier("welcome.start")
 
                     Button("welcome.signIn") {}
                         .font(.body)

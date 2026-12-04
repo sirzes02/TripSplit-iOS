@@ -1,42 +1,123 @@
-//
-//  TripSplitUITests.swift
-//  TripSplitUITests
-//
-//  Created by Santiago Varela on 15/11/26.
-//
-
 import XCTest
 
 final class TripSplitUITests: XCTestCase {
     override func setUpWithError() throws {
-        // Put setup code here. This method is called before the invocation of each test method in the class.
-
-        // In UI tests it is usually best to stop immediately when a failure occurs.
         continueAfterFailure = false
-
-        // In UI tests it’s important to set the initial state - such as interface orientation - required for your tests before they run. The setUp method is a good place to do this.
-    }
-
-    override func tearDownWithError() throws {
-        // Put teardown code here. This method is called after the invocation of each test method in the class.
     }
 
     @MainActor
-    func testExample() {
-        // UI tests must launch the application that they test.
-        let app = XCUIApplication()
-        app.launch()
+    func testWelcomeStartsTripList() {
+        let app = launchApp()
 
-        // Use XCTAssert and related functions to verify your tests produce the correct results.
-        // XCUIAutomation Documentation
-        // https://developer.apple.com/documentation/xcuiautomation
+        XCTAssertTrue(app.buttons["welcome.start"].waitForExistence(timeout: 5))
+        app.buttons["welcome.start"].tap()
+
+        XCTAssertTrue(app.buttons["trips.list.add"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testTripFormValidatesRequiredFields() {
+        let app = launchApp()
+        startTripList(in: app)
+        app.buttons["trips.list.add"].tap()
+
+        let saveButton = app.buttons["trip.form.save"]
+        XCTAssertTrue(saveButton.waitForExistence(timeout: 5))
+        XCTAssertFalse(saveButton.isEnabled)
+
+        app.textFields["trip.form.name"].tap()
+        app.textFields["trip.form.name"].typeText("Bogota")
+        XCTAssertFalse(saveButton.isEnabled)
+
+        app.textFields["trip.form.destination"].tap()
+        app.textFields["trip.form.destination"].typeText("Bogota")
+        XCTAssertTrue(saveButton.isEnabled)
+    }
+
+    @MainActor
+    func testCreateTripShowsDashboardAndQuickActions() {
+        let app = launchApp()
+        createTrip(in: app, name: "Bogota", destination: "Bogota")
+
+        let tripRow = app.buttons["trip.row.Bogota"]
+        XCTAssertTrue(tripRow.waitForExistence(timeout: 5))
+        tripRow.tap()
+
+        XCTAssertTrue(app.buttons["trip.detail.add-expense"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["trip.detail.add-participant"].exists)
+        XCTAssertTrue(app.staticTexts["Recent expenses"].exists)
+        XCTAssertTrue(app.staticTexts["Balances"].exists)
+    }
+
+    @MainActor
+    func testAddParticipantAndOpenBalances() {
+        let app = launchApp()
+        createTrip(in: app, name: "Cartagena", destination: "Cartagena")
+        let tripRow = app.buttons["trip.row.Cartagena"]
+        XCTAssertTrue(tripRow.waitForExistence(timeout: 5))
+        tripRow.tap()
+
+        let addParticipant = app.buttons["trip.detail.add-participant"]
+        XCTAssertTrue(addParticipant.waitForExistence(timeout: 5))
+        addParticipant.tap()
+
+        let participantName = app.textFields["participant.form.name"]
+        XCTAssertTrue(participantName.waitForExistence(timeout: 5))
+        participantName.tap()
+        participantName.typeText("Santiago")
+        app.buttons["participant.form.save"].tap()
+
+        XCTAssertTrue(app.buttons["trip.detail.participants"].waitForExistence(timeout: 5))
+        app.buttons["trip.detail.balances"].tap()
+
+        XCTAssertTrue(app.navigationBars["Balances"].waitForExistence(timeout: 5))
     }
 
     @MainActor
     func testLaunchPerformance() {
-        // This measures how long it takes to launch your application.
         measure(metrics: [XCTApplicationLaunchMetric()]) {
-            XCUIApplication().launch()
+            launchApp()
         }
+    }
+
+    @MainActor
+    private func launchApp() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-ui-testing",
+            "-AppleLanguages", "(en)",
+            "-AppleLocale", "en_US",
+        ]
+        app.launch()
+        return app
+    }
+
+    @MainActor
+    private func startTripList(in app: XCUIApplication) {
+        XCTAssertTrue(app.buttons["welcome.start"].waitForExistence(timeout: 5))
+        app.buttons["welcome.start"].tap()
+        XCTAssertTrue(app.buttons["trips.list.add"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    private func createTrip(
+        in app: XCUIApplication,
+        name: String,
+        destination: String
+    ) {
+        startTripList(in: app)
+        app.buttons["trips.list.add"].tap()
+
+        let nameField = app.textFields["trip.form.name"]
+        let destinationField = app.textFields["trip.form.destination"]
+        XCTAssertTrue(nameField.waitForExistence(timeout: 5))
+
+        nameField.tap()
+        nameField.typeText(name)
+        destinationField.tap()
+        destinationField.typeText(destination)
+        app.buttons["trip.form.save"].tap()
+
+        XCTAssertTrue(app.staticTexts[name].waitForExistence(timeout: 5))
     }
 }
