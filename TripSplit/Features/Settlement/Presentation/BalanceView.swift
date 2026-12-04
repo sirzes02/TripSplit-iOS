@@ -20,9 +20,9 @@ struct BalanceView: View {
                         .tint(.tripSplitBlue)
                 } else if viewModel.debts.isEmpty {
                     ContentUnavailableView(
-                        "balances.empty.title",
+                        AppStrings.balancesEmptyTitle,
                         systemImage: "checkmark.circle",
-                        description: Text("balances.empty.description")
+                        description: Text(AppStrings.balancesEmptyDescription)
                     )
                 } else {
                     List(viewModel.debts) { debt in
@@ -50,12 +50,12 @@ struct BalanceView: View {
                 }
             }
         }
-        .navigationTitle("balances.title")
+        .navigationTitle(AppStrings.balancesTitle)
         .task {
             await viewModel.load(tripId: tripId)
         }
         .alert(
-            "Error",
+            AppStrings.errorTitle,
             isPresented: Binding(
                 get: { viewModel.errorMessage != nil },
                 set: {
@@ -65,7 +65,7 @@ struct BalanceView: View {
                 }
             )
         ) {
-            Button("general.alert.accept", role: .cancel) {
+            Button(AppStrings.generalAccept, role: .cancel) {
                 viewModel.errorMessage = nil
             }
         } message: {

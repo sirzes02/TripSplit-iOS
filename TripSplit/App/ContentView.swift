@@ -47,7 +47,7 @@ private struct WelcomeView: View {
                         .frame(width: min(geometry.size.width * 0.58, 250))
                         .accessibilityLabel("TripSplit")
 
-                    Text("welcome.tagline")
+                    Text(AppStrings.welcomeTagline)
                         .font(.title3)
                         .multilineTextAlignment(.center)
                         .foregroundStyle(.secondary)
@@ -60,7 +60,7 @@ private struct WelcomeView: View {
 
                 VStack(spacing: 14) {
                     Button(action: onStart) {
-                        Label("welcome.start", systemImage: "arrow.right")
+                        Label(AppStrings.welcomeStart, systemImage: "arrow.right")
                             .font(.headline)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 8)
@@ -70,12 +70,12 @@ private struct WelcomeView: View {
                     .controlSize(.large)
                     .accessibilityIdentifier("welcome.start")
 
-                    Button("welcome.signIn") {}
+                    Button(AppStrings.welcomeSignIn) {}
                         .font(.body)
                         .buttonStyle(.plain)
                         .foregroundStyle(Color.tripSplitBlue)
                         .disabled(true)
-                        .accessibilityHint("welcome.signIn.disabledHint")
+                        .accessibilityHint(String(localized: AppStrings.welcomeSignInDisabledHint))
                 }
                 .padding(.horizontal, 12)
                 .padding(.bottom, max(geometry.safeAreaInsets.bottom == 0 ? 20 : 12, 12))

@@ -35,7 +35,8 @@ struct ParticipantFormView: View {
 
         _viewModel = State(
             initialValue: ParticipantViewModel(
-                repository: dependencies.participantRepository
+                repository: dependencies.participantRepository,
+                useCase: dependencies.participantUseCase
             )
         )
         _name = State(initialValue: participant?.name ?? "")
@@ -45,11 +46,11 @@ struct ParticipantFormView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("participants.form.information") {
-                    TextField("participants.for.name", text: $name)
+                Section(AppStrings.participantsInformation) {
+                    TextField(AppStrings.participantName, text: $name)
                         .accessibilityIdentifier("participant.form.name")
 
-                    TextField("participants.for.email", text: $email)
+                    TextField(AppStrings.participantEmail, text: $email)
                         .accessibilityIdentifier("participant.form.email")
                         .keyboardType(.emailAddress)
                         .textInputAutocapitalization(.never)
@@ -58,17 +59,17 @@ struct ParticipantFormView: View {
             }
             .scrollContentBackground(.hidden)
             .background(TripSplitScreenBackground())
-            .navigationTitle(isEditing ? "participants.form.editTitle" : "participants.form.createTitle")
+            .navigationTitle(isEditing ? AppStrings.participantEditTitle : AppStrings.participantCreateTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("general.alert.cancel") {
+                    Button(AppStrings.generalCancel) {
                         dismiss()
                     }
                 }
 
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("general.alert.save") {
+                    Button(AppStrings.generalSave) {
                         Task {
                             let cleanedName = name.trimmingCharacters(
                                 in: .whitespacesAndNewlines
@@ -107,7 +108,7 @@ struct ParticipantFormView: View {
                 }
             }
             .alert(
-                "Error",
+                AppStrings.errorTitle,
                 isPresented: Binding(
                     get: { viewModel.errorMessage != nil },
                     set: { isPresented in
@@ -117,7 +118,7 @@ struct ParticipantFormView: View {
                     }
                 )
             ) {
-                Button("general.alert.accept", role: .cancel) {
+                Button(AppStrings.generalAccept, role: .cancel) {
                     viewModel.errorMessage = nil
                 }
             } message: {

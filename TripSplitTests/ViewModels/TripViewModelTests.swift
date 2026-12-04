@@ -52,7 +52,7 @@ final class TripViewModelTests: XCTestCase {
 
         XCTAssertTrue(sut.trips.isEmpty)
         XCTAssertFalse(sut.isLoading)
-        XCTAssertEqual(sut.errorMessage, String(localized: "trips.error.load"))
+        XCTAssertEqual(sut.errorMessage, String(localized: AppStrings.tripsLoadError))
     }
 
     func testLoadTrips_fetchesParticipantCountsInOneOperation() async {
@@ -112,7 +112,7 @@ final class TripViewModelTests: XCTestCase {
         XCTAssertEqual(repository.saveCallCount, 1)
         XCTAssertEqual(repository.fetchCallCount, 0)
         XCTAssertTrue(sut.trips.isEmpty)
-        XCTAssertEqual(sut.errorMessage, String(localized: "trips.error.save"))
+        XCTAssertEqual(sut.errorMessage, String(localized: AppStrings.tripsSaveError))
     }
 
     // MARK: - Delete Trip
@@ -151,6 +151,6 @@ final class TripViewModelTests: XCTestCase {
         XCTAssertEqual(repository.deleteCallCount, 1)
         XCTAssertEqual(repository.fetchCallCount, 0)
         XCTAssertEqual(sut.trips.count, 0)
-        XCTAssertEqual(sut.errorMessage, String(localized: "trips.error.delete"))
+        XCTAssertEqual(sut.errorMessage, String(localized: AppStrings.tripsDeleteError))
     }
 }

@@ -1,20 +1,13 @@
-//
-//  TripViewModel.swift
-//  TripSplit
-//
-//  Created by Santiago Varela on 15/11/26.
-//
-
 import Foundation
 import Observation
 
 @MainActor
 @Observable
 final class TripViewModel {
-    private let repository: any TripRepositoryProtocol
-    private let participantRepository: (any ParticipantRepositoryProtocol)?
+    private let useCase: any TripUseCaseProtocol
 
     private(set) var trips: [Trip] = []
+    private(set) var state: LoadState<[Trip]> = .idle
     private(set) var participantCounts: [UUID: Int] = [:]
     private(set) var isLoading = false
     private(set) var isSaving = false
@@ -23,10 +16,13 @@ final class TripViewModel {
 
     init(
         repository: any TripRepositoryProtocol,
-        participantRepository: (any ParticipantRepositoryProtocol)? = nil
+        participantRepository: (any ParticipantRepositoryProtocol)? = nil,
+        useCase: (any TripUseCaseProtocol)? = nil
     ) {
-        self.repository = repository
-        self.participantRepository = participantRepository
+        self.useCase = useCase ?? DefaultTripUseCase(
+            tripRepository: repository,
+            participantRepository: participantRepository ?? EmptyParticipantRepository()
+        )
     }
 
     func loadTrips() async {
@@ -56,7 +52,7 @@ final class TripViewModel {
 
     func deleteTrip(_ trip: Trip) async {
         do {
-            try await repository.deleteTrip(id: trip.id)
+            try await useCase.deleteTrip(id: trip.id)
             trips.removeAll { $0.id == trip.id }
             participantCounts[trip.id] = nil
         } catch {
@@ -71,6 +67,7 @@ final class TripViewModel {
         if showLoading {
             isLoading = true
         }
+        state = .loading
         defer {
             if showLoading {
                 isLoading = false
@@ -80,35 +77,15 @@ final class TripViewModel {
         errorMessage = nil
 
         do {
-            let fetchedTrips = try await repository.fetchTrips()
-            trips = fetchedTrips
-            await loadParticipantCounts()
-        } catch is CancellationError {
-            return
-        } catch {
-            errorMessage = AppErrorMessage.userMessage(
-                for: error,
-                key: .tripsLoad
-            )
-        }
-    }
-
-    private func loadParticipantCounts() async {
-        guard let participantRepository else {
-            participantCounts = [:]
-            return
-        }
-
-        do {
-            participantCounts = try await participantRepository.fetchParticipantCounts(
+            trips = try await useCase.fetchTrips()
+            participantCounts = try await useCase.fetchParticipantCounts(
                 for: Set(trips.map(\.id))
             )
+            state = .loaded(trips)
         } catch is CancellationError {
             return
         } catch {
-            participantCounts = Dictionary(
-                uniqueKeysWithValues: trips.map { ($0.id, 0) }
-            )
+            state = .failed(AppError.from(error))
             errorMessage = AppErrorMessage.userMessage(
                 for: error,
                 key: .tripsLoad
@@ -123,7 +100,7 @@ final class TripViewModel {
         defer { isSaving = false }
 
         do {
-            try await repository.saveTrip(trip)
+            try await useCase.saveTrip(trip)
             await fetchTrips(showLoading: false)
             return true
         } catch is CancellationError {
@@ -136,4 +113,21 @@ final class TripViewModel {
             return false
         }
     }
+}
+
+@MainActor
+private final class EmptyParticipantRepository: ParticipantRepositoryProtocol {
+    func fetchParticipants(tripId _: UUID) async throws -> [Participant] {
+        []
+    }
+
+    func fetchParticipantCounts(for tripIds: Set<UUID>) async throws -> [UUID: Int] {
+        Dictionary(uniqueKeysWithValues: tripIds.map { ($0, 0) })
+    }
+
+    func addParticipant(_: Participant, to _: UUID) async throws {}
+
+    func updateParticipant(_: Participant) async throws {}
+
+    func deleteParticipant(id _: UUID) async throws {}
 }

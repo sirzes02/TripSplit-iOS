@@ -1,4 +1,5 @@
 import Foundation
+import OSLog
 
 enum AppErrorMessageKey {
     case tripsLoad
@@ -15,36 +16,44 @@ enum AppErrorMessageKey {
     var resource: LocalizedStringResource {
         switch self {
         case .tripsLoad:
-            "trips.error.load"
+            AppStrings.tripsLoadError
         case .tripsSave:
-            "trips.error.save"
+            AppStrings.tripsSaveError
         case .tripsDelete:
-            "trips.error.delete"
+            AppStrings.tripsDeleteError
         case .participantsLoad:
-            "participants.error.load"
+            AppStrings.participantsLoadError
         case .participantsSave:
-            "participants.error.save"
+            AppStrings.participantsSaveError
         case .participantsDelete:
-            "participants.error.delete"
+            AppStrings.participantsDeleteError
         case .expensesLoad:
-            "expenses.error.load"
+            AppStrings.expensesLoadError
         case .expensesSave:
-            "expenses.error.save"
+            AppStrings.expensesSaveError
         case .expensesDelete:
-            "expenses.error.delete"
+            AppStrings.expensesDeleteError
         case .balancesLoad:
-            "balances.error.load"
+            AppStrings.balancesLoadError
         }
     }
 }
 
 enum AppErrorMessage {
     static func userMessage(
-        for _: Error,
+        for error: Error,
         key: AppErrorMessageKey
     ) -> String {
+        let keyDescription = String(describing: key)
         #if DEBUG
-            print("[TripSplit] (key.resource.key): (String(reflecting: error))")
+            let errorDescription = String(reflecting: error)
+            AppLogger.app.error(
+                "Operation failed for key \(keyDescription, privacy: .public): \(errorDescription, privacy: .private)"
+            )
+        #else
+            AppLogger.app.error(
+                "Operation failed for key \(keyDescription, privacy: .public)"
+            )
         #endif
 
         return String(localized: key.resource)

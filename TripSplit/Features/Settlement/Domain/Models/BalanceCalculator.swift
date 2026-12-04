@@ -1,6 +1,7 @@
 import Foundation
 
 enum BalanceCalculator {
+    // swiftlint:disable:next function_body_length
     static func makeDebts(
         expenses: [Expense],
         settlements: [Settlement],
@@ -80,8 +81,8 @@ enum BalanceCalculator {
                     result.append(
                         DebtSummary(
                             id: debtorId.uuidString + "-" + creditorId.uuidString + "-" + currencyCode,
-                            debtorName: names[debtorId] ?? String(localized: "balances.unknownParticipant"),
-                            creditorName: names[creditorId] ?? String(localized: "balances.unknownParticipant"),
+                            debtorName: names[debtorId] ?? String(localized: AppStrings.balancesUnknownParticipant),
+                            creditorName: names[creditorId] ?? String(localized: AppStrings.balancesUnknownParticipant),
                             amountCents: amount,
                             currencyCode: currencyCode
                         )

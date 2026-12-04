@@ -22,9 +22,9 @@ struct TripSummaryExpense: Identifiable {
 @MainActor
 @Observable
 final class TripSummaryViewModel {
-    private let expenseRepository: any ExpenseRepositoryProtocol
-    private let participantRepository: any ParticipantRepositoryProtocol
-    private let settlementRepository: any SettlementRepositoryProtocol
+    private let expenseUseCase: any ExpenseUseCaseProtocol
+    private let participantUseCase: any ParticipantUseCaseProtocol
+    private let settlementUseCase: any SettlementUseCaseProtocol
 
     private(set) var participants: [Participant] = []
     private(set) var totalSpent: [TripSummaryTotal] = []
@@ -34,9 +34,9 @@ final class TripSummaryViewModel {
     var errorMessage: String?
 
     init(dependencies: AppDependencies) {
-        expenseRepository = dependencies.expenseRepository
-        participantRepository = dependencies.participantRepository
-        settlementRepository = dependencies.settlementRepository
+        expenseUseCase = dependencies.expenseUseCase
+        participantUseCase = dependencies.participantUseCase
+        settlementUseCase = dependencies.settlementUseCase
     }
 
     func load(tripId: UUID) async {
@@ -46,9 +46,9 @@ final class TripSummaryViewModel {
         errorMessage = nil
 
         do {
-            async let loadedExpenses = expenseRepository.fetchExpenses(tripId: tripId)
-            async let loadedParticipants = participantRepository.fetchParticipants(tripId: tripId)
-            async let loadedSettlements = settlementRepository.fetchSettlements(tripId: tripId)
+            async let loadedExpenses = expenseUseCase.fetchExpenses(tripId: tripId)
+            async let loadedParticipants = participantUseCase.fetchParticipants(tripId: tripId)
+            async let loadedSettlements = settlementUseCase.fetchSettlements(tripId: tripId)
 
             let (expenses, participants, settlements) = try await (
                 loadedExpenses,
@@ -103,7 +103,7 @@ final class TripSummaryViewModel {
                     amountCents: $0.amountCents,
                     currencyCode: $0.currencyCode,
                     payerName: names[$0.paidByParticipantId]
-                        ?? String(localized: "expenses.list.unknownPayer"),
+                        ?? String(localized: AppStrings.expensesUnknownPayer),
                     occurredAt: $0.occurredAt
                 )
             }

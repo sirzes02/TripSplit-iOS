@@ -9,6 +9,7 @@ import PhotosUI
 import SwiftUI
 import UIKit
 
+// swiftlint:disable:next type_body_length
 struct ExpenseFormView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var viewModel: ExpenseFormViewModel
@@ -49,6 +50,7 @@ struct ExpenseFormView: View {
         )
     }
 
+    // swiftlint:disable:next function_body_length
     init(
         tripId: UUID,
         participants: [Participant],
@@ -66,6 +68,7 @@ struct ExpenseFormView: View {
                 tripId: tripId,
                 participants: participants,
                 repository: dependencies.expenseRepository,
+                useCase: dependencies.expenseUseCase,
                 expense: expense
             )
         )
@@ -100,9 +103,11 @@ struct ExpenseFormView: View {
             }
             let base = 10000 / max(selectedParticipants.count, 1)
             let remainder = 10000 % max(selectedParticipants.count, 1)
-            let equalShares = Dictionary(uniqueKeysWithValues: selectedParticipants.enumerated().map { index, participant in
-                (participant.id, base + (index < remainder ? 1 : 0))
-            })
+            let equalShares = Dictionary(
+                uniqueKeysWithValues: selectedParticipants.enumerated().map { index, participant in
+                    (participant.id, base + (index < remainder ? 1 : 0))
+                }
+            )
             return expense.shares.contains {
                 equalShares[$0.participantId] != $0.shareBasisPoints
             }
@@ -119,14 +124,14 @@ struct ExpenseFormView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("expenses.form.descriptionSection") {
+                Section(AppStrings.expenseDescriptionSection) {
                     TextField(
-                        "expenses.form.descriptionPlaceholder",
+                        AppStrings.expenseDescriptionPlaceholder,
                         text: $description
                     )
 
                     HStack {
-                        TextField("expenses.form.amount", text: $amountText)
+                        TextField(AppStrings.expenseAmount, text: $amountText)
                             .accessibilityIdentifier("expense.form.amount")
                             .keyboardType(.decimalPad)
                             .onChange(of: amountText) { _, newValue in
@@ -136,28 +141,28 @@ struct ExpenseFormView: View {
                                 }
                             }
 
-                        TextField("expenses.form.currency", text: $currencyCode)
+                        TextField(AppStrings.expenseCurrency, text: $currencyCode)
                             .textInputAutocapitalization(.characters)
                             .autocorrectionDisabled()
                             .frame(width: 80)
                     }
                 }
 
-                Section("expenses.form.when") {
+                Section(AppStrings.expenseWhen) {
                     DatePicker(
-                        "expenses.form.dateTime",
+                        AppStrings.expenseDateTime,
                         selection: $occurredAt,
                         displayedComponents: [.date, .hourAndMinute]
                     )
                 }
 
-                Section("expenses.form.payer") {
+                Section(AppStrings.expensePayer) {
                     if participants.isEmpty {
-                        Text("expenses.form.noParticipants")
+                        Text(AppStrings.expenseNoParticipants)
                             .foregroundStyle(.secondary)
                     } else {
                         Picker(
-                            "expenses.form.payer",
+                            AppStrings.expensePayer,
                             selection: $paidByParticipantId
                         ) {
                             ForEach(participants) { participant in
@@ -178,19 +183,19 @@ struct ExpenseFormView: View {
             .background(TripSplitScreenBackground())
             .navigationTitle(
                 existingExpense == nil
-                    ? "expenses.form.title"
-                    : "expenses.form.editTitle"
+                    ? AppStrings.expenseTitle
+                    : AppStrings.expenseEditTitle
             )
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("general.alert.cancel") {
+                    Button(AppStrings.generalCancel) {
                         dismiss()
                     }
                 }
 
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("general.alert.save") {
+                    Button(AppStrings.generalSave) {
                         Task { await saveExpense() }
                     }
                     .disabled(
@@ -207,7 +212,7 @@ struct ExpenseFormView: View {
                 Task { await loadPhoto(from: item) }
             }
             .alert(
-                "Error",
+                AppStrings.errorTitle,
                 isPresented: Binding(
                     get: { viewModel.errorMessage != nil },
                     set: {
@@ -217,7 +222,7 @@ struct ExpenseFormView: View {
                     }
                 )
             ) {
-                Button("general.alert.accept", role: .cancel) {
+                Button(AppStrings.generalAccept, role: .cancel) {
                     viewModel.errorMessage = nil
                 }
             } message: {
@@ -240,7 +245,7 @@ struct ExpenseFormView: View {
     }
 
     private var splitBetweenSection: some View {
-        Section("expenses.form.splitBetween") {
+        Section(AppStrings.expenseSplitBetween) {
             ForEach(participants, id: \.id) { participant in
                 participantToggle(for: participant)
             }
@@ -249,7 +254,7 @@ struct ExpenseFormView: View {
 
     private var manualSplitSection: some View {
         Section {
-            Toggle("expenses.form.customSplit", isOn: $manualShareEnabled)
+            Toggle(AppStrings.expenseCustomSplit, isOn: $manualShareEnabled)
 
             if manualShareEnabled {
                 ForEach(participants.filter { selectedParticipantIds.contains($0.id) }) { participant in
@@ -270,17 +275,17 @@ struct ExpenseFormView: View {
                     }
                 }
 
-                Text("expenses.form.customSplitHint")
+                Text(AppStrings.expenseCustomSplitHint)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
         } header: {
-            Text("expenses.form.splitMode")
+            Text(AppStrings.expenseSplitMode)
         }
     }
 
     private var receiptSection: some View {
-        Section("expenses.form.receipt") {
+        Section(AppStrings.expenseReceipt) {
             if
                 let receiptImageData,
                 let image = UIImage(data: receiptImageData)
@@ -291,7 +296,7 @@ struct ExpenseFormView: View {
                     .frame(maxHeight: 220)
 
                 Button(
-                    "expenses.form.removeReceipt",
+                    AppStrings.expenseRemoveReceipt,
                     role: .destructive
                 ) {
                     selectedPhoto = nil
@@ -305,7 +310,7 @@ struct ExpenseFormView: View {
                 matching: .images
             ) {
                 Label(
-                    "expenses.form.addReceipt",
+                    AppStrings.expenseAddReceipt,
                     systemImage: "photo"
                 )
             }

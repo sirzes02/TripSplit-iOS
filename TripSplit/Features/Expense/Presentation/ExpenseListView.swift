@@ -29,7 +29,7 @@ struct ExpenseListView: View {
 
             Group {
                 if viewModel.isLoading {
-                    ProgressView("expenses.list.loading")
+                    ProgressView(AppStrings.expensesLoading)
                         .controlSize(.large)
                         .tint(.tripSplitBlue)
                 } else {
@@ -37,7 +37,7 @@ struct ExpenseListView: View {
                 }
             }
         }
-        .navigationTitle("expenses.list.open")
+        .navigationTitle(AppStrings.expensesTitle)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
@@ -45,7 +45,7 @@ struct ExpenseListView: View {
                 } label: {
                     Image(systemName: "plus")
                 }
-                .accessibilityLabel("expenses.form.add")
+                .accessibilityLabel(AppStrings.expensesAdd)
             }
         }
         .task {
@@ -61,7 +61,7 @@ struct ExpenseListView: View {
             }
         }
         .alert(
-            "Error",
+            AppStrings.errorTitle,
             isPresented: Binding(
                 get: { viewModel.errorMessage != nil },
                 set: {
@@ -71,14 +71,14 @@ struct ExpenseListView: View {
                 }
             )
         ) {
-            Button("general.alert.accept", role: .cancel) {
+            Button(AppStrings.generalAccept, role: .cancel) {
                 viewModel.errorMessage = nil
             }
         } message: {
             Text(viewModel.errorMessage ?? "")
         }
         .alert(
-            "expenses.delete.confirmation.title",
+            AppStrings.expensesDeleteTitle,
             isPresented: Binding(
                 get: { expenseToDelete != nil },
                 set: {
@@ -88,7 +88,7 @@ struct ExpenseListView: View {
                 }
             )
         ) {
-            Button("general.alert.delete", role: .destructive) {
+            Button(AppStrings.generalDelete, role: .destructive) {
                 guard let expenseToDelete else { return }
 
                 Task {
@@ -97,11 +97,11 @@ struct ExpenseListView: View {
                 }
             }
 
-            Button("general.alert.cancel", role: .cancel) {
+            Button(AppStrings.generalCancel, role: .cancel) {
                 expenseToDelete = nil
             }
         } message: {
-            Text("expenses.delete.confirmation.message")
+            Text(AppStrings.expensesDeleteMessage)
         }
     }
 
@@ -123,7 +123,7 @@ struct ExpenseListView: View {
                     Button {
                         expenseToDelete = expense
                     } label: {
-                        Label("general.alert.delete", systemImage: "trash")
+                        Label(AppStrings.generalDelete, systemImage: "trash")
                     }
                     .tint(.red)
                 }
@@ -145,13 +145,13 @@ struct ExpenseListView: View {
     private var emptyState: some View {
         ContentUnavailableView {
             Label(
-                "expenses.list.empty.title",
+                AppStrings.expensesEmptyTitle,
                 systemImage: "creditcard"
             )
         } description: {
-            Text("expenses.list.empty.description")
+            Text(AppStrings.expensesEmptyDescription)
         } actions: {
-            Button("expenses.form.add") {
+            Button(AppStrings.expensesAdd) {
                 activeForm = .create
             }
             .buttonStyle(.borderedProminent)

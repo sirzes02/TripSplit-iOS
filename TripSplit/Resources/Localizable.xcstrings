@@ -31,25 +31,89 @@
         }
       }
     },
+    "%@ owes %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ owes %2$@"
+          }
+        }
+      }
+    },
     "%lld" : {
 
     },
     "0" : {
 
     },
-    "Add expense" : {
+    "Accept" : {
 
     },
-    "Add participant" : {
+    "Add a participant" : {
+      "localizations" : {
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Agregar participante"
+          }
+        }
+      }
+    },
+    "Add expense" : {
+      "localizations" : {
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Agregar gasto"
+          }
+        }
+      }
+    },
+    "Add participants before recording an expense." : {
+
+    },
+    "Add receipt" : {
+
+    },
+    "Add the people who are going on this trip." : {
 
     },
     "All settled" : {
+      "localizations" : {
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Todo saldado"
+          }
+        }
+      }
+    },
+    "Amount" : {
 
+    },
+    "An unexpected error occurred." : {
+      "localizations" : {
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ocurrió un error inesperado."
+          }
+        }
+      }
     },
     "Balances" : {
-
+      "localizations" : {
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Balances"
+          }
+        }
+      }
     },
     "balances.empty.description" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -66,6 +130,7 @@
       }
     },
     "balances.empty.title" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -82,6 +147,7 @@
       }
     },
     "balances.error.load" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -115,6 +181,7 @@
       }
     },
     "balances.title" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -131,6 +198,7 @@
       }
     },
     "balances.unknownParticipant" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -146,7 +214,77 @@
         }
       }
     },
+    "Cancel" : {
+
+    },
+    "Check the expense information." : {
+
+    },
+    "Create a trip and start organizing expenses with your friends." : {
+
+    },
+    "Create my first trip" : {
+
+    },
+    "Currency" : {
+
+    },
+    "Custom split" : {
+
+    },
+    "Date" : {
+
+    },
+    "Delete" : {
+
+    },
+    "Delete expense?" : {
+
+    },
+    "Delete participant?" : {
+
+    },
+    "Delete trip?" : {
+
+    },
     "Dependencies unavailable" : {
+      "localizations" : {
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Dependencias no disponibles"
+          }
+        }
+      }
+    },
+    "Description" : {
+
+    },
+    "Destination" : {
+
+    },
+    "Edit expense" : {
+
+    },
+    "Edit Participant" : {
+
+    },
+    "Edit Trip" : {
+
+    },
+    "Email (optional)" : {
+
+    },
+    "End date" : {
+
+    },
+    "Enter a description for the expense." : {
+
+    },
+    "Enter a three-letter currency code, such as COP." : {
+
+    },
+    "Enter an amount greater than zero." : {
 
     },
     "Error" : {
@@ -159,8 +297,54 @@
         }
       }
     },
+    "errors.generic" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ocurrió un error inesperado."
+          }
+        }
+      }
+    },
+    "errors.persistence" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "No se pudo acceder a los datos locales."
+          }
+        }
+      }
+    },
+    "errors.title" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Error"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Error"
+          }
+        }
+      }
+    },
     "Expenses" : {
-
+      "localizations" : {
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Gastos"
+          }
+        }
+      }
     },
     "expenses.delete.confirmation.message" : {
       "extractionState" : "manual",
@@ -207,8 +391,8 @@
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escribe un monto mayor que cero."
+            "state" : "machine_translated",
+            "value" : "Ingresa un monto mayor que cero."
           }
         }
       }
@@ -224,8 +408,8 @@
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escribe un código de moneda de tres letras, como COP."
+            "state" : "machine_translated",
+            "value" : "Ingresa un código de moneda de tres letras, como COP."
           }
         }
       }
@@ -241,8 +425,8 @@
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudo eliminar el gasto. Inténtalo de nuevo."
+            "state" : "machine_translated",
+            "value" : "No se pudo eliminar el gasto."
           }
         }
       }
@@ -258,8 +442,8 @@
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escribe una descripción para el gasto."
+            "state" : "machine_translated",
+            "value" : "Ingresa una descripción para el gasto."
           }
         }
       }
@@ -275,8 +459,8 @@
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Revisa los datos del gasto."
+            "state" : "machine_translated",
+            "value" : "Revisa la información del gasto."
           }
         }
       }
@@ -292,13 +476,14 @@
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudo leer la foto de la factura."
+            "state" : "machine_translated",
+            "value" : "No se pudo leer la imagen del recibo."
           }
         }
       }
     },
     "expenses.error.invalidShares" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -308,8 +493,8 @@
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Los porcentajes deben sumar 100 por ciento."
+            "state" : "machine_translated",
+            "value" : "Los porcentajes deben sumar cien por ciento."
           }
         }
       }
@@ -325,8 +510,8 @@
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudieron cargar los gastos. Inténtalo de nuevo."
+            "state" : "machine_translated",
+            "value" : "No se pudieron cargar los gastos."
           }
         }
       }
@@ -359,8 +544,8 @@
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudo guardar el gasto. Inténtalo de nuevo."
+            "state" : "machine_translated",
+            "value" : "No se pudo guardar el gasto."
           }
         }
       }
@@ -376,8 +561,8 @@
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Selecciona quiénes compartirán el gasto."
+            "state" : "machine_translated",
+            "value" : "Selecciona quién compartirá el gasto."
           }
         }
       }
@@ -410,8 +595,8 @@
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Agregar foto de factura"
+            "state" : "machine_translated",
+            "value" : "Agregar factura"
           }
         }
       }
@@ -451,6 +636,7 @@
       }
     },
     "expenses.form.customSplit" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -467,6 +653,7 @@
       }
     },
     "expenses.form.customSplitHint" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -476,8 +663,8 @@
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "La suma de los porcentajes debe ser del 100 por ciento."
+            "state" : "machine_translated",
+            "value" : "Los porcentajes deben sumar cien por ciento."
           }
         }
       }
@@ -493,8 +680,8 @@
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fecha y hora"
+            "state" : "machine_translated",
+            "value" : "Cuándo"
           }
         }
       }
@@ -510,8 +697,8 @@
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ej. Cena"
+            "state" : "machine_translated",
+            "value" : "¿Para qué fue este gasto?"
           }
         }
       }
@@ -578,8 +765,8 @@
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quién pagó"
+            "state" : "machine_translated",
+            "value" : "Pagado por"
           }
         }
       }
@@ -612,8 +799,8 @@
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quitar foto"
+            "state" : "machine_translated",
+            "value" : "Quitar factura"
           }
         }
       }
@@ -636,6 +823,7 @@
       }
     },
     "expenses.form.splitMode" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -646,7 +834,7 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "machine_translated",
-            "value" : "Forma de dividir"
+            "value" : "Método de división"
           }
         }
       }
@@ -679,8 +867,8 @@
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cuándo"
+            "state" : "machine_translated",
+            "value" : "Fecha"
           }
         }
       }
@@ -696,8 +884,8 @@
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registra los gastos del viaje y divídelos entre todos."
+            "state" : "machine_translated",
+            "value" : "Registra los gastos de este viaje y divídelos entre todos."
           }
         }
       }
@@ -838,6 +1026,9 @@
         }
       }
     },
+    "Get started" : {
+
+    },
     "Hello, World!" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -849,14 +1040,68 @@
         }
       }
     },
+    "Loading expenses…" : {
+
+    },
+    "Loading participants..." : {
+
+    },
+    "Loading trips..." : {
+
+    },
     "Manage trip" : {
+      "localizations" : {
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Administrar viaje"
+          }
+        }
+      }
+    },
+    "My Trips" : {
+
+    },
+    "Name" : {
+
+    },
+    "New expense" : {
+
+    },
+    "New Participant" : {
+
+    },
+    "New trip" : {
 
     },
     "No expenses yet" : {
+      "localizations" : {
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Aún no hay gastos"
+          }
+        }
+      }
+    },
+    "No participants yet" : {
+
+    },
+    "Paid by" : {
+
+    },
+    "Participant information" : {
 
     },
     "Participants" : {
-
+      "localizations" : {
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Participantes"
+          }
+        }
+      }
     },
     "participants.delete.confirmation.message" : {
       "extractionState" : "manual",
@@ -893,6 +1138,7 @@
       }
     },
     "participants.error.delete" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -909,6 +1155,7 @@
       }
     },
     "participants.error.load" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -925,6 +1172,7 @@
       }
     },
     "participants.error.save" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1087,8 +1335,8 @@
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Agrega a las personas que harán este viaje."
+            "state" : "machine_translated",
+            "value" : "Agrega a las personas que van a este viaje."
           }
         }
       }
@@ -1161,16 +1409,355 @@
         }
       }
     },
+    "Receipt" : {
+
+    },
     "Recent expenses" : {
+      "localizations" : {
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Gastos recientes"
+          }
+        }
+      }
+    },
+    "Record the costs for this trip and split them with everyone." : {
+
+    },
+    "Remove receipt" : {
+
+    },
+    "Save" : {
+
+    },
+    "Select who paid for the expense." : {
+
+    },
+    "Select who will share the expense." : {
+
+    },
+    "Sign in" : {
+
+    },
+    "Sign in is not available yet" : {
+
+    },
+    "Split between" : {
+
+    },
+    "Split method" : {
+
+    },
+    "Start date" : {
 
     },
     "Starting TripSplit" : {
+      "localizations" : {
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Iniciando TripSplit"
+          }
+        }
+      }
+    },
+    "startup.failure.message" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Tus datos locales no están disponibles temporalmente. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "startup.failure.title" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "No se pudo iniciar TripSplit"
+          }
+        }
+      }
+    },
+    "startup.loading" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Iniciando TripSplit"
+          }
+        }
+      }
+    },
+    "startup.retry" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Intentar de nuevo"
+          }
+        }
+      }
+    },
+    "The percentages must add up to one hundred percent." : {
+
+    },
+    "The receipt image could not be read." : {
+
+    },
+    "There are no outstanding debts." : {
+
+    },
+    "This expense and its receipt photo will be deleted." : {
+
+    },
+    "This participant will be removed from the trip." : {
+
+    },
+    "This trip and its associated information will be removed." : {
 
     },
     "Total spent" : {
+      "localizations" : {
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Total gastado"
+          }
+        }
+      }
+    },
+    "Travel, share,\nand split expenses" : {
+
+    },
+    "Trip dates" : {
+
+    },
+    "Trip information" : {
 
     },
     "Trip overview" : {
+      "localizations" : {
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Resumen del viaje"
+          }
+        }
+      }
+    },
+    "trip.actions.addExpense" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Add expense"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Agregar gasto"
+          }
+        }
+      }
+    },
+    "trip.actions.addParticipant" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Add a participant"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Agregar participante"
+          }
+        }
+      }
+    },
+    "trip.summary.allSettled" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "All settled"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Todo saldado"
+          }
+        }
+      }
+    },
+    "trip.summary.balances" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Balances"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Balances"
+          }
+        }
+      }
+    },
+    "trip.summary.debt" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ owes %2$@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%1$@ le debe a %2$@"
+          }
+        }
+      }
+    },
+    "trip.summary.expenses" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Expenses"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Gastos"
+          }
+        }
+      }
+    },
+    "trip.summary.manageTrip" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Manage trip"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Administrar viaje"
+          }
+        }
+      }
+    },
+    "trip.summary.noExpenses" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "No expenses yet"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Aún no hay gastos"
+          }
+        }
+      }
+    },
+    "trip.summary.overview" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Trip overview"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Resumen del viaje"
+          }
+        }
+      }
+    },
+    "trip.summary.participants" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Participants"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Participantes"
+          }
+        }
+      }
+    },
+    "trip.summary.recentExpenses" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Recent expenses"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Gastos recientes"
+          }
+        }
+      }
+    },
+    "trip.summary.totalSpent" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Total spent"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Total gastado"
+          }
+        }
+      }
+    },
+    "Trip’s Name" : {
 
     },
     "trips.create.endDateTrip" : {
@@ -1184,8 +1771,8 @@
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fecha de Finalización"
+            "state" : "machine_translated",
+            "value" : "Fecha de finalización"
           }
         }
       }
@@ -1201,8 +1788,8 @@
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fecha de Inicio"
+            "state" : "machine_translated",
+            "value" : "Fecha de inicio"
           }
         }
       }
@@ -1218,8 +1805,8 @@
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nuevo Viaje"
+            "state" : "machine_translated",
+            "value" : "Nuevo viaje"
           }
         }
       }
@@ -1235,8 +1822,8 @@
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fechas"
+            "state" : "machine_translated",
+            "value" : "Fechas del viaje"
           }
         }
       }
@@ -1269,8 +1856,8 @@
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Información del Viaje"
+            "state" : "machine_translated",
+            "value" : "Información del viaje"
           }
         }
       }
@@ -1286,8 +1873,8 @@
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nombre del Viaje"
+            "state" : "machine_translated",
+            "value" : "Nombre del viaje"
           }
         }
       }
@@ -1337,13 +1924,14 @@
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Editar Viaje"
+            "state" : "machine_translated",
+            "value" : "Editar viaje"
           }
         }
       }
     },
     "trips.error.delete" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1360,6 +1948,7 @@
       }
     },
     "trips.error.load" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1376,6 +1965,7 @@
       }
     },
     "trips.error.save" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1453,8 +2043,8 @@
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cargando Viajes..."
+            "state" : "machine_translated",
+            "value" : "Cargando viajes..."
           }
         }
       }
@@ -1470,8 +2060,8 @@
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mis Viajes"
+            "state" : "machine_translated",
+            "value" : "Mis viajes"
           }
         }
       }
@@ -1480,9 +2070,66 @@
 
     },
     "Try again" : {
+      "localizations" : {
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Intentar de nuevo"
+          }
+        }
+      }
+    },
+    "Unable to access local data." : {
+      "localizations" : {
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "No se pudo acceder a los datos locales."
+          }
+        }
+      }
+    },
+    "Unable to delete the expense." : {
+
+    },
+    "Unable to delete the participant." : {
+
+    },
+    "Unable to delete the trip." : {
+
+    },
+    "Unable to load balances." : {
+
+    },
+    "Unable to load expenses." : {
+
+    },
+    "Unable to load participants." : {
+
+    },
+    "Unable to load trips." : {
+
+    },
+    "Unable to save the expense." : {
+
+    },
+    "Unable to save the participant." : {
+
+    },
+    "Unable to save the trip." : {
 
     },
     "Unable to start TripSplit" : {
+      "localizations" : {
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "No se pudo iniciar TripSplit"
+          }
+        }
+      }
+    },
+    "Unknown participant" : {
 
     },
     "welcome.signIn" : {
@@ -1547,14 +2194,30 @@
         },
         "es-419" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Viaja, comparte\ny divide gastos"
+            "state" : "machine_translated",
+            "value" : "Viaja, comparte y divide los gastos"
           }
         }
       }
     },
-    "Your local data is temporarily unavailable. Try again." : {
+    "What was this expense for?" : {
 
+    },
+    "When" : {
+
+    },
+    "You do not have trips yet" : {
+
+    },
+    "Your local data is temporarily unavailable. Try again." : {
+      "localizations" : {
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Tus datos locales no están disponibles temporalmente. Inténtalo de nuevo."
+          }
+        }
+      }
     }
   },
   "version" : "1.3"

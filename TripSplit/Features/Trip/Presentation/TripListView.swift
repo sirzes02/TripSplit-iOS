@@ -19,7 +19,8 @@ struct TripListView: View {
         _viewModel = State(
             initialValue: TripViewModel(
                 repository: dependencies.tripRepository,
-                participantRepository: dependencies.participantRepository
+                participantRepository: dependencies.participantRepository,
+                useCase: dependencies.tripUseCase
             )
         )
     }
@@ -31,7 +32,7 @@ struct TripListView: View {
 
                 Group {
                     if viewModel.isLoading {
-                        ProgressView("trips.list.loading")
+                        ProgressView(AppStrings.tripsLoading)
                             .controlSize(.large)
                             .tint(.tripSplitBlue)
                     } else {
@@ -39,7 +40,7 @@ struct TripListView: View {
                     }
                 }
             }
-            .navigationTitle("trips.list.title")
+            .navigationTitle(AppStrings.tripsTitle)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
@@ -56,15 +57,16 @@ struct TripListView: View {
                     Task {
                         await viewModel.loadTrips()
                     }
+                },
+                content: {
+                    TripFormView(dependencies: dependencies)
                 }
-            ) {
-                TripFormView(dependencies: dependencies)
-            }
+            )
             .task {
                 await viewModel.loadTrips()
             }
             .alert(
-                "Error",
+                AppStrings.errorTitle,
                 isPresented: Binding(
                     get: { viewModel.errorMessage != nil },
                     set: { isPresented in
@@ -74,7 +76,7 @@ struct TripListView: View {
                     }
                 )
             ) {
-                Button("general.alert.accept", role: .cancel) {
+                Button(AppStrings.generalAccept, role: .cancel) {
                     viewModel.errorMessage = nil
                 }
             } message: {
@@ -85,11 +87,11 @@ struct TripListView: View {
 
     private var emptyState: some View {
         ContentUnavailableView {
-            Label("trips.list.empty.title", systemImage: "airplane")
+            Label(AppStrings.tripsEmptyTitle, systemImage: "airplane")
         } description: {
-            Text("trips.list.empty.description")
+            Text(AppStrings.tripsEmptyDescription)
         } actions: {
-            Button("trips.list.empty.create") {
+            Button(AppStrings.tripsEmptyCreate) {
                 showingCreateTrip = true
             }
             .buttonStyle(.borderedProminent)
@@ -131,7 +133,7 @@ struct TripListView: View {
                                 )
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
-                                .accessibilityLabel("participants.list.title")
+                                .accessibilityLabel(AppStrings.participantsTitle)
                                 .accessibilityValue(
                                     "\(viewModel.participantCount(for: trip.id))"
                                 )
@@ -166,7 +168,7 @@ struct TripListView: View {
                     Button {
                         tripToDelete = trip
                     } label: {
-                        Label("general.alert.delete", systemImage: "trash")
+                        Label(AppStrings.generalDelete, systemImage: "trash")
                     }
                     .tint(.red)
                 }
@@ -184,7 +186,7 @@ struct TripListView: View {
             await viewModel.refreshTrips()
         }
         .alert(
-            "trips.delete.confirmation.title",
+            AppStrings.tripsDeleteConfirmationTitle,
             isPresented: Binding(
                 get: { tripToDelete != nil },
                 set: { isPresented in
@@ -194,18 +196,18 @@ struct TripListView: View {
                 }
             )
         ) {
-            Button("general.alert.delete", role: .destructive) {
+            Button(AppStrings.generalDelete, role: .destructive) {
                 guard let tripToDelete else { return }
                 Task {
                     await viewModel.deleteTrip(tripToDelete)
                     self.tripToDelete = nil
                 }
             }
-            Button("general.alert.cancel", role: .cancel) {
+            Button(AppStrings.generalCancel, role: .cancel) {
                 tripToDelete = nil
             }
         } message: {
-            Text("trips.delete.confirmation.message")
+            Text(AppStrings.tripsDeleteConfirmationMessage)
         }
     }
 }

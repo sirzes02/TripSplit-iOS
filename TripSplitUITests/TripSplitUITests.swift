@@ -45,8 +45,8 @@ final class TripSplitUITests: XCTestCase {
 
         XCTAssertTrue(app.buttons["trip.detail.add-expense"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["trip.detail.add-participant"].exists)
-        XCTAssertTrue(app.staticTexts["Recent expenses"].exists)
-        XCTAssertTrue(app.staticTexts["Balances"].exists)
+        XCTAssertTrue(app.staticTexts["trip.summary.recentExpenses"].exists)
+        XCTAssertTrue(app.staticTexts["trip.summary.balances"].exists)
     }
 
     @MainActor

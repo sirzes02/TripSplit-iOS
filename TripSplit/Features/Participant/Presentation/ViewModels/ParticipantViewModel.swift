@@ -11,7 +11,7 @@ import Observation
 @MainActor
 @Observable
 final class ParticipantViewModel {
-    private let repository: any ParticipantRepositoryProtocol
+    private let useCase: any ParticipantUseCaseProtocol
 
     private(set) var participants: [Participant] = []
     private(set) var isLoading = false
@@ -19,8 +19,11 @@ final class ParticipantViewModel {
 
     var errorMessage: String?
 
-    init(repository: any ParticipantRepositoryProtocol) {
-        self.repository = repository
+    init(
+        repository: any ParticipantRepositoryProtocol,
+        useCase: (any ParticipantUseCaseProtocol)? = nil
+    ) {
+        self.useCase = useCase ?? DefaultParticipantUseCase(repository: repository)
     }
 
     func loadParticipants(for tripID: UUID) async {
@@ -43,7 +46,7 @@ final class ParticipantViewModel {
         defer { isSaving = false }
 
         do {
-            try await repository.addParticipant(participant, to: tripID)
+            try await useCase.addParticipant(participant, to: tripID)
             return await fetchParticipants(for: tripID, showLoading: false)
         } catch is CancellationError {
             return false
@@ -63,7 +66,7 @@ final class ParticipantViewModel {
         defer { isSaving = false }
 
         do {
-            try await repository.updateParticipant(participant)
+            try await useCase.updateParticipant(participant)
             return await fetchParticipants(for: tripID, showLoading: false)
         } catch is CancellationError {
             return false
@@ -78,7 +81,7 @@ final class ParticipantViewModel {
 
     func deleteParticipant(id: UUID, from _: UUID) async {
         do {
-            try await repository.deleteParticipant(id: id)
+            try await useCase.deleteParticipant(id: id)
             participants.removeAll { $0.id == id }
         } catch is CancellationError {
             return
@@ -103,7 +106,7 @@ final class ParticipantViewModel {
         errorMessage = nil
 
         do {
-            participants = try await repository.fetchParticipants(tripId: tripID)
+            participants = try await useCase.fetchParticipants(tripId: tripID)
             return true
         } catch is CancellationError {
             return false

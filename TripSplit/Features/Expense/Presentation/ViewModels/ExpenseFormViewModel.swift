@@ -26,7 +26,7 @@ struct ExpenseFormDraft {
 final class ExpenseFormViewModel {
     private let tripId: UUID
     private let participants: [Participant]
-    private let repository: any ExpenseRepositoryProtocol
+    private let useCase: any ExpenseUseCaseProtocol
     private let existingExpense: Expense?
 
     private(set) var isSaving = false
@@ -36,11 +36,12 @@ final class ExpenseFormViewModel {
         tripId: UUID,
         participants: [Participant],
         repository: any ExpenseRepositoryProtocol,
+        useCase: (any ExpenseUseCaseProtocol)? = nil,
         expense: Expense? = nil
     ) {
         self.tripId = tripId
         self.participants = participants
-        self.repository = repository
+        self.useCase = useCase ?? DefaultExpenseUseCase(repository: repository)
         existingExpense = expense
     }
 
@@ -64,13 +65,14 @@ final class ExpenseFormViewModel {
 
     func loadReceiptData(attachmentId: UUID) async -> Data? {
         do {
-            return try repository.fetchReceiptData(attachmentId: attachmentId)
+            return try useCase.fetchReceiptData(attachmentId: attachmentId)
         } catch {
-            errorMessage = String(localized: "expenses.error.invalidReceipt")
+            errorMessage = String(localized: AppStrings.invalidReceipt)
             return nil
         }
     }
 
+    // swiftlint:disable:next function_body_length
     func saveExpense(
         from draft: ExpenseFormDraft,
         receiptImageData: Data?
@@ -86,7 +88,7 @@ final class ExpenseFormViewModel {
             let amountCents = amountInCents(from: draft.amountText),
             let payerId = draft.paidByParticipantId
         else {
-            errorMessage = String(localized: "expenses.error.invalidData")
+            errorMessage = String(localized: AppStrings.invalidExpenseData)
             return false
         }
 
@@ -95,7 +97,7 @@ final class ExpenseFormViewModel {
         }
 
         guard !includedParticipants.isEmpty else {
-            errorMessage = String(localized: "expenses.error.selectSplit")
+            errorMessage = String(localized: AppStrings.selectSplit)
             return false
         }
 
@@ -105,7 +107,7 @@ final class ExpenseFormViewModel {
                 let image = UIImage(data: receiptImageData),
                 let convertedData = image.jpegData(compressionQuality: 0.8)
             else {
-                errorMessage = String(localized: "expenses.error.invalidReceipt")
+                errorMessage = String(localized: AppStrings.invalidReceipt)
                 return false
             }
             jpegData = convertedData
@@ -146,7 +148,7 @@ final class ExpenseFormViewModel {
         )
 
         do {
-            try await repository.saveExpense(expense, receiptData: jpegData)
+            try await useCase.saveExpense(expense, receiptData: jpegData)
             return true
         } catch {
             errorMessage = AppErrorMessage.userMessage(
@@ -158,7 +160,7 @@ final class ExpenseFormViewModel {
     }
 
     func reportPhotoLoadingError() {
-        errorMessage = String(localized: "expenses.error.invalidReceipt")
+        errorMessage = String(localized: AppStrings.invalidReceipt)
     }
 
     private enum ValidationError {
@@ -219,17 +221,17 @@ final class ExpenseFormViewModel {
     private func message(for error: ValidationError) -> String {
         switch error {
         case .description:
-            String(localized: "expenses.error.description")
+            String(localized: AppStrings.descriptionRequired)
         case .amount:
-            String(localized: "expenses.error.amount")
+            String(localized: AppStrings.amountRequired)
         case .currency:
-            String(localized: "expenses.error.currency")
+            String(localized: AppStrings.currencyRequired)
         case .payer:
-            String(localized: "expenses.error.payer")
+            String(localized: AppStrings.payerRequired)
         case .participants:
-            String(localized: "expenses.error.selectSplit")
+            String(localized: AppStrings.selectSplit)
         case .shares:
-            String(localized: "expenses.error.invalidShares")
+            String(localized: AppStrings.invalidShares)
         }
     }
 

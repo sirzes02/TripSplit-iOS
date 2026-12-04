@@ -10,12 +10,25 @@ jobs:
   test:
     runs-on: xcode-27
 
+    env:
+      PROJECT: TripSplit.xcodeproj
+      SCHEME: TripSplit
+      DESTINATION: platform=iOS Simulator,name=iPhone Duo,OS=27.1
+
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Cache Homebrew tools
+        uses: actions/cache@v4
+        with:
+          path: /opt/homebrew/Cellar
+          key: ${{ runner.os }}-brew-swift-tools-${{ hashFiles('.github/workflows/ios-ci.yml') }}
+
       - name: Install SwiftFormat and SwiftLint
-        run: brew install swiftformat swiftlint
+        run: |
+          brew list swiftformat >/dev/null 2>&1 || brew install swiftformat
+          brew list swiftlint >/dev/null 2>&1 || brew install swiftlint
 
       - name: Check Swift formatting
         run: swiftformat --lint .
@@ -23,10 +36,30 @@ jobs:
       - name: Run SwiftLint
         run: swiftlint lint
 
-      - name: Run unit tests
+      - name: Build for testing
         run: >-
-          xcodebuild test
-          -project TripSplit.xcodeproj
-          -scheme TripSplit
-          -destination 'platform=iOS Simulator,name=iPhone Duo,OS=27.1'
+          xcodebuild build-for-testing
+          -project "$PROJECT"
+          -scheme "$SCHEME"
+          -destination "$DESTINATION"
+          -resultBundlePath TestBuild.xcresult
           CODE_SIGNING_ALLOWED=NO
+
+      - name: Run unit and UI tests
+        run: >-
+          xcodebuild test-without-building
+          -project "$PROJECT"
+          -scheme "$SCHEME"
+          -destination "$DESTINATION"
+          -resultBundlePath TestResults.xcresult
+          CODE_SIGNING_ALLOWED=NO
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcode-test-results
+          path: |
+            TestBuild.xcresult
+            TestResults.xcresult
+          if-no-files-found: warn

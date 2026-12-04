@@ -22,7 +22,8 @@ struct ParticipantListView: View {
 
         _viewModel = State(
             initialValue: ParticipantViewModel(
-                repository: dependencies.participantRepository
+                repository: dependencies.participantRepository,
+                useCase: dependencies.participantUseCase
             )
         )
     }
@@ -33,7 +34,7 @@ struct ParticipantListView: View {
 
             Group {
                 if viewModel.isLoading {
-                    ProgressView("participants.list.loading")
+                    ProgressView(AppStrings.participantsLoading)
                         .controlSize(.large)
                         .tint(.tripSplitBlue)
                 } else {
@@ -41,7 +42,7 @@ struct ParticipantListView: View {
                 }
             }
         }
-        .navigationTitle("participants.list.title")
+        .navigationTitle(AppStrings.participantsTitle)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
@@ -58,32 +59,34 @@ struct ParticipantListView: View {
                 Task {
                     await viewModel.loadParticipants(for: tripId)
                 }
+            },
+            content: {
+                ParticipantFormView(
+                    tripId: tripId,
+                    dependencies: dependencies
+                )
             }
-        ) {
-            ParticipantFormView(
-                tripId: tripId,
-                dependencies: dependencies
-            )
-        }
+        )
         .sheet(
             item: $participantToEdit,
             onDismiss: {
                 Task {
                     await viewModel.loadParticipants(for: tripId)
                 }
+            },
+            content: { participant in
+                ParticipantFormView(
+                    tripId: tripId,
+                    dependencies: dependencies,
+                    participant: participant
+                )
             }
-        ) { participant in
-            ParticipantFormView(
-                tripId: tripId,
-                dependencies: dependencies,
-                participant: participant
-            )
-        }
+        )
         .task {
             await viewModel.loadParticipants(for: tripId)
         }
         .alert(
-            "Error",
+            AppStrings.errorTitle,
             isPresented: Binding(
                 get: { viewModel.errorMessage != nil },
                 set: {
@@ -93,7 +96,7 @@ struct ParticipantListView: View {
                 }
             )
         ) {
-            Button("general.alert.cancel", role: .cancel) {
+            Button(AppStrings.generalCancel, role: .cancel) {
                 viewModel.errorMessage = nil
             }
         } message: {
@@ -104,13 +107,13 @@ struct ParticipantListView: View {
     private var emptyState: some View {
         ContentUnavailableView {
             Label(
-                "participants.list.empty.title",
+                AppStrings.participantsEmptyTitle,
                 systemImage: "person.2"
             )
         } description: {
-            Text("participants.list.empty.description")
+            Text(AppStrings.participantsEmptyDescription)
         } actions: {
-            Button("participants.list.empty.add") {
+            Button(AppStrings.participantsEmptyAdd) {
                 showingCreateParticipant = true
             }
             .buttonStyle(.borderedProminent)
@@ -165,7 +168,7 @@ struct ParticipantListView: View {
                     Button {
                         participantToDelete = participant
                     } label: {
-                        Label("general.alert.delete", systemImage: "trash")
+                        Label(AppStrings.generalDelete, systemImage: "trash")
                     }
                     .tint(.red)
                 }
@@ -183,7 +186,7 @@ struct ParticipantListView: View {
             await viewModel.refreshParticipants(for: tripId)
         }
         .alert(
-            "participants.delete.confirmation.title",
+            AppStrings.participantsDeleteTitle,
             isPresented: Binding(
                 get: { participantToDelete != nil },
                 set: { isPresented in
@@ -193,7 +196,7 @@ struct ParticipantListView: View {
                 }
             )
         ) {
-            Button("general.alert.delete", role: .destructive) {
+            Button(AppStrings.generalDelete, role: .destructive) {
                 guard let participantToDelete else { return }
                 Task {
                     await viewModel.deleteParticipant(
@@ -203,11 +206,11 @@ struct ParticipantListView: View {
                     self.participantToDelete = nil
                 }
             }
-            Button("general.alert.cancel", role: .cancel) {
+            Button(AppStrings.generalCancel, role: .cancel) {
                 participantToDelete = nil
             }
         } message: {
-            Text("participants.delete.confirmation.message")
+            Text(AppStrings.participantsDeleteMessage)
         }
     }
 }

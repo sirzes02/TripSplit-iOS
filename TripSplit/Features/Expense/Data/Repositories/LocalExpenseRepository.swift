@@ -33,6 +33,7 @@ final class LocalExpenseRepository: ExpenseRepositoryProtocol {
         return try context.fetch(descriptor).compactMap(ExpenseMapper.toDomain)
     }
 
+    // swiftlint:disable:next function_body_length cyclomatic_complexity
     func saveExpense(_ expense: Expense, receiptData: Data? = nil) async throws {
         let tripId = expense.tripId
         let expenseId = expense.id

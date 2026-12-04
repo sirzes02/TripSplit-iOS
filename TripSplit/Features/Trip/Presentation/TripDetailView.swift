@@ -1,3 +1,5 @@
+// swiftlint:disable file_length
+
 import SwiftUI
 
 struct TripDetailView: View {
@@ -48,7 +50,7 @@ struct TripDetailView: View {
                 Button {
                     showingEditTrip = true
                 } label: {
-                    Label("trips.edit.title", systemImage: "pencil")
+                    Label(AppStrings.tripsEditTitle, systemImage: "pencil")
                 }
             }
         }
@@ -101,7 +103,7 @@ struct TripDetailView: View {
             }
         }
         .alert(
-            "Error",
+            AppStrings.errorTitle,
             isPresented: Binding(
                 get: { summaryViewModel.errorMessage != nil },
                 set: { isPresented in
@@ -111,7 +113,7 @@ struct TripDetailView: View {
                 }
             )
         ) {
-            Button("general.alert.accept", role: .cancel) {
+            Button(AppStrings.generalAccept, role: .cancel) {
                 summaryViewModel.errorMessage = nil
             }
         } message: {
@@ -160,13 +162,13 @@ private struct TripQuickActions: View {
         ViewThatFits {
             HStack(spacing: 12) {
                 actionButton(
-                    title: "Add expense",
+                    title: AppStrings.tripActionsAddExpense,
                     systemImage: "plus.circle.fill",
                     accessibilityIdentifier: "trip.detail.add-expense",
                     action: onAddExpense
                 )
                 actionButton(
-                    title: "Add participant",
+                    title: AppStrings.tripActionsAddParticipant,
                     systemImage: "person.badge.plus",
                     accessibilityIdentifier: "trip.detail.add-participant",
                     action: onAddParticipant
@@ -175,13 +177,13 @@ private struct TripQuickActions: View {
 
             VStack(spacing: 12) {
                 actionButton(
-                    title: "Add expense",
+                    title: AppStrings.tripActionsAddExpense,
                     systemImage: "plus.circle.fill",
                     accessibilityIdentifier: "trip.detail.add-expense",
                     action: onAddExpense
                 )
                 actionButton(
-                    title: "Add participant",
+                    title: AppStrings.tripActionsAddParticipant,
                     systemImage: "person.badge.plus",
                     accessibilityIdentifier: "trip.detail.add-participant",
                     action: onAddParticipant
@@ -191,7 +193,7 @@ private struct TripQuickActions: View {
     }
 
     private func actionButton(
-        title: LocalizedStringKey,
+        title: LocalizedStringResource,
         systemImage: String,
         accessibilityIdentifier: String,
         action: @escaping () -> Void
@@ -214,23 +216,23 @@ private struct TripSummaryStats: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            TripSplitSectionHeader("Trip overview")
+            TripSplitSectionHeader(AppStrings.tripSummaryOverview)
 
             HStack(spacing: 12) {
                 TripStatCard(
-                    title: "Participants",
+                    title: AppStrings.tripSummaryParticipants,
                     value: String(participantCount),
                     systemImage: "person.2.fill",
                     tint: .tripSplitTeal
                 )
 
                 VStack(alignment: .leading, spacing: 8) {
-                    Label("Total spent", systemImage: "banknote")
+                    Label(AppStrings.tripSummaryTotalSpent, systemImage: "banknote")
                         .font(.caption)
                         .foregroundStyle(.secondary)
 
                     if totals.isEmpty {
-                        Text("No expenses yet")
+                        Text(AppStrings.tripSummaryNoExpenses)
                             .font(.subheadline.weight(.semibold))
                     } else {
                         ForEach(totals) { total in
@@ -251,7 +253,7 @@ private struct TripSummaryStats: View {
 }
 
 private struct TripStatCard: View {
-    let title: LocalizedStringKey
+    let title: LocalizedStringResource
     let value: String
     let systemImage: String
     let tint: Color
@@ -279,12 +281,13 @@ private struct TripRecentExpensesSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label("Recent expenses", systemImage: "creditcard")
+            Label(AppStrings.tripSummaryRecentExpenses, systemImage: "creditcard")
                 .font(.headline)
+                .accessibilityIdentifier("trip.summary.recentExpenses")
 
             if expenses.isEmpty {
                 TripSummaryEmptyRow(
-                    title: "No expenses yet",
+                    title: AppStrings.tripSummaryNoExpenses,
                     systemImage: "creditcard"
                 )
             } else {
@@ -344,12 +347,13 @@ private struct TripBalancesSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label("Balances", systemImage: "arrow.left.arrow.right")
+            Label(AppStrings.tripSummaryBalances, systemImage: "arrow.left.arrow.right")
                 .font(.headline)
+                .accessibilityIdentifier("trip.summary.balances")
 
             if debts.isEmpty {
                 TripSummaryEmptyRow(
-                    title: "All settled",
+                    title: AppStrings.tripSummaryAllSettled,
                     systemImage: "checkmark.circle.fill",
                     tint: .tripSplitTeal
                 )
@@ -362,9 +366,10 @@ private struct TripBalancesSection: View {
 
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(
-                                    verbatim: debt.debtorName
-                                        + " owes "
-                                        + debt.creditorName
+                                    AppStrings.tripSummaryDebt(
+                                        debtor: debt.debtorName,
+                                        creditor: debt.creditorName
+                                    )
                                 )
                                 .font(.subheadline.weight(.semibold))
 
@@ -393,7 +398,7 @@ private struct TripBalancesSection: View {
 }
 
 private struct TripSummaryEmptyRow: View {
-    let title: LocalizedStringKey
+    let title: LocalizedStringResource
     let systemImage: String
     var tint: Color = .secondary
 
@@ -412,7 +417,7 @@ private struct TripManagementLinks: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label("Manage trip", systemImage: "slider.horizontal.3")
+            Label(AppStrings.tripSummaryManageTrip, systemImage: "slider.horizontal.3")
                 .font(.headline)
 
             VStack(spacing: 0) {
@@ -423,7 +428,7 @@ private struct TripManagementLinks: View {
                     )
                 } label: {
                     managementRow(
-                        title: "Participants",
+                        title: AppStrings.tripSummaryParticipants,
                         systemImage: "person.2.fill",
                         accessibilityIdentifier: "trip.detail.participants"
                     )
@@ -438,7 +443,7 @@ private struct TripManagementLinks: View {
                     )
                 } label: {
                     managementRow(
-                        title: "Expenses",
+                        title: AppStrings.tripSummaryExpenses,
                         systemImage: "creditcard.fill",
                         accessibilityIdentifier: "trip.detail.expenses"
                     )
@@ -453,7 +458,7 @@ private struct TripManagementLinks: View {
                     )
                 } label: {
                     managementRow(
-                        title: "Balances",
+                        title: AppStrings.balancesTitle,
                         systemImage: "arrow.left.arrow.right",
                         accessibilityIdentifier: "trip.detail.balances"
                     )
@@ -465,7 +470,7 @@ private struct TripManagementLinks: View {
     }
 
     private func managementRow(
-        title: LocalizedStringKey,
+        title: LocalizedStringResource,
         systemImage: String,
         accessibilityIdentifier: String
     ) -> some View {

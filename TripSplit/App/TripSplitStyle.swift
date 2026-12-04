@@ -52,10 +52,10 @@ struct TripSplitIconBadge: View {
 }
 
 struct TripSplitSectionHeader: View {
-    let title: LocalizedStringKey
-    let subtitle: LocalizedStringKey?
+    let title: LocalizedStringResource
+    let subtitle: LocalizedStringResource?
 
-    init(_ title: LocalizedStringKey, subtitle: LocalizedStringKey? = nil) {
+    init(_ title: LocalizedStringResource, subtitle: LocalizedStringResource? = nil) {
         self.title = title
         self.subtitle = subtitle
     }

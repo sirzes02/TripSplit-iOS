@@ -11,8 +11,8 @@ import Observation
 @MainActor
 @Observable
 final class ExpenseListViewModel {
-    private let expenseRepository: any ExpenseRepositoryProtocol
-    private let participantRepository: any ParticipantRepositoryProtocol
+    private let expenseUseCase: any ExpenseUseCaseProtocol
+    private let participantUseCase: any ParticipantUseCaseProtocol
 
     private(set) var expenses: [Expense] = []
     private(set) var participants: [Participant] = []
@@ -21,8 +21,8 @@ final class ExpenseListViewModel {
     var errorMessage: String?
 
     init(dependencies: AppDependencies) {
-        expenseRepository = dependencies.expenseRepository
-        participantRepository = dependencies.participantRepository
+        expenseUseCase = dependencies.expenseUseCase
+        participantUseCase = dependencies.participantUseCase
     }
 
     func loadExpenses(for tripId: UUID) async {
@@ -36,8 +36,8 @@ final class ExpenseListViewModel {
         errorMessage = nil
 
         do {
-            expenses = try await expenseRepository.fetchExpenses(tripId: tripId)
-            participants = try await participantRepository.fetchParticipants(
+            expenses = try await expenseUseCase.fetchExpenses(tripId: tripId)
+            participants = try await participantUseCase.fetchParticipants(
                 tripId: tripId
             )
         } catch is CancellationError {
@@ -54,7 +54,7 @@ final class ExpenseListViewModel {
         errorMessage = nil
 
         do {
-            try await expenseRepository.deleteExpense(id: expense.id)
+            try await expenseUseCase.deleteExpense(id: expense.id)
             expenses.removeAll { $0.id == expense.id }
         } catch is CancellationError {
             return
@@ -69,7 +69,7 @@ final class ExpenseListViewModel {
     func payerName(for expense: Expense) -> String {
         participants.first {
             $0.id == expense.paidByParticipantId
-        }?.name ?? String(localized: "expenses.list.unknownPayer")
+        }?.name ?? String(localized: AppStrings.expensesUnknownPayer)
     }
 
     func formattedAmount(for expense: Expense) -> String {

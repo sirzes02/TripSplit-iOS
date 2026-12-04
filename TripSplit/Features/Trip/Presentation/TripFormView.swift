@@ -39,7 +39,8 @@ struct TripFormView: View {
         _viewModel = State(
             initialValue: TripViewModel(
                 repository: dependencies.tripRepository,
-                participantRepository: dependencies.participantRepository
+                participantRepository: dependencies.participantRepository,
+                useCase: dependencies.tripUseCase
             )
         )
 
@@ -52,21 +53,21 @@ struct TripFormView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("trips.create.tripInformation") {
-                    TextField("trips.create.tripName", text: $name)
+                Section(AppStrings.tripsInformation) {
+                    TextField(AppStrings.tripsName, text: $name)
                         .accessibilityIdentifier("trip.form.name")
-                    TextField("trips.create.tripDestination", text: $destination)
+                    TextField(AppStrings.tripsDestination, text: $destination)
                         .accessibilityIdentifier("trip.form.destination")
                 }
 
-                Section("trips.create.tripDates") {
+                Section(AppStrings.tripsDates) {
                     DatePicker(
-                        "trips.create.startDateTrip",
+                        AppStrings.tripsStartDate,
                         selection: $startDate,
                         displayedComponents: .date
                     )
                     DatePicker(
-                        "trips.create.endDateTrip",
+                        AppStrings.tripsEndDate,
                         selection: $endDate,
                         in: startDate...,
                         displayedComponents: .date
@@ -75,18 +76,18 @@ struct TripFormView: View {
             }
             .scrollContentBackground(.hidden)
             .background(TripSplitScreenBackground())
-            .navigationTitle(isEditing ? "trips.edit.title" : "trips.create.title")
+            .navigationTitle(isEditing ? AppStrings.tripsEditTitle : AppStrings.tripsCreateTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("general.alert.cancel") {
+                    Button(AppStrings.generalCancel) {
                         dismiss()
                     }
                     .accessibilityIdentifier("trip.form.cancel")
                 }
 
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("general.alert.save") {
+                    Button(AppStrings.generalSave) {
                         Task {
                             let trip = Trip(
                                 id: existingTrip?.id ?? UUID(),
@@ -113,7 +114,7 @@ struct TripFormView: View {
                 }
             }
             .alert(
-                "Error",
+                AppStrings.errorTitle,
                 isPresented: Binding(
                     get: { viewModel.errorMessage != nil },
                     set: { isPresented in
@@ -123,7 +124,7 @@ struct TripFormView: View {
                     }
                 )
             ) {
-                Button("general.alert.accept", role: .cancel) {
+                Button(AppStrings.generalAccept, role: .cancel) {
                     viewModel.errorMessage = nil
                 }
             } message: {
