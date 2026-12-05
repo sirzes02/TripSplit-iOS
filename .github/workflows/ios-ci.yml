@@ -29,6 +29,8 @@ jobs:
         run: |
           brew list swiftformat >/dev/null 2>&1 || brew install swiftformat
           brew list swiftlint >/dev/null 2>&1 || brew install swiftlint
+          brew link swiftformat
+          brew link swiftlint
 
       - name: Check Swift formatting
         run: swiftformat --lint .
