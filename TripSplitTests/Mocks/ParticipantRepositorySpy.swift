@@ -1,27 +1,28 @@
-//
-//  MockParticipantRepository.swift
-//  TripSplitTests
-//
-//  Created by Santiago Varela on 15/11/26.
-//
-
 import Foundation
 @testable import TripSplit
 
 @MainActor
-final class MockParticipantRepository: ParticipantRepositoryProtocol {
+final class ParticipantRepositorySpy: ParticipantRepositoryProtocol {
+    // MARK: - Stubbed Data
+
     var participants: [UUID: [Participant]] = [:]
+
+    // MARK: - Error Injection
 
     var fetchError: Error?
     var addError: Error?
     var updateError: Error?
     var deleteError: Error?
 
+    // MARK: - Call Counts
+
     private(set) var fetchCallCount = 0
     private(set) var fetchParticipantCountsCallCount = 0
     private(set) var addCallCount = 0
     private(set) var updateCallCount = 0
     private(set) var deleteCallCount = 0
+
+    // MARK: - TripRepositoryProtocol
 
     func fetchParticipants(tripId: UUID) async throws -> [Participant] {
         fetchCallCount += 1

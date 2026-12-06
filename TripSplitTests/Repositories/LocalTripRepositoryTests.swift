@@ -1,10 +1,3 @@
-//
-//  LocalTripRepositoryTests.swift
-//  TripSplitTests
-//
-//  Created by Santiago Varela on 15/11/26.
-//
-
 import Foundation
 import SwiftData
 import Testing
@@ -13,7 +6,7 @@ import Testing
 @MainActor
 @Suite("LocalTripRepository")
 struct LocalTripRepositoryTests {
-    // MARK: - Helpers
+    // MARK: - SUT Factory
 
     private struct TestEnvironment {
         let sut: LocalTripRepository
@@ -24,7 +17,7 @@ struct LocalTripRepositoryTests {
     private func makeSUT() throws -> TestEnvironment {
         let schema = Schema([
             TripEntity.self,
-            ParticipantEntity.self,
+            ParticipantEntity.self
         ])
         let configuration = ModelConfiguration(
             schema: schema,
@@ -170,7 +163,7 @@ struct LocalTripRepositoryTests {
                 name: "Laura",
                 email: "laura@example.com",
                 trip: tripEntity
-            ),
+            )
         ]
 
         participants.forEach(context.insert)

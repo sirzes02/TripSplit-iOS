@@ -1,10 +1,3 @@
-//
-//  ExpenseShare.swift
-//  TripSplit
-//
-//  Created by Santiago Varela on 1/12/26.
-//
-
 import Foundation
 
 struct ExpenseShare: Identifiable {

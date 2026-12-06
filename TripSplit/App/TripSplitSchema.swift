@@ -10,7 +10,7 @@ enum TripSplitSchemaV1: VersionedSchema {
             ExpenseEntity.self,
             ExpenseShareEntity.self,
             ExpenseAttachmentEntity.self,
-            SettlementEntity.self,
+            SettlementEntity.self
         ]
     }
 }

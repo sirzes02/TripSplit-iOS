@@ -1,12 +1,16 @@
 import Foundation
 
 nonisolated enum AppStrings {
+    // MARK: - Factory
+
     private static func resource(
         _ key: StaticString,
         defaultValue: String.LocalizationValue
     ) -> LocalizedStringResource {
         LocalizedStringResource(key, defaultValue: defaultValue)
     }
+
+    // MARK: - Welcome
 
     static let welcomeTagline = resource("welcome.tagline", defaultValue: "Travel, share,\nand split expenses")
     static let welcomeStart = resource("welcome.start", defaultValue: "Get started")
@@ -16,11 +20,15 @@ nonisolated enum AppStrings {
         defaultValue: "Sign in is not available yet"
     )
 
+    // MARK: - General
+
     static let generalAccept = resource("general.alert.accept", defaultValue: "Accept")
     static let generalCancel = resource("general.alert.cancel", defaultValue: "Cancel")
     static let generalDelete = resource("general.alert.delete", defaultValue: "Delete")
     static let generalSave = resource("general.alert.save", defaultValue: "Save")
     static let errorTitle = resource("errors.title", defaultValue: "Error")
+
+    // MARK: - Trips
 
     static let tripsLoading = resource("trips.list.loading", defaultValue: "Loading trips...")
     static let tripsTitle = resource("trips.list.title", defaultValue: "My Trips")
@@ -43,6 +51,8 @@ nonisolated enum AppStrings {
     static let tripsDates = resource("trips.create.tripDates", defaultValue: "Trip dates")
     static let tripsStartDate = resource("trips.create.startDateTrip", defaultValue: "Start date")
     static let tripsEndDate = resource("trips.create.endDateTrip", defaultValue: "End date")
+
+    // MARK: - Participants
 
     static let participantsLoading = resource("participants.list.loading", defaultValue: "Loading participants...")
     static let participantsTitle = resource("participants.list.title", defaultValue: "Participants")
@@ -73,6 +83,8 @@ nonisolated enum AppStrings {
     static let participantEditTitle = resource("participants.form.editTitle", defaultValue: "Edit Participant")
     static let participantCreateTitle = resource("participants.form.createTitle", defaultValue: "New Participant")
 
+    // MARK: - Expenses
+
     static let expensesLoading = resource("expenses.list.loading", defaultValue: "Loading expenses…")
     static let expensesTitle = resource("expenses.list.open", defaultValue: "Expenses")
     static let expensesAdd = resource("expenses.form.add", defaultValue: "Add expense")
@@ -87,6 +99,9 @@ nonisolated enum AppStrings {
         "expenses.delete.confirmation.message",
         defaultValue: "This expense and its receipt photo will be deleted."
     )
+
+    // MARK: - Expense Form
+
     static let expenseDescriptionSection = resource("expenses.form.descriptionSection", defaultValue: "Description")
     static let expenseDescriptionPlaceholder = resource(
         "expenses.form.descriptionPlaceholder",
@@ -114,6 +129,8 @@ nonisolated enum AppStrings {
     static let expenseRemoveReceipt = resource("expenses.form.removeReceipt", defaultValue: "Remove receipt")
     static let expenseAddReceipt = resource("expenses.form.addReceipt", defaultValue: "Add receipt")
 
+    // MARK: - Balances
+
     static let balancesTitle = resource("balances.title", defaultValue: "Balances")
     static let balancesEmptyTitle = resource("balances.empty.title", defaultValue: "All settled")
     static let balancesEmptyDescription = resource(
@@ -121,6 +138,12 @@ nonisolated enum AppStrings {
         defaultValue: "There are no outstanding debts."
     )
     static let balancesUnknownParticipant = resource("balances.unknownParticipant", defaultValue: "Unknown participant")
+
+    static func balancesDebtDescription(debtor: String, creditor: String) -> LocalizedStringResource {
+        LocalizedStringResource("balances.debt.description", defaultValue: "\(debtor) owes \(creditor)")
+    }
+
+    // MARK: - Trip Summary
 
     static let tripActionsAddExpense = resource("trip.actions.addExpense", defaultValue: "Add expense")
     static let tripActionsAddParticipant = resource("trip.actions.addParticipant", defaultValue: "Add a participant")
@@ -133,9 +156,8 @@ nonisolated enum AppStrings {
     static let tripSummaryAllSettled = resource("trip.summary.allSettled", defaultValue: "All settled")
     static let tripSummaryManageTrip = resource("trip.summary.manageTrip", defaultValue: "Manage trip")
     static let tripSummaryExpenses = resource("trip.summary.expenses", defaultValue: "Expenses")
-    static func tripSummaryDebt(debtor: String, creditor: String) -> LocalizedStringResource {
-        resource("trip.summary.debt", defaultValue: "\(debtor) owes \(creditor)")
-    }
+
+    // MARK: - Errors
 
     static let tripsLoadError = resource("trips.error.load", defaultValue: "Unable to load trips.")
     static let tripsSaveError = resource("trips.error.save", defaultValue: "Unable to save the trip.")
@@ -153,6 +175,20 @@ nonisolated enum AppStrings {
     static let expensesSaveError = resource("expenses.error.save", defaultValue: "Unable to save the expense.")
     static let expensesDeleteError = resource("expenses.error.delete", defaultValue: "Unable to delete the expense.")
     static let balancesLoadError = resource("balances.error.load", defaultValue: "Unable to load balances.")
+    static let persistenceError = resource("errors.persistence", defaultValue: "Unable to access local data.")
+    static let genericError = resource("errors.generic", defaultValue: "An unexpected error occurred.")
+
+    // MARK: - Startup
+
+    static let startupLoading = resource("startup.loading", defaultValue: "Starting TripSplit")
+    static let startupFailureTitle = resource("startup.failure.title", defaultValue: "Unable to start TripSplit")
+    static let startupFailureMessage = resource(
+        "startup.failure.message",
+        defaultValue: "Your local data is temporarily unavailable. Try again."
+    )
+    static let startupRetry = resource("startup.retry", defaultValue: "Try again")
+
+    // MARK: - Validation
 
     static let invalidReceipt = resource(
         "expenses.error.invalidReceipt",

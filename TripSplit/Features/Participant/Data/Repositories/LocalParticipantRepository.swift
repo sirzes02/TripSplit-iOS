@@ -1,32 +1,26 @@
-//
-//  LocalParticipantRepository.swift
-//  TripSplit
-//
-//  Created by Santiago Varela on 15/11/26.
-//
-
 import Foundation
 import SwiftData
 
 final class LocalParticipantRepository: ParticipantRepositoryProtocol {
+    // MARK: - Dependencies
+
     private let context: ModelContext
+
+    // MARK: - Init
 
     init(context: ModelContext) {
         self.context = context
     }
 
+    // MARK: - ParticipantRepositoryProtocol
+
     func fetchParticipants(tripId: UUID) async throws -> [Participant] {
         let descriptor = FetchDescriptor<ParticipantEntity>(
-            predicate: #Predicate {
-                $0.trip?.id == tripId
-            },
-            sortBy: [
-                SortDescriptor(\.createdAt, order: .forward),
-            ]
+            predicate: #Predicate { $0.trip?.id == tripId },
+            sortBy: [SortDescriptor(\.createdAt, order: .forward)]
         )
-        let entities = try context.fetch(descriptor)
 
-        return entities.map { ParticipantMapper.toDomain($0) }
+        return try context.fetch(descriptor).map(ParticipantMapper.toDomain)
     }
 
     func fetchParticipantCounts(for tripIds: Set<UUID>) async throws -> [UUID: Int] {
@@ -35,9 +29,7 @@ final class LocalParticipantRepository: ParticipantRepositoryProtocol {
         var counts: [UUID: Int] = [:]
         for tripId in tripIds {
             let descriptor = FetchDescriptor<ParticipantEntity>(
-                predicate: #Predicate {
-                    $0.trip?.id == tripId
-                }
+                predicate: #Predicate { $0.trip?.id == tripId }
             )
             counts[tripId] = try context.fetchCount(descriptor)
         }
@@ -45,11 +37,10 @@ final class LocalParticipantRepository: ParticipantRepositoryProtocol {
     }
 
     func addParticipant(_ participant: Participant, to tripId: UUID) async throws {
-        let tripDescriptor = FetchDescriptor<TripEntity>(
-            predicate: #Predicate {
-                $0.id == tripId
-            }
+        var tripDescriptor = FetchDescriptor<TripEntity>(
+            predicate: #Predicate { $0.id == tripId }
         )
+        tripDescriptor.fetchLimit = 1
 
         guard let trip = try context.fetch(tripDescriptor).first else {
             throw RepositoryError.notFound
@@ -62,14 +53,7 @@ final class LocalParticipantRepository: ParticipantRepositoryProtocol {
     }
 
     func updateParticipant(_ participant: Participant) async throws {
-        let participantID = participant.id
-        let descriptor = FetchDescriptor<ParticipantEntity>(
-            predicate: #Predicate {
-                $0.id == participantID
-            }
-        )
-
-        guard let entity = try context.fetch(descriptor).first else {
+        guard let entity = try fetchEntity(id: participant.id) else {
             throw RepositoryError.notFound
         }
 
@@ -80,14 +64,7 @@ final class LocalParticipantRepository: ParticipantRepositoryProtocol {
     }
 
     func deleteParticipant(id: UUID) async throws {
-        var descriptor = FetchDescriptor<ParticipantEntity>(
-            predicate: #Predicate {
-                $0.id == id
-            }
-        )
-        descriptor.fetchLimit = 1
-
-        guard let entity = try context.fetch(descriptor).first else {
+        guard let entity = try fetchEntity(id: id) else {
             throw RepositoryError.notFound
         }
 
@@ -97,6 +74,17 @@ final class LocalParticipantRepository: ParticipantRepositoryProtocol {
 
         context.delete(entity)
         try context.save()
+    }
+
+    // MARK: - Private Methods
+
+    private func fetchEntity(id: UUID) throws -> ParticipantEntity? {
+        var descriptor = FetchDescriptor<ParticipantEntity>(
+            predicate: #Predicate { $0.id == id }
+        )
+        descriptor.fetchLimit = 1
+
+        return try context.fetch(descriptor).first
     }
 
     private func hasFinancialReferences(participantId id: UUID) throws -> Bool {
@@ -115,9 +103,7 @@ final class LocalParticipantRepository: ParticipantRepositoryProtocol {
         }
 
         let settlements = FetchDescriptor<SettlementEntity>(
-            predicate: #Predicate {
-                $0.fromParticipant?.id == id || $0.toParticipant?.id == id
-            }
+            predicate: #Predicate { $0.fromParticipant?.id == id || $0.toParticipant?.id == id }
         )
         return try context.fetchCount(settlements) > 0
     }

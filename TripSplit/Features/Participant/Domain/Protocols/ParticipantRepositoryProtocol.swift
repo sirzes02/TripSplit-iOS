@@ -1,10 +1,3 @@
-//
-//  ParticipantRepositoryProtocol.swift
-//  TripSplit
-//
-//  Created by Santiago Varela on 15/11/26.
-//
-
 import Foundation
 
 protocol ParticipantRepositoryProtocol {

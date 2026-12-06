@@ -5,83 +5,76 @@ import Testing
 @MainActor
 @Suite("ExpenseFormViewModel")
 struct ExpenseFormViewModelTests {
+    // MARK: - SUT Factory
+
+    private func makeSUT(
+        participants: [Participant] = [TestData.participant],
+        repository: MockExpenseRepository = MockExpenseRepository(),
+        expense: Expense? = nil
+    ) -> ExpenseFormViewModel {
+        ExpenseFormViewModel(
+            tripId: TestData.trip.id,
+            participants: participants,
+            useCase: DefaultExpenseUseCase(repository: repository),
+            expense: expense
+        )
+    }
+
+    // MARK: - Formatting
+
     @Test("Amount Text Uses Current Locale Grouping")
     func amountTextUsesCurrentLocaleGrouping() {
-        let formatted = ExpenseFormViewModel.amountText(fromCents: 1_000_000)
+        let formatted = ExpenseFormFormatter.amountText(fromCents: 1_000_000)
 
         #expect(!formatted.isEmpty)
         #expect(formatted.contains("1"))
         #expect(formatted.contains("000"))
     }
 
+    // MARK: - Validation
+
     @Test("Can Save Requires Description And Participants")
     func canSaveRequiresDescriptionAndParticipants() {
-        let participant = TestData.participant
-        let viewModel = ExpenseFormViewModel(
-            tripId: TestData.trip.id,
-            participants: [participant],
-            useCase: DefaultExpenseUseCase(repository: MockExpenseRepository())
-        )
+        let sut = makeSUT()
+        sut.description = " "
+        sut.amountText = "100"
+        sut.selectedParticipantIds = []
 
-        let invalidDraft = ExpenseFormDraft(
-            description: " ",
-            amountText: "100",
-            currencyCode: "COP",
-            paidByParticipantId: participant.id,
-            occurredAt: .now,
-            selectedParticipantIds: [],
-            manualShareBasisPoints: nil,
-            receiptAttachmentId: nil
-        )
-
-        #expect(!viewModel.canSave(invalidDraft))
+        #expect(!sut.canSave)
     }
 
-    @Test("Can Save Accepts Valid Equal Split Draft")
-    func canSaveAcceptsValidEqualSplitDraft() {
-        let participant = TestData.participant
-        let viewModel = ExpenseFormViewModel(
-            tripId: TestData.trip.id,
-            participants: [participant],
-            useCase: DefaultExpenseUseCase(repository: MockExpenseRepository())
-        )
+    @Test("Can Save Accepts Valid Equal Split")
+    func canSaveAcceptsValidEqualSplit() {
+        let sut = makeSUT()
+        sut.description = "Dinner"
+        sut.amountText = "100.000"
 
-        let draft = ExpenseFormDraft(
-            description: "Dinner",
-            amountText: "100.000",
-            currencyCode: "COP",
-            paidByParticipantId: participant.id,
-            occurredAt: .now,
-            selectedParticipantIds: [participant.id],
-            manualShareBasisPoints: nil,
-            receiptAttachmentId: nil
-        )
-
-        #expect(viewModel.canSave(draft))
+        #expect(sut.canSave)
     }
+
+    @Test("Can Save Rejects Manual Split That Does Not Add Up To 100%")
+    func canSaveRejectsInvalidManualSplit() {
+        let sut = makeSUT(participants: [TestData.participant, TestData.anotherParticipant])
+        sut.description = "Dinner"
+        sut.amountText = "100"
+        sut.manualShareEnabled = true
+        sut.setSharePercentageText("60", for: TestData.participant)
+        sut.setSharePercentageText("30", for: TestData.anotherParticipant)
+
+        #expect(!sut.canSave)
+    }
+
+    // MARK: - Save
 
     @Test("Save Creates Expense With Uppercased Currency And Trimmed Description")
     func saveCreatesExpenseWithUppercasedCurrencyAndTrimmedDescription() async {
-        let participant = TestData.participant
         let repository = MockExpenseRepository()
-        let viewModel = ExpenseFormViewModel(
-            tripId: TestData.trip.id,
-            participants: [participant],
-            useCase: DefaultExpenseUseCase(repository: repository)
-        )
+        let sut = makeSUT(repository: repository)
+        sut.description = "  Dinner  "
+        sut.amountText = "100"
+        sut.currencyCode = "cop"
 
-        let draft = ExpenseFormDraft(
-            description: "  Dinner  ",
-            amountText: "100",
-            currencyCode: "cop",
-            paidByParticipantId: participant.id,
-            occurredAt: .now,
-            selectedParticipantIds: [participant.id],
-            manualShareBasisPoints: nil,
-            receiptAttachmentId: nil
-        )
-
-        let didSave = await viewModel.saveExpense(from: draft, receiptImageData: nil)
+        let didSave = await sut.save()
         #expect(didSave)
 
         let expenses = try? await repository.fetchExpenses(tripId: TestData.trip.id)

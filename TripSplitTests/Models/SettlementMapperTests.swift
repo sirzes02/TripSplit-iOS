@@ -1,10 +1,3 @@
-//
-//  SettlementMapperTests.swift
-//  TripSplitTests
-//
-//  Created by Santiago Varela on 15/11/26.
-//
-
 import Foundation
 import SwiftData
 import Testing
@@ -65,7 +58,7 @@ struct SettlementMapperTests {
         let trip = TripMapper.toEntity(TestData.trip)
         let participants = [
             ParticipantMapper.toEntity(TestData.participant, trip: trip),
-            ParticipantMapper.toEntity(TestData.anotherParticipant, trip: trip),
+            ParticipantMapper.toEntity(TestData.anotherParticipant, trip: trip)
         ]
         trip.participants = participants
         return (trip, participants)

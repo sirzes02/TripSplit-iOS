@@ -1,13 +1,22 @@
 import SwiftUI
 
 struct BalanceView: View {
+    // MARK: - Properties
+
     @State private var viewModel: BalanceViewModel
-    private let tripId: UUID
+
+    // MARK: - Init
 
     init(tripId: UUID, dependencies: AppDependencies) {
-        self.tripId = tripId
-        _viewModel = State(initialValue: BalanceViewModel(dependencies: dependencies))
+        _viewModel = State(
+            initialValue: BalanceViewModel(
+                tripId: tripId,
+                useCase: dependencies.balanceUseCase
+            )
+        )
     }
+
+    // MARK: - Body
 
     var body: some View {
         ZStack {
@@ -31,8 +40,13 @@ struct BalanceView: View {
                                 .foregroundStyle(.orange)
 
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(verbatim: debt.debtorName + " debe a " + debt.creditorName)
-                                    .font(.body.weight(.semibold))
+                                Text(
+                                    AppStrings.balancesDebtDescription(
+                                        debtor: debt.debtorName,
+                                        creditor: debt.creditorName
+                                    )
+                                )
+                                .font(.body.weight(.semibold))
 
                                 Text(
                                     Decimal(debt.amountCents) / 100,
@@ -52,7 +66,7 @@ struct BalanceView: View {
         }
         .navigationTitle(AppStrings.balancesTitle)
         .task {
-            await viewModel.load(tripId: tripId)
+            await viewModel.load()
         }
         .alert(
             AppStrings.errorTitle,
@@ -74,13 +88,13 @@ struct BalanceView: View {
     }
 }
 
+// MARK: - Previews
+
 #Preview("Balances") {
     NavigationStack {
         BalanceView(
             tripId: PreviewData.Trips.sanAndres.id,
-            dependencies: BalancePreviewData.dependencies(
-                expenses: [BalancePreviewData.expense]
-            )
+            dependencies: PreviewData.dependencies(expenses: PreviewData.Expenses.all)
         )
     }
 }
@@ -89,7 +103,7 @@ struct BalanceView: View {
     NavigationStack {
         BalanceView(
             tripId: PreviewData.Trips.sanAndres.id,
-            dependencies: BalancePreviewData.dependencies(expenses: [])
+            dependencies: PreviewData.dependencies()
         )
     }
 }

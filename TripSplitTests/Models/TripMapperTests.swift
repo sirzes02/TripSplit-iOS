@@ -1,10 +1,3 @@
-//
-//  TripMapperTests.swift
-//  TripSplitTests
-//
-//  Created by Santiago Varela on 15/11/26.
-//
-
 import Foundation
 import SwiftData
 import Testing

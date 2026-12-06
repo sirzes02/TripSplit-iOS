@@ -1,60 +1,58 @@
-//
-//  ExpenseListViewModel.swift
-//  TripSplit
-//
-//  Created by Santiago Varela on 4/12/26.
-//
-
 import Foundation
 import Observation
 
 @Observable
 final class ExpenseListViewModel {
+    // MARK: - Dependencies
+
+    private let tripId: UUID
     private let expenseUseCase: any ExpenseUseCaseProtocol
     private let participantUseCase: any ParticipantUseCaseProtocol
 
-    private(set) var expenses: [Expense] = []
-    private(set) var participants: [Participant] = []
-    private(set) var isLoading = false
+    // MARK: - State
 
+    private(set) var state: LoadState<[Expense]> = .idle
+    private(set) var participants: [Participant] = []
+
+    /// One-shot alert message for load and delete failures.
     var errorMessage: String?
 
-    init(dependencies: AppDependencies) {
-        expenseUseCase = dependencies.expenseUseCase
-        participantUseCase = dependencies.participantUseCase
+    var expenses: [Expense] {
+        state.value ?? []
     }
 
-    func loadExpenses(for tripId: UUID) async {
-        isLoading = true
-        defer { isLoading = false }
-
-        await refreshExpenses(for: tripId)
+    var isLoading: Bool {
+        state.isLoading
     }
 
-    func refreshExpenses(for tripId: UUID) async {
-        errorMessage = nil
+    // MARK: - Init
 
-        do {
-            expenses = try await expenseUseCase.fetchExpenses(tripId: tripId)
-            participants = try await participantUseCase.fetchParticipants(
-                tripId: tripId
-            )
-        } catch is CancellationError {
-            return
-        } catch {
-            errorMessage = AppErrorMessage.userMessage(
-                for: error,
-                key: .expensesLoad
-            )
-        }
+    init(
+        tripId: UUID,
+        expenseUseCase: any ExpenseUseCaseProtocol,
+        participantUseCase: any ParticipantUseCaseProtocol
+    ) {
+        self.tripId = tripId
+        self.expenseUseCase = expenseUseCase
+        self.participantUseCase = participantUseCase
     }
 
-    func deleteExpense(_ expense: Expense) async {
+    // MARK: - Actions
+
+    func load() async {
+        await fetchExpenses(showLoading: true)
+    }
+
+    func refresh() async {
+        await fetchExpenses(showLoading: false)
+    }
+
+    func delete(_ expense: Expense) async {
         errorMessage = nil
 
         do {
             try await expenseUseCase.deleteExpense(id: expense.id)
-            expenses.removeAll { $0.id == expense.id }
+            state = .loaded(expenses.filter { $0.id != expense.id })
         } catch is CancellationError {
             return
         } catch {
@@ -64,6 +62,8 @@ final class ExpenseListViewModel {
             )
         }
     }
+
+    // MARK: - Formatting
 
     func payerName(for expense: Expense) -> String {
         participants.first {
@@ -80,5 +80,30 @@ final class ExpenseListViewModel {
         expense.occurredAt.formatted(
             .dateTime.month(.abbreviated).day().year()
         )
+    }
+
+    // MARK: - Private Methods
+
+    private func fetchExpenses(showLoading: Bool) async {
+        let previousState = state
+        if showLoading {
+            state = .loading
+        }
+        errorMessage = nil
+
+        do {
+            let loadedExpenses = try await expenseUseCase.fetchExpenses(tripId: tripId)
+            participants = try await participantUseCase.fetchParticipants(tripId: tripId)
+            state = .loaded(loadedExpenses)
+        } catch is CancellationError {
+            state = previousState
+        } catch {
+            // A failed silent refresh keeps the expenses already on screen.
+            state = showLoading ? .failed(AppError.from(error)) : previousState
+            errorMessage = AppErrorMessage.userMessage(
+                for: error,
+                key: .expensesLoad
+            )
+        }
     }
 }

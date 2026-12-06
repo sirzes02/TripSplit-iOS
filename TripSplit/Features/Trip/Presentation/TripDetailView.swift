@@ -1,23 +1,32 @@
-// swiftlint:disable file_length
-
 import SwiftUI
 
 struct TripDetailView: View {
+    // MARK: - Properties
+
     @State private var trip: Trip
-    @State private var summaryViewModel: TripSummaryViewModel
+    @State private var viewModel: TripSummaryViewModel
     @State private var showingEditTrip = false
     @State private var showingAddExpense = false
     @State private var showingAddParticipant = false
 
     private let dependencies: AppDependencies
 
+    // MARK: - Init
+
     init(trip: Trip, dependencies: AppDependencies) {
         _trip = State(initialValue: trip)
-        _summaryViewModel = State(
-            initialValue: TripSummaryViewModel(dependencies: dependencies)
+        _viewModel = State(
+            initialValue: TripSummaryViewModel(
+                tripId: trip.id,
+                expenseUseCase: dependencies.expenseUseCase,
+                participantUseCase: dependencies.participantUseCase,
+                settlementUseCase: dependencies.settlementUseCase
+            )
         )
         self.dependencies = dependencies
     }
+
+    // MARK: - Body
 
     var body: some View {
         ScrollView {
@@ -28,13 +37,13 @@ struct TripDetailView: View {
                     onAddParticipant: { showingAddParticipant = true }
                 )
                 TripSummaryStats(
-                    participantCount: summaryViewModel.participants.count,
-                    totals: summaryViewModel.totalSpent
+                    participantCount: viewModel.participants.count,
+                    totals: viewModel.totalSpent
                 )
                 TripRecentExpensesSection(
-                    expenses: summaryViewModel.recentExpenses
+                    expenses: viewModel.recentExpenses
                 )
-                TripBalancesSection(debts: summaryViewModel.debts)
+                TripBalancesSection(debts: viewModel.debts)
                 TripManagementLinks(
                     trip: trip,
                     dependencies: dependencies
@@ -55,13 +64,13 @@ struct TripDetailView: View {
             }
         }
         .task {
-            await summaryViewModel.load(tripId: trip.id)
+            await viewModel.load()
         }
         .refreshable {
-            await summaryViewModel.load(tripId: trip.id)
+            await viewModel.refresh()
         }
         .overlay {
-            if summaryViewModel.isLoading {
+            if viewModel.isLoading {
                 ProgressView()
                     .controlSize(.large)
                     .tint(Color.tripSplitBlue)
@@ -85,7 +94,7 @@ struct TripDetailView: View {
         .sheet(isPresented: $showingAddExpense) {
             ExpenseFormView(
                 tripId: trip.id,
-                participants: summaryViewModel.participants,
+                participants: viewModel.participants,
                 dependencies: dependencies,
                 onSaved: {}
             )
@@ -93,34 +102,36 @@ struct TripDetailView: View {
         .onChange(of: showingAddParticipant) { _, isPresented in
             guard !isPresented else { return }
             Task {
-                await summaryViewModel.load(tripId: trip.id)
+                await viewModel.refresh()
             }
         }
         .onChange(of: showingAddExpense) { _, isPresented in
             guard !isPresented else { return }
             Task {
-                await summaryViewModel.load(tripId: trip.id)
+                await viewModel.refresh()
             }
         }
         .alert(
             AppStrings.errorTitle,
             isPresented: Binding(
-                get: { summaryViewModel.errorMessage != nil },
+                get: { viewModel.errorMessage != nil },
                 set: { isPresented in
                     if !isPresented {
-                        summaryViewModel.errorMessage = nil
+                        viewModel.errorMessage = nil
                     }
                 }
             )
         ) {
             Button(AppStrings.generalAccept, role: .cancel) {
-                summaryViewModel.errorMessage = nil
+                viewModel.errorMessage = nil
             }
         } message: {
-            Text(summaryViewModel.errorMessage ?? "")
+            Text(viewModel.errorMessage ?? "")
         }
     }
 }
+
+// MARK: - TripOverviewHeader
 
 private struct TripOverviewHeader: View {
     let trip: Trip
@@ -153,6 +164,8 @@ private struct TripOverviewHeader: View {
         .tripSplitCard()
     }
 }
+
+// MARK: - TripQuickActions
 
 private struct TripQuickActions: View {
     let onAddExpense: () -> Void
@@ -210,6 +223,8 @@ private struct TripQuickActions: View {
     }
 }
 
+// MARK: - TripSummaryStats
+
 private struct TripSummaryStats: View {
     let participantCount: Int
     let totals: [TripSummaryTotal]
@@ -252,6 +267,8 @@ private struct TripSummaryStats: View {
     }
 }
 
+// MARK: - TripStatCard
+
 private struct TripStatCard: View {
     let title: LocalizedStringResource
     let value: String
@@ -275,6 +292,8 @@ private struct TripStatCard: View {
         .background(.background, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 }
+
+// MARK: - TripRecentExpensesSection
 
 private struct TripRecentExpensesSection: View {
     let expenses: [TripSummaryExpense]
@@ -305,6 +324,8 @@ private struct TripRecentExpensesSection: View {
         }
     }
 }
+
+// MARK: - TripExpenseSummaryRow
 
 private struct TripExpenseSummaryRow: View {
     let expense: TripSummaryExpense
@@ -342,6 +363,8 @@ private struct TripExpenseSummaryRow: View {
     }
 }
 
+// MARK: - TripBalancesSection
+
 private struct TripBalancesSection: View {
     let debts: [DebtSummary]
 
@@ -366,7 +389,7 @@ private struct TripBalancesSection: View {
 
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(
-                                    AppStrings.tripSummaryDebt(
+                                    AppStrings.balancesDebtDescription(
                                         debtor: debt.debtorName,
                                         creditor: debt.creditorName
                                     )
@@ -397,6 +420,8 @@ private struct TripBalancesSection: View {
     }
 }
 
+// MARK: - TripSummaryEmptyRow
+
 private struct TripSummaryEmptyRow: View {
     let title: LocalizedStringResource
     let systemImage: String
@@ -410,6 +435,8 @@ private struct TripSummaryEmptyRow: View {
             .tripSplitCard()
     }
 }
+
+// MARK: - TripManagementLinks
 
 private struct TripManagementLinks: View {
     let trip: Trip
@@ -483,21 +510,13 @@ private struct TripManagementLinks: View {
     }
 }
 
+// MARK: - Previews
+
 #Preview("Trip details") {
     NavigationStack {
         TripDetailView(
             trip: PreviewData.Trips.sanAndres,
-            dependencies: AppDependencies(
-                tripRepository: MockTripRepository(
-                    trips: PreviewData.Trips.all
-                ),
-                participantRepository: MockParticipantRepository(
-                    participants: PreviewData.Participants.all,
-                    tripId: PreviewData.Trips.sanAndres.id
-                ),
-                expenseRepository: MockExpenseRepository(),
-                settlementRepository: MockSettlementRepository()
-            )
+            dependencies: PreviewData.dependencies(expenses: PreviewData.Expenses.all)
         )
     }
 }

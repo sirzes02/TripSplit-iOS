@@ -1,10 +1,3 @@
-//
-//  Participant.swift
-//  TripSplit
-//
-//  Created by Santiago Varela on 15/11/26.
-//
-
 import Foundation
 
 struct Participant: Identifiable {

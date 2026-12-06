@@ -30,7 +30,7 @@ final class DefaultBalanceUseCase: BalanceUseCaseProtocol {
             settlements: loadedSettlements,
             participants: loadedParticipants
         )
-        AppLogger.domain.debug("Calculated (debts.count, privacy: .public) balances")
+        AppLogger.domain.debug("Calculated \(debts.count, privacy: .public) balances")
         return debts
     }
 }

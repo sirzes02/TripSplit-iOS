@@ -1,15 +1,12 @@
-//
-//  ContentView.swift
-//  TripSplit
-//
-//  Created by Santiago Varela on 15/11/26.
-//
-
 import SwiftUI
 
 struct ContentView: View {
+    // MARK: - Properties
+
     @Environment(\.appDependencies) private var dependencies
     @State private var hasStarted = false
+
+    // MARK: - Body
 
     var body: some View {
         Group {
@@ -32,6 +29,8 @@ struct ContentView: View {
     }
 }
 
+// MARK: - WelcomeView
+
 private struct WelcomeView: View {
     let onStart: () -> Void
 
@@ -45,7 +44,7 @@ private struct WelcomeView: View {
                         .resizable()
                         .scaledToFit()
                         .frame(width: min(geometry.size.width * 0.58, 250))
-                        .accessibilityLabel("TripSplit")
+                        .accessibilityLabel(Text(verbatim: "TripSplit"))
 
                     Text(AppStrings.welcomeTagline)
                         .font(.title3)
@@ -87,20 +86,9 @@ private struct WelcomeView: View {
     }
 }
 
+// MARK: - Previews
+
 #Preview("Content") {
     ContentView()
-        .environment(
-            \.appDependencies,
-            AppDependencies(
-                tripRepository: MockTripRepository(
-                    trips: PreviewData.Trips.all
-                ),
-                participantRepository: MockParticipantRepository(
-                    participants: PreviewData.Participants.all,
-                    tripId: PreviewData.Trips.sanAndres.id
-                ),
-                expenseRepository: MockExpenseRepository(),
-                settlementRepository: MockSettlementRepository()
-            )
-        )
+        .environment(\.appDependencies, PreviewData.dependencies())
 }

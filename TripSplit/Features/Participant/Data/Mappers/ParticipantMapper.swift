@@ -1,16 +1,7 @@
-//
-//  ParticipantMapper.swift
-//  TripSplit
-//
-//  Created by Santiago Varela on 15/11/26.
-//
-
 import Foundation
 
 enum ParticipantMapper {
-    static func toDomain(
-        _ entity: ParticipantEntity
-    ) -> Participant {
+    static func toDomain(_ entity: ParticipantEntity) -> Participant {
         Participant(
             id: entity.id,
             name: entity.name,

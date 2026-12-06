@@ -40,7 +40,7 @@ struct SwiftDataIntegrationTests {
                     participantId: debtor.id,
                     shareBasisPoints: 5000,
                     amountOwedCents: 5000
-                ),
+                )
             ]
         )
 

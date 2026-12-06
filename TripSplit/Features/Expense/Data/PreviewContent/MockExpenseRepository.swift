@@ -1,10 +1,3 @@
-//
-//  MockExpenseRepository.swift
-//  TripSplit
-//
-//  Created by Santiago Varela on 4/12/26.
-//
-
 import Foundation
 
 final class MockExpenseRepository: ExpenseRepositoryProtocol {

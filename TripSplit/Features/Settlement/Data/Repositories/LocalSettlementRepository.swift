@@ -1,19 +1,18 @@
-//
-//  LocalSettlementRepository.swift
-//  TripSplit
-//
-//  Created by Santiago Varela on 1/12/26.
-//
-
 import Foundation
 import SwiftData
 
 final class LocalSettlementRepository: SettlementRepositoryProtocol {
+    // MARK: - Dependencies
+
     private let context: ModelContext
+
+    // MARK: - Init
 
     init(context: ModelContext) {
         self.context = context
     }
+
+    // MARK: - SettlementRepositoryProtocol
 
     func fetchSettlements(tripId: UUID) async throws -> [Settlement] {
         let descriptor = FetchDescriptor<SettlementEntity>(
@@ -26,10 +25,10 @@ final class LocalSettlementRepository: SettlementRepositoryProtocol {
 
     func saveSettlement(_ settlement: Settlement) async throws {
         let tripId = settlement.tripId
-        let settlementId = settlement.id
-        let tripDescriptor = FetchDescriptor<TripEntity>(
+        var tripDescriptor = FetchDescriptor<TripEntity>(
             predicate: #Predicate { $0.id == tripId }
         )
+        tripDescriptor.fetchLimit = 1
 
         guard let trip = try context.fetch(tripDescriptor).first,
               let fromParticipant = trip.participants.first(where: {
@@ -42,13 +41,9 @@ final class LocalSettlementRepository: SettlementRepositoryProtocol {
             throw RepositoryError.notFound
         }
 
-        let settlementDescriptor = FetchDescriptor<SettlementEntity>(
-            predicate: #Predicate { $0.id == settlementId }
-        )
-
         let entity: SettlementEntity
 
-        if let existing = try context.fetch(settlementDescriptor).first {
+        if let existing = try fetchEntity(id: settlement.id) {
             entity = existing
             entity.trip = trip
             entity.amountCents = settlement.amountCents
@@ -71,15 +66,22 @@ final class LocalSettlementRepository: SettlementRepositoryProtocol {
     }
 
     func deleteSettlement(id: UUID) async throws {
-        let descriptor = FetchDescriptor<SettlementEntity>(
-            predicate: #Predicate { $0.id == id }
-        )
-
-        guard let settlement = try context.fetch(descriptor).first else {
+        guard let settlement = try fetchEntity(id: id) else {
             throw RepositoryError.notFound
         }
 
         context.delete(settlement)
         try context.save()
+    }
+
+    // MARK: - Private Methods
+
+    private func fetchEntity(id: UUID) throws -> SettlementEntity? {
+        var descriptor = FetchDescriptor<SettlementEntity>(
+            predicate: #Predicate { $0.id == id }
+        )
+        descriptor.fetchLimit = 1
+
+        return try context.fetch(descriptor).first
     }
 }

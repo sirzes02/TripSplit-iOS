@@ -9,7 +9,7 @@
 
 ## Architecture
 
-- Use SwiftUI with `@Observable` and `@MainActor` for ViewModels.
+- Use SwiftUI with `@Observable` for ViewModels. The app target uses `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`, so do not add `@MainActor` explicitly there; the test targets still need it.
 - Store observable ViewModels in views using `@State private`.
 - Use `AppDependencies` for dependency injection.
 - Access repositories through `AppDependencies`, not through global state.
@@ -29,12 +29,55 @@
 ## Testing
 
 - Use Swift Testing (`@Suite`, `@Test`, `#expect`, `#require`) for new unit tests.
-- Existing XCTest unit tests are being migrated incrementally; when you substantially edit an XCTest file, migrate it to Swift Testing in the same change.
+- Unit tests use Swift Testing only; XCTest is reserved for UI tests.
 - Do not mix XCTest and Swift Testing within a single file.
 - Use XCUIAutomation for UI tests.
 - Do not build the project or run tests unless explicitly asked; the developer builds and tests locally.
 - When finishing a change, list which tests are relevant so the developer can run them.
 - Do not modify unrelated files.
+
+## Project conventions
+
+### Structure
+
+- Each feature lives in `Features/<Feature>/` with `Domain/{Models,Protocols,UseCases}`, `Data/{Entities,Mappers,Repositories,PreviewContent}` and `Presentation/{ViewModels,Models,Formatters}`. Folder names are PascalCase.
+- One primary type per file; the file is named after the type. Helper structs used by a ViewModel go in `Presentation/Models/`.
+- Do not add file header comments; SwiftFormat strips them (`--header strip`).
+- No trailing commas (`--trailing-commas never`).
+- Use `Id` in identifiers (`tripId`, `participantId`), never `ID`.
+
+### Domain and data
+
+- Protocols end in `Protocol` (`TripRepositoryProtocol`, `ReceiptFileStoreProtocol`). Implementations are prefixed by their kind: `Local*Repository`, `Default*UseCase`.
+- Mappers are `enum`s with `static func toDomain(_:)` first and `static func toEntity(_:...)` second. Map with function references: `.map(TripMapper.toDomain)`.
+- Repositories look up single entities through a `private func fetchEntity(id:)` that uses `#Predicate` and `fetchLimit = 1`. Never fetch everything and filter in memory.
+- User-facing text goes through `AppStrings` and `Localizable.xcstrings` (English source, `es-419` translation). No string literals in views, except `Text(verbatim:)` for non-translatable symbols.
+
+### ViewModels
+
+- List ViewModels are named `<Feature>ListViewModel`; form ViewModels `<Feature>FormViewModel`; other screens `<Screen>ViewModel`.
+- Inject explicit use cases (and the `tripId` context when needed) through `init`; never pass `AppDependencies` into a ViewModel. Views build their ViewModel from `AppDependencies`.
+- Loading state is `private(set) var state: LoadState<T>`, with computed accessors (`items`, `isLoading`). Alerts use `var errorMessage: String?`.
+- Lists expose `load()` (shows the spinner), `refresh()` (silent, keeps data on failure) and `delete(_:)`.
+- Forms hold their editable fields as `var` properties bound with `$viewModel.field`, and expose `isEditing`, `canSave`, `isSaving` and `save()`.
+- Every `do/catch` around async work handles `catch is CancellationError` first.
+
+### MARK comments
+
+- Use `// MARK: - Title`, with a blank line before and after, to split files into sections. List only the sections a file actually has, in this order:
+  - ViewModels: `Dependencies`, `State`, `Init`, `Actions`, `Formatting`, `Private Methods`. Large ViewModels may replace `Actions` and `Private Methods` with topic sections (for example `Input`, `Receipt`, `Save`, `Validation`).
+  - Views: `Properties`, `Init`, `Body`, `Subviews`, `Actions`, one section per file-private helper type (named after the type), then `Previews`.
+  - Repositories: `Dependencies`, `Init`, the implemented protocol name (for example `TripRepositoryProtocol`), extra public methods, `Private Methods`.
+  - Grouping types (`AppStrings`, `PreviewData`, `TestData`, formatters): one section per group.
+  - Test spies: `Stubbed Data`, `Error Injection`, `Call Counts`, the implemented protocol name.
+  - Test suites: `SUT Factory`, then one section per method under test.
+- Skip MARKs in small, single-purpose files (roughly under 40 lines): models, entities, mappers, protocols and use cases.
+
+### Previews and test doubles
+
+- Previews build dependencies with `PreviewData.dependencies(trips:participants:expenses:settlements:)` and sample data from `PreviewData`.
+- `Mock*Repository` types are in-memory implementations for previews (`Data/PreviewContent`).
+- Test doubles live in `TripSplitTests/Mocks` and are named `*Spy`; they record call counts and allow injecting errors.
 
 ## Xcode workflow
 

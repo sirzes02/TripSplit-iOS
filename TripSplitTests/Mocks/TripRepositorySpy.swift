@@ -1,24 +1,25 @@
-//
-//  MockTripRepository.swift
-//  TripSplitTests
-//
-//  Created by Santiago Varela on 15/11/26.
-//
-
 import Foundation
 @testable import TripSplit
 
 @MainActor
-final class MockTripRepository: TripRepositoryProtocol {
+final class TripRepositorySpy: TripRepositoryProtocol {
+    // MARK: - Stubbed Data
+
     var trips: [Trip] = []
+
+    // MARK: - Error Injection
 
     var fetchError: Error?
     var saveError: Error?
     var deleteError: Error?
 
+    // MARK: - Call Counts
+
     private(set) var fetchCallCount = 0
     private(set) var saveCallCount = 0
     private(set) var deleteCallCount = 0
+
+    // MARK: - TripRepositoryProtocol
 
     func fetchTrips() async throws -> [Trip] {
         fetchCallCount += 1
@@ -56,25 +57,5 @@ final class MockTripRepository: TripRepositoryProtocol {
         }
 
         trips.remove(at: index)
-    }
-}
-
-enum MockRepositoryError: LocalizedError {
-    case fetchFailed
-    case saveFailed
-    case deleteFailed
-    case notFound
-
-    var errorDescription: String? {
-        switch self {
-        case .fetchFailed:
-            "Fetch failed"
-        case .saveFailed:
-            "Save failed"
-        case .deleteFailed:
-            "Delete failed"
-        case .notFound:
-            "Trip not found"
-        }
     }
 }

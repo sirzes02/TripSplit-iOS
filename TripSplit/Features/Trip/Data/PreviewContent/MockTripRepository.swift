@@ -1,10 +1,3 @@
-//
-//  MockTripRepository.swift
-//  TripSplit
-//
-//  Created by Santiago Varela on 15/11/26.
-//
-
 import Foundation
 
 final class MockTripRepository: TripRepositoryProtocol {

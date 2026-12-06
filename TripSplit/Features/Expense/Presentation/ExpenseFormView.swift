@@ -1,56 +1,18 @@
-//
-//  ExpenseFormView.swift
-//  TripSplit
-//
-//  Created by Santiago Varela on 4/12/26.
-//
-
 import PhotosUI
 import SwiftUI
 import UIKit
 
-// swiftlint:disable:next type_body_length
 struct ExpenseFormView: View {
+    // MARK: - Properties
+
     @Environment(\.dismiss) private var dismiss
     @State private var viewModel: ExpenseFormViewModel
-
-    @State private var description: String
-    @State private var amountText: String
-    @State private var currencyCode: String
-    @State private var occurredAt: Date
-    @State private var paidByParticipantId: UUID?
-    @State private var selectedParticipantIds: Set<UUID>
-    @State private var manualShareEnabled: Bool
-    @State private var sharePercentageText: [UUID: String]
-    @State private var receiptAttachmentId: UUID?
     @State private var selectedPhoto: PhotosPickerItem?
-    @State private var receiptImageData: Data?
 
-    private let tripId: UUID
-    private let participants: [Participant]
-    private let existingExpense: Expense?
     private let onSaved: () -> Void
 
-    private var draft: ExpenseFormDraft {
-        ExpenseFormDraft(
-            description: description,
-            amountText: amountText,
-            currencyCode: currencyCode,
-            paidByParticipantId: paidByParticipantId,
-            occurredAt: occurredAt,
-            selectedParticipantIds: selectedParticipantIds,
-            manualShareBasisPoints: manualShareEnabled
-                ? sharePercentageText.reduce(into: [UUID: Int]()) { result, entry in
-                    if let basisPoints = basisPoints(from: entry.value) {
-                        result[entry.key] = basisPoints
-                    }
-                }
-                : nil,
-            receiptAttachmentId: receiptAttachmentId
-        )
-    }
+    // MARK: - Init
 
-    // swiftlint:disable:next function_body_length
     init(
         tripId: UUID,
         participants: [Participant],
@@ -58,11 +20,7 @@ struct ExpenseFormView: View {
         expense: Expense? = nil,
         onSaved: @escaping () -> Void
     ) {
-        self.tripId = tripId
-        self.participants = participants
-        existingExpense = expense
         self.onSaved = onSaved
-
         _viewModel = State(
             initialValue: ExpenseFormViewModel(
                 tripId: tripId,
@@ -71,54 +29,9 @@ struct ExpenseFormView: View {
                 expense: expense
             )
         )
-
-        _description = State(initialValue: expense?.description ?? "")
-        _amountText = State(
-            initialValue: ExpenseFormViewModel.amountText(
-                fromCents: expense?.amountCents
-            )
-        )
-        _currencyCode = State(initialValue: expense?.currencyCode ?? "COP")
-        _occurredAt = State(initialValue: expense?.occurredAt ?? .now)
-        _paidByParticipantId = State(
-            initialValue: expense?.paidByParticipantId ?? participants.first?.id
-        )
-        _receiptAttachmentId = State(
-            initialValue: expense?.receiptAttachmentId
-        )
-
-        let initialParticipantIds = if let expense, !expense.shares.isEmpty {
-            Set(expense.shares.map(\.participantId))
-        } else {
-            Set(participants.map(\.id))
-        }
-        _selectedParticipantIds = State(initialValue: initialParticipantIds)
-        let hasCustomShares: Bool = {
-            guard let expense, !expense.shares.isEmpty else { return false }
-            let selectedParticipants = participants.filter { participant in
-                expense.shares.contains { share in
-                    share.participantId == participant.id
-                }
-            }
-            let base = 10000 / max(selectedParticipants.count, 1)
-            let remainder = 10000 % max(selectedParticipants.count, 1)
-            let equalShares = Dictionary(
-                uniqueKeysWithValues: selectedParticipants.enumerated().map { index, participant in
-                    (participant.id, base + (index < remainder ? 1 : 0))
-                }
-            )
-            return expense.shares.contains {
-                equalShares[$0.participantId] != $0.shareBasisPoints
-            }
-        }()
-        _manualShareEnabled = State(initialValue: hasCustomShares)
-        _sharePercentageText = State(
-            initialValue: Self.initialShareTexts(
-                participants: participants,
-                shares: expense?.shares
-            )
-        )
     }
+
+    // MARK: - Body
 
     var body: some View {
         NavigationStack {
@@ -126,21 +39,18 @@ struct ExpenseFormView: View {
                 Section(AppStrings.expenseDescriptionSection) {
                     TextField(
                         AppStrings.expenseDescriptionPlaceholder,
-                        text: $description
+                        text: $viewModel.description
                     )
 
                     HStack {
-                        TextField(AppStrings.expenseAmount, text: $amountText)
+                        TextField(AppStrings.expenseAmount, text: $viewModel.amountText)
                             .accessibilityIdentifier("expense.form.amount")
                             .keyboardType(.decimalPad)
-                            .onChange(of: amountText) { _, newValue in
-                                let formattedValue = formattedAmountText(newValue)
-                                if formattedValue != newValue {
-                                    amountText = formattedValue
-                                }
+                            .onChange(of: viewModel.amountText) {
+                                viewModel.normalizeAmountText()
                             }
 
-                        TextField(AppStrings.expenseCurrency, text: $currencyCode)
+                        TextField(AppStrings.expenseCurrency, text: $viewModel.currencyCode)
                             .textInputAutocapitalization(.characters)
                             .autocorrectionDisabled()
                             .frame(width: 80)
@@ -150,21 +60,21 @@ struct ExpenseFormView: View {
                 Section(AppStrings.expenseWhen) {
                     DatePicker(
                         AppStrings.expenseDateTime,
-                        selection: $occurredAt,
+                        selection: $viewModel.occurredAt,
                         displayedComponents: [.date, .hourAndMinute]
                     )
                 }
 
                 Section(AppStrings.expensePayer) {
-                    if participants.isEmpty {
+                    if viewModel.participants.isEmpty {
                         Text(AppStrings.expenseNoParticipants)
                             .foregroundStyle(.secondary)
                     } else {
                         Picker(
                             AppStrings.expensePayer,
-                            selection: $paidByParticipantId
+                            selection: $viewModel.paidByParticipantId
                         ) {
-                            ForEach(participants) { participant in
+                            ForEach(viewModel.participants) { participant in
                                 Text(participant.name)
                                     .tag(Optional(participant.id))
                             }
@@ -181,9 +91,9 @@ struct ExpenseFormView: View {
             .scrollContentBackground(.hidden)
             .background(TripSplitScreenBackground())
             .navigationTitle(
-                existingExpense == nil
-                    ? AppStrings.expenseTitle
-                    : AppStrings.expenseEditTitle
+                viewModel.isEditing
+                    ? AppStrings.expenseEditTitle
+                    : AppStrings.expenseTitle
             )
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -197,15 +107,12 @@ struct ExpenseFormView: View {
                     Button(AppStrings.generalSave) {
                         Task { await saveExpense() }
                     }
-                    .disabled(
-                        !viewModel.canSave(draft)
-                            || viewModel.isSaving
-                    )
+                    .disabled(!viewModel.canSave)
                     .accessibilityIdentifier("expense.form.save")
                 }
             }
             .task {
-                await loadExistingReceipt()
+                await viewModel.loadExistingReceipt()
             }
             .onChange(of: selectedPhoto) { _, item in
                 Task { await loadPhoto(from: item) }
@@ -214,8 +121,8 @@ struct ExpenseFormView: View {
                 AppStrings.errorTitle,
                 isPresented: Binding(
                     get: { viewModel.errorMessage != nil },
-                    set: {
-                        if !$0 {
+                    set: { isPresented in
+                        if !isPresented {
                             viewModel.errorMessage = nil
                         }
                     }
@@ -230,47 +137,43 @@ struct ExpenseFormView: View {
         }
     }
 
-    private func participantSelection(for id: UUID) -> Binding<Bool> {
-        Binding(
-            get: { selectedParticipantIds.contains(id) },
-            set: { isSelected in
-                if isSelected {
-                    selectedParticipantIds.insert(id)
-                } else {
-                    selectedParticipantIds.remove(id)
-                }
-            }
-        )
-    }
+    // MARK: - Subviews
 
     private var splitBetweenSection: some View {
         Section(AppStrings.expenseSplitBetween) {
-            ForEach(participants, id: \.id) { participant in
-                participantToggle(for: participant)
+            ForEach(viewModel.participants) { participant in
+                Toggle(
+                    isOn: Binding(
+                        get: { viewModel.isSelected(participant) },
+                        set: { viewModel.setSelected($0, for: participant) }
+                    )
+                ) {
+                    Text(participant.name)
+                }
             }
         }
     }
 
     private var manualSplitSection: some View {
         Section {
-            Toggle(AppStrings.expenseCustomSplit, isOn: $manualShareEnabled)
+            Toggle(AppStrings.expenseCustomSplit, isOn: $viewModel.manualShareEnabled)
 
-            if manualShareEnabled {
-                ForEach(participants.filter { selectedParticipantIds.contains($0.id) }) { participant in
+            if viewModel.manualShareEnabled {
+                ForEach(viewModel.selectedParticipants) { participant in
                     HStack {
                         Text(participant.name)
                         Spacer()
                         TextField(
                             "0",
                             text: Binding(
-                                get: { sharePercentageText[participant.id] ?? "0" },
-                                set: { sharePercentageText[participant.id] = $0 }
+                                get: { viewModel.sharePercentageText(for: participant) },
+                                set: { viewModel.setSharePercentageText($0, for: participant) }
                             )
                         )
                         .keyboardType(.decimalPad)
                         .multilineTextAlignment(.trailing)
                         .frame(width: 70)
-                        Text("%")
+                        Text(verbatim: "%")
                     }
                 }
 
@@ -286,7 +189,7 @@ struct ExpenseFormView: View {
     private var receiptSection: some View {
         Section(AppStrings.expenseReceipt) {
             if
-                let receiptImageData,
+                let receiptImageData = viewModel.receiptImageData,
                 let image = UIImage(data: receiptImageData)
             {
                 Image(uiImage: image)
@@ -299,8 +202,7 @@ struct ExpenseFormView: View {
                     role: .destructive
                 ) {
                     selectedPhoto = nil
-                    self.receiptImageData = nil
-                    receiptAttachmentId = nil
+                    viewModel.removeReceipt()
                 }
             }
 
@@ -316,161 +218,33 @@ struct ExpenseFormView: View {
         }
     }
 
-    private func participantToggle(for participant: Participant) -> some View {
-        Toggle(
-            isOn: participantSelection(for: participant.id)
-        ) {
-            Text(participant.name)
-        }
-    }
-
-    private static func initialShareTexts(
-        participants: [Participant],
-        shares: [ExpenseShare]?
-    ) -> [UUID: String] {
-        if let shares, !shares.isEmpty {
-            return Dictionary(uniqueKeysWithValues: shares.map {
-                ($0.participantId, percentageText(from: $0.shareBasisPoints))
-            })
-        }
-
-        guard !participants.isEmpty else { return [:] }
-        let base = 10000 / participants.count
-        let remainder = 10000 % participants.count
-        return Dictionary(uniqueKeysWithValues: participants.enumerated().map { index, participant in
-            (participant.id, percentageText(from: base + (index < remainder ? 1 : 0)))
-        })
-    }
-
-    private static func percentageText(from basisPoints: Int) -> String {
-        String(format: "%.2f", Double(basisPoints) / 100)
-    }
-
-    private func formattedAmountText(_ text: String) -> String {
-        let locale = Locale.current
-        let groupingSeparator = locale.groupingSeparator ?? "."
-        let decimalSeparator = locale.decimalSeparator ?? ","
-        let ungroupedText = text.replacingOccurrences(
-            of: groupingSeparator,
-            with: ""
-        )
-        let components = ungroupedText.split(
-            separator: Character(decimalSeparator),
-            maxSplits: 1,
-            omittingEmptySubsequences: false
-        )
-        let integerDigits = components.first?.compactMap(\.wholeNumberValue) ?? []
-        guard !integerDigits.isEmpty else {
-            return ""
-        }
-
-        let integerValue = integerDigits.reduce(into: 0) { result, digit in
-            result = min(result * 10 + digit, Int.max)
-        }
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .decimal
-        formatter.locale = locale
-        formatter.minimumFractionDigits = 0
-        formatter.maximumFractionDigits = 0
-
-        let groupedInteger = formatter.string(
-            from: NSNumber(value: integerValue)
-        ) ?? String(integerValue)
-
-        guard components.count == 2 else {
-            return groupedInteger
-        }
-
-        let fractionDigits = components[1]
-            .compactMap(\.wholeNumberValue)
-            .prefix(2)
-            .map(String.init)
-            .joined()
-
-        return groupedInteger + decimalSeparator + fractionDigits
-    }
-
-    private func basisPoints(from text: String) -> Int? {
-        let normalized = text.replacingOccurrences(of: ",", with: ".")
-        guard let value = Double(normalized), value >= 0 else { return nil }
-        return Int((value * 100).rounded())
-    }
-
-    private func loadExistingReceipt() async {
-        guard
-            let attachmentId = receiptAttachmentId,
-            let data = await viewModel.loadReceiptData(attachmentId: attachmentId)
-        else {
-            return
-        }
-
-        receiptImageData = data
-    }
+    // MARK: - Actions
 
     private func loadPhoto(from item: PhotosPickerItem?) async {
         guard let item else { return }
 
         do {
-            guard let data = try await item.loadTransferable(type: Data.self) else {
-                viewModel.reportPhotoLoadingError()
-                return
-            }
-
-            receiptImageData = data
+            let data = try await item.loadTransferable(type: Data.self)
+            viewModel.setReceiptImageData(data)
         } catch {
             viewModel.reportPhotoLoadingError()
         }
     }
 
     private func saveExpense() async {
-        let didSave = await viewModel.saveExpense(
-            from: draft,
-            receiptImageData: receiptImageData
-        )
-
-        if didSave {
-            onSaved()
-            dismiss()
-        }
+        guard await viewModel.save() else { return }
+        onSaved()
+        dismiss()
     }
 }
 
-private enum ExpenseFormPreviewData {
-    static let expenseId = UUID()
-    static let participants = PreviewData.Participants.all
-
-    static let expense = Expense(
-        id: expenseId,
-        tripId: PreviewData.Trips.sanAndres.id,
-        description: "Cena en la playa",
-        amountCents: 120_000,
-        currencyCode: "COP",
-        paidByParticipantId: participants[0].id,
-        occurredAt: .now,
-        shares: participants.enumerated().map { index, participant in
-            ExpenseShare(
-                expenseId: expenseId,
-                participantId: participant.id,
-                shareBasisPoints: index == 0 ? 3334 : 3333,
-                amountOwedCents: 40000
-            )
-        }
-    )
-}
+// MARK: - Previews
 
 #Preview("Create expense") {
     ExpenseFormView(
         tripId: PreviewData.Trips.sanAndres.id,
         participants: PreviewData.Participants.all,
-        dependencies: AppDependencies(
-            tripRepository: MockTripRepository(),
-            participantRepository: MockParticipantRepository(
-                participants: PreviewData.Participants.empty,
-                tripId: PreviewData.Trips.sanAndres.id
-            ),
-            expenseRepository: MockExpenseRepository(),
-            settlementRepository: MockSettlementRepository()
-        ),
+        dependencies: PreviewData.dependencies(),
         onSaved: {}
     )
 }
@@ -478,19 +252,9 @@ private enum ExpenseFormPreviewData {
 #Preview("Edit expense") {
     ExpenseFormView(
         tripId: PreviewData.Trips.sanAndres.id,
-        participants: ExpenseFormPreviewData.participants,
-        dependencies: AppDependencies(
-            tripRepository: MockTripRepository(),
-            participantRepository: MockParticipantRepository(
-                participants: ExpenseFormPreviewData.participants,
-                tripId: PreviewData.Trips.sanAndres.id
-            ),
-            expenseRepository: MockExpenseRepository(
-                expenses: [ExpenseFormPreviewData.expense]
-            ),
-            settlementRepository: MockSettlementRepository()
-        ),
-        expense: ExpenseFormPreviewData.expense,
+        participants: PreviewData.Participants.all,
+        dependencies: PreviewData.dependencies(expenses: PreviewData.Expenses.all),
+        expense: PreviewData.Expenses.beachDinner,
         onSaved: {}
     )
 }

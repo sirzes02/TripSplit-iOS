@@ -1,13 +1,8 @@
-//
-//  ExpenseListView.swift
-//  TripSplit
-//
-//  Created by Santiago Varela on 4/12/26.
-//
-
 import SwiftUI
 
 struct ExpenseListView: View {
+    // MARK: - Properties
+
     @State private var viewModel: ExpenseListViewModel
     @State private var activeForm: ExpenseFormRoute?
     @State private var expenseToDelete: Expense?
@@ -15,13 +10,21 @@ struct ExpenseListView: View {
     private let tripId: UUID
     private let dependencies: AppDependencies
 
+    // MARK: - Init
+
     init(tripId: UUID, dependencies: AppDependencies) {
         self.tripId = tripId
         self.dependencies = dependencies
         _viewModel = State(
-            initialValue: ExpenseListViewModel(dependencies: dependencies)
+            initialValue: ExpenseListViewModel(
+                tripId: tripId,
+                expenseUseCase: dependencies.expenseUseCase,
+                participantUseCase: dependencies.participantUseCase
+            )
         )
     }
+
+    // MARK: - Body
 
     var body: some View {
         ZStack {
@@ -49,7 +52,7 @@ struct ExpenseListView: View {
             }
         }
         .task {
-            await viewModel.loadExpenses(for: tripId)
+            await viewModel.load()
         }
         .sheet(item: $activeForm) { route in
             switch route {
@@ -92,7 +95,7 @@ struct ExpenseListView: View {
                 guard let expenseToDelete else { return }
 
                 Task {
-                    await viewModel.deleteExpense(expenseToDelete)
+                    await viewModel.delete(expenseToDelete)
                     self.expenseToDelete = nil
                 }
             }
@@ -104,6 +107,8 @@ struct ExpenseListView: View {
             Text(AppStrings.expensesDeleteMessage)
         }
     }
+
+    // MARK: - Subviews
 
     private var expenseList: some View {
         List {
@@ -138,7 +143,7 @@ struct ExpenseListView: View {
         .listStyle(.insetGrouped)
         .listRowSpacing(8)
         .refreshable {
-            await viewModel.refreshExpenses(for: tripId)
+            await viewModel.refresh()
         }
     }
 
@@ -166,12 +171,14 @@ struct ExpenseListView: View {
             expense: expense,
             onSaved: {
                 Task {
-                    await viewModel.refreshExpenses(for: tripId)
+                    await viewModel.refresh()
                 }
             }
         )
     }
 }
+
+// MARK: - ExpenseRow
 
 private struct ExpenseRow: View {
     let expense: Expense
@@ -217,6 +224,8 @@ private struct ExpenseRow: View {
     }
 }
 
+// MARK: - ExpenseFormRoute
+
 private enum ExpenseFormRoute: Identifiable {
     case create
     case edit(Expense)
@@ -231,41 +240,13 @@ private enum ExpenseFormRoute: Identifiable {
     }
 }
 
-private enum ExpenseListPreviewData {
-    static let expenseId = UUID()
-
-    static let expense = Expense(
-        id: expenseId,
-        tripId: PreviewData.Trips.sanAndres.id,
-        description: "Cena en la playa",
-        amountCents: 120_000,
-        currencyCode: "COP",
-        paidByParticipantId: PreviewData.Participants.santiago.id,
-        occurredAt: .now,
-        shares: [
-            ExpenseShare(
-                expenseId: expenseId,
-                participantId: PreviewData.Participants.santiago.id,
-                shareBasisPoints: 10000,
-                amountOwedCents: 120_000
-            ),
-        ]
-    )
-}
+// MARK: - Previews
 
 #Preview("No expenses") {
     NavigationStack {
         ExpenseListView(
             tripId: PreviewData.Trips.sanAndres.id,
-            dependencies: AppDependencies(
-                tripRepository: MockTripRepository(),
-                participantRepository: MockParticipantRepository(
-                    participants: PreviewData.Participants.all,
-                    tripId: PreviewData.Trips.sanAndres.id
-                ),
-                expenseRepository: MockExpenseRepository(),
-                settlementRepository: MockSettlementRepository()
-            )
+            dependencies: PreviewData.dependencies()
         )
     }
 }
@@ -274,17 +255,7 @@ private enum ExpenseListPreviewData {
     NavigationStack {
         ExpenseListView(
             tripId: PreviewData.Trips.sanAndres.id,
-            dependencies: AppDependencies(
-                tripRepository: MockTripRepository(),
-                participantRepository: MockParticipantRepository(
-                    participants: PreviewData.Participants.all,
-                    tripId: PreviewData.Trips.sanAndres.id
-                ),
-                expenseRepository: MockExpenseRepository(
-                    expenses: [ExpenseListPreviewData.expense]
-                ),
-                settlementRepository: MockSettlementRepository()
-            )
+            dependencies: PreviewData.dependencies(expenses: PreviewData.Expenses.all)
         )
     }
 }

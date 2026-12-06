@@ -11,7 +11,7 @@ struct TripSplitScreenBackground: View {
             colors: [
                 Color(uiColor: .systemGroupedBackground),
                 Color.tripSplitBlue.opacity(0.06),
-                Color(uiColor: .systemGroupedBackground),
+                Color(uiColor: .systemGroupedBackground)
             ],
             startPoint: .topLeading,
             endPoint: .bottomTrailing

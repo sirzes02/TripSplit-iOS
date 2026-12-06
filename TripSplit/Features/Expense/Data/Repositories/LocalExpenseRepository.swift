@@ -1,27 +1,26 @@
-//
-//  LocalExpenseRepository.swift
-//  TripSplit
-//
-//  Created by Santiago Varela on 1/12/26.
-//
-
 import Foundation
 import SwiftData
 
 final class LocalExpenseRepository: ExpenseRepositoryProtocol {
+    // MARK: - Dependencies
+
     private let context: ModelContext
-    private let receiptFileStore: any ReceiptFileStore
+    private let receiptFileStore: any ReceiptFileStoreProtocol
     private let saveContext: () throws -> Void
+
+    // MARK: - Init
 
     init(
         context: ModelContext,
-        receiptFileStore: (any ReceiptFileStore)? = nil,
+        receiptFileStore: (any ReceiptFileStoreProtocol)? = nil,
         saveContext: (() throws -> Void)? = nil
     ) {
         self.context = context
         self.receiptFileStore = receiptFileStore ?? LocalReceiptFileStore()
         self.saveContext = saveContext ?? { try context.save() }
     }
+
+    // MARK: - ExpenseRepositoryProtocol
 
     func fetchExpenses(tripId: UUID) async throws -> [Expense] {
         let descriptor = FetchDescriptor<ExpenseEntity>(
@@ -35,20 +34,18 @@ final class LocalExpenseRepository: ExpenseRepositoryProtocol {
     // swiftlint:disable:next function_body_length cyclomatic_complexity
     func saveExpense(_ expense: Expense, receiptData: Data? = nil) async throws {
         let tripId = expense.tripId
-        let expenseId = expense.id
-        let tripDescriptor = FetchDescriptor<TripEntity>(
+        var tripDescriptor = FetchDescriptor<TripEntity>(
             predicate: #Predicate { $0.id == tripId }
         )
-        guard let trip = try context.fetch(tripDescriptor).first, let payer = trip.participants.first(where: {
-            $0.id == expense.paidByParticipantId
-        }) else {
+        tripDescriptor.fetchLimit = 1
+
+        guard
+            let trip = try context.fetch(tripDescriptor).first,
+            let payer = trip.participants.first(where: { $0.id == expense.paidByParticipantId })
+        else {
             throw RepositoryError.notFound
         }
-        let existing = try context.fetch(
-            FetchDescriptor<ExpenseEntity>(
-                predicate: #Predicate { $0.id == expenseId }
-            )
-        ).first
+        let existing = try fetchEntity(id: expense.id)
 
         let currentAttachmentId = existing?.receiptAttachment?.id
         let hasNewOrReplacedAttachment = expense.receiptAttachmentId != nil
@@ -100,14 +97,10 @@ final class LocalExpenseRepository: ExpenseRepositoryProtocol {
 
         savedExpense.shares.forEach(context.delete)
         savedExpense.shares = expense.shares.map { share in
-            ExpenseShareEntity(
-                id: share.id,
-                shareBasisPoints: share.shareBasisPoints,
-                amountOwedCents: share.amountOwedCents,
+            ExpenseShareMapper.toEntity(
+                share,
                 expense: savedExpense,
-                participant: trip.participants.first {
-                    $0.id == share.participantId
-                }
+                participant: trip.participants.first { $0.id == share.participantId }
             )
         }
 
@@ -152,11 +145,7 @@ final class LocalExpenseRepository: ExpenseRepositoryProtocol {
     }
 
     func deleteExpense(id: UUID) async throws {
-        let descriptor = FetchDescriptor<ExpenseEntity>(
-            predicate: #Predicate { $0.id == id }
-        )
-
-        guard let expense = try context.fetch(descriptor).first else {
+        guard let expense = try fetchEntity(id: id) else {
             throw RepositoryError.notFound
         }
 
@@ -170,13 +159,26 @@ final class LocalExpenseRepository: ExpenseRepositoryProtocol {
         try? cleanupOrphanedReceiptFiles()
     }
 
+    func fetchReceiptData(attachmentId: UUID) throws -> Data {
+        try receiptFileStore.load(id: attachmentId)
+    }
+
+    // MARK: - Receipt Files
+
     func cleanupOrphanedReceiptFiles() throws {
         let attachments = try context.fetch(FetchDescriptor<ExpenseAttachmentEntity>())
         let attachmentIds = Set(attachments.map(\.id))
         try receiptFileStore.removeOrphanedFiles(excluding: attachmentIds)
     }
 
-    func fetchReceiptData(attachmentId: UUID) throws -> Data {
-        try receiptFileStore.load(id: attachmentId)
+    // MARK: - Private Methods
+
+    private func fetchEntity(id: UUID) throws -> ExpenseEntity? {
+        var descriptor = FetchDescriptor<ExpenseEntity>(
+            predicate: #Predicate { $0.id == id }
+        )
+        descriptor.fetchLimit = 1
+
+        return try context.fetch(descriptor).first
     }
 }

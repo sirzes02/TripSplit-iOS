@@ -10,6 +10,8 @@ struct TripSplitApp: App {
     }
 }
 
+// MARK: - AppBootstrapView
+
 private struct AppBootstrapView: View {
     @State private var dependencyContainer: DependencyContainer?
     @State private var startupError: StartupError?
@@ -33,7 +35,7 @@ private struct AppBootstrapView: View {
                     onRetry: initializeDependencies
                 )
             } else {
-                ProgressView("Starting TripSplit")
+                ProgressView(AppStrings.startupLoading)
                     .controlSize(.large)
                     .tint(.tripSplitBlue)
             }
@@ -66,6 +68,8 @@ private struct AppBootstrapView: View {
     }
 }
 
+// MARK: - StartupError
+
 private struct StartupError {
     let technicalDetails: String?
 
@@ -78,6 +82,8 @@ private struct StartupError {
     }
 }
 
+// MARK: - StartupFailureView
+
 private struct StartupFailureView: View {
     let technicalDetails: String?
     let onRetry: () -> Void
@@ -88,13 +94,13 @@ private struct StartupFailureView: View {
 
             ContentUnavailableView {
                 Label(
-                    "Unable to start TripSplit",
+                    AppStrings.startupFailureTitle,
                     systemImage: "externaldrive.badge.exclamationmark"
                 )
             } description: {
-                Text("Your local data is temporarily unavailable. Try again.")
+                Text(AppStrings.startupFailureMessage)
             } actions: {
-                Button("Try again", action: onRetry)
+                Button(AppStrings.startupRetry, action: onRetry)
                     .buttonStyle(.borderedProminent)
                     .tint(Color.tripSplitBlue)
 

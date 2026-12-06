@@ -1,47 +1,73 @@
 import Foundation
 import Observation
 
-struct TripSummaryTotal: Identifiable {
-    let currencyCode: String
-    let amountCents: Int
-
-    var id: String {
-        currencyCode
-    }
-}
-
-struct TripSummaryExpense: Identifiable {
-    let id: UUID
-    let description: String
-    let amountCents: Int
-    let currencyCode: String
-    let payerName: String
-    let occurredAt: Date
-}
-
 @Observable
 final class TripSummaryViewModel {
+    // MARK: - Dependencies
+
+    private let tripId: UUID
     private let expenseUseCase: any ExpenseUseCaseProtocol
     private let participantUseCase: any ParticipantUseCaseProtocol
     private let settlementUseCase: any SettlementUseCaseProtocol
 
-    private(set) var participants: [Participant] = []
-    private(set) var totalSpent: [TripSummaryTotal] = []
-    private(set) var recentExpenses: [TripSummaryExpense] = []
-    private(set) var debts: [DebtSummary] = []
-    private(set) var isLoading = false
+    // MARK: - State
+
+    private(set) var state: LoadState<TripSummary> = .idle
+
+    /// One-shot alert message for load failures.
     var errorMessage: String?
 
-    init(dependencies: AppDependencies) {
-        expenseUseCase = dependencies.expenseUseCase
-        participantUseCase = dependencies.participantUseCase
-        settlementUseCase = dependencies.settlementUseCase
+    var participants: [Participant] {
+        state.value?.participants ?? []
     }
 
-    func load(tripId: UUID) async {
-        isLoading = true
-        defer { isLoading = false }
+    var totalSpent: [TripSummaryTotal] {
+        state.value?.totalSpent ?? []
+    }
 
+    var recentExpenses: [TripSummaryExpense] {
+        state.value?.recentExpenses ?? []
+    }
+
+    var debts: [DebtSummary] {
+        state.value?.debts ?? []
+    }
+
+    var isLoading: Bool {
+        state.isLoading
+    }
+
+    // MARK: - Init
+
+    init(
+        tripId: UUID,
+        expenseUseCase: any ExpenseUseCaseProtocol,
+        participantUseCase: any ParticipantUseCaseProtocol,
+        settlementUseCase: any SettlementUseCaseProtocol
+    ) {
+        self.tripId = tripId
+        self.expenseUseCase = expenseUseCase
+        self.participantUseCase = participantUseCase
+        self.settlementUseCase = settlementUseCase
+    }
+
+    // MARK: - Actions
+
+    func load() async {
+        await fetchSummary(showLoading: true)
+    }
+
+    func refresh() async {
+        await fetchSummary(showLoading: false)
+    }
+
+    // MARK: - Private Methods
+
+    private func fetchSummary(showLoading: Bool) async {
+        let previousState = state
+        if showLoading {
+            state = .loading
+        }
         errorMessage = nil
 
         do {
@@ -49,20 +75,26 @@ final class TripSummaryViewModel {
             let participants = try await participantUseCase.fetchParticipants(tripId: tripId)
             let settlements = try await settlementUseCase.fetchSettlements(tripId: tripId)
 
-            self.participants = participants
-            totalSpent = makeTotals(from: expenses)
-            recentExpenses = makeRecentExpenses(
-                from: expenses,
-                participants: participants
-            )
-            debts = BalanceCalculator.makeDebts(
-                expenses: expenses,
-                settlements: settlements,
-                participants: participants
+            state = .loaded(
+                TripSummary(
+                    participants: participants,
+                    totalSpent: makeTotals(from: expenses),
+                    recentExpenses: makeRecentExpenses(
+                        from: expenses,
+                        participants: participants
+                    ),
+                    debts: BalanceCalculator.makeDebts(
+                        expenses: expenses,
+                        settlements: settlements,
+                        participants: participants
+                    )
+                )
             )
         } catch is CancellationError {
-            return
+            state = previousState
         } catch {
+            // A failed silent refresh keeps the summary already on screen.
+            state = showLoading ? .failed(AppError.from(error)) : previousState
             errorMessage = AppErrorMessage.userMessage(
                 for: error,
                 key: .tripsLoad

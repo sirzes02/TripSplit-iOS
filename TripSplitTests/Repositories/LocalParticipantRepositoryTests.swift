@@ -1,10 +1,3 @@
-//
-//  LocalParticipantRepositoryTests.swift
-//  TripSplitTests
-//
-//  Created by Santiago Varela on 15/11/26.
-//
-
 import Foundation
 import SwiftData
 import Testing
@@ -14,7 +7,7 @@ import Testing
 @Suite("LocalParticipantRepository")
 // swiftlint:disable:next type_body_length
 struct LocalParticipantRepositoryTests {
-    // MARK: - Helpers
+    // MARK: - SUT Factory
 
     private struct TestEnvironment {
         let sut: LocalParticipantRepository
@@ -29,7 +22,7 @@ struct LocalParticipantRepositoryTests {
             ExpenseEntity.self,
             ExpenseShareEntity.self,
             ExpenseAttachmentEntity.self,
-            SettlementEntity.self,
+            SettlementEntity.self
         ])
         let configuration = ModelConfiguration(
             schema: schema,
@@ -136,6 +129,8 @@ struct LocalParticipantRepositoryTests {
 
         #expect(participants.map(\.id) == [earlierParticipant.id, laterParticipant.id])
     }
+
+    // MARK: - Fetch Participant Counts
 
     @Test("Fetch Participant Counts Returns Counts For Requested Trips In One Operation")
     func fetchParticipantCounts_returnsCountsForRequestedTripsInOneOperation() async throws {

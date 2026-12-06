@@ -1,34 +1,45 @@
-//
-//  ExpenseFormViewModel.swift
-//  TripSplit
-//
-//  Created by Santiago Varela on 4/12/26.
-//
-
 import Foundation
 import Observation
 
-struct ExpenseFormDraft {
-    let description: String
-    let amountText: String
-    let currencyCode: String
-    let paidByParticipantId: UUID?
-    let occurredAt: Date
-    let selectedParticipantIds: Set<UUID>
-    /// Basis points per selected participant. Nil keeps the automatic equal split.
-    let manualShareBasisPoints: [UUID: Int]?
-    let receiptAttachmentId: UUID?
-}
-
 @Observable
 final class ExpenseFormViewModel {
+    // MARK: - Dependencies
+
     private let tripId: UUID
-    private let participants: [Participant]
     private let useCase: any ExpenseUseCaseProtocol
     private let existingExpense: Expense?
 
+    // MARK: - State
+
+    let participants: [Participant]
+
+    var description: String
+    var amountText: String
+    var currencyCode: String
+    var occurredAt: Date
+    var paidByParticipantId: UUID?
+    var selectedParticipantIds: Set<UUID>
+    var manualShareEnabled: Bool
+    var sharePercentageTexts: [UUID: String]
+    private(set) var receiptAttachmentId: UUID?
+    private(set) var receiptImageData: Data?
+
     private(set) var isSaving = false
     var errorMessage: String?
+
+    var isEditing: Bool {
+        existingExpense != nil
+    }
+
+    var canSave: Bool {
+        validationError == nil && !isSaving
+    }
+
+    var selectedParticipants: [Participant] {
+        participants.filter { selectedParticipantIds.contains($0.id) }
+    }
+
+    // MARK: - Init
 
     init(
         tripId: UUID,
@@ -40,99 +51,109 @@ final class ExpenseFormViewModel {
         self.participants = participants
         self.useCase = useCase
         existingExpense = expense
+
+        description = expense?.description ?? ""
+        amountText = ExpenseFormFormatter.amountText(fromCents: expense?.amountCents)
+        currencyCode = expense?.currencyCode ?? "COP"
+        occurredAt = expense?.occurredAt ?? .now
+        paidByParticipantId = expense?.paidByParticipantId ?? participants.first?.id
+        receiptAttachmentId = expense?.receiptAttachmentId
+
+        let shares = expense?.shares ?? []
+        selectedParticipantIds = shares.isEmpty
+            ? Set(participants.map(\.id))
+            : Set(shares.map(\.participantId))
+        manualShareEnabled = Self.hasCustomShares(shares, participants: participants)
+        sharePercentageTexts = Self.initialShareTexts(shares, participants: participants)
     }
 
-    static func amountText(fromCents cents: Int?) -> String {
-        guard let cents else { return "" }
+    // MARK: - Input
 
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .decimal
-        formatter.locale = .current
-        formatter.minimumFractionDigits = 2
-        formatter.maximumFractionDigits = 2
-
-        return formatter.string(
-            from: NSNumber(value: Double(cents) / 100)
-        ) ?? ""
-    }
-
-    func canSave(_ draft: ExpenseFormDraft) -> Bool {
-        validationError(for: draft) == nil
-    }
-
-    func loadReceiptData(attachmentId: UUID) async -> Data? {
-        do {
-            return try useCase.fetchReceiptData(attachmentId: attachmentId)
-        } catch {
-            errorMessage = String(localized: AppStrings.invalidReceipt)
-            return nil
+    func normalizeAmountText() {
+        let formattedText = ExpenseFormFormatter.formattedAmountText(amountText)
+        if formattedText != amountText {
+            amountText = formattedText
         }
     }
 
-    // swiftlint:disable:next function_body_length
-    func saveExpense(
-        from draft: ExpenseFormDraft,
-        receiptImageData: Data?
-    ) async -> Bool {
+    func isSelected(_ participant: Participant) -> Bool {
+        selectedParticipantIds.contains(participant.id)
+    }
+
+    func setSelected(_ isSelected: Bool, for participant: Participant) {
+        if isSelected {
+            selectedParticipantIds.insert(participant.id)
+        } else {
+            selectedParticipantIds.remove(participant.id)
+        }
+    }
+
+    func sharePercentageText(for participant: Participant) -> String {
+        sharePercentageTexts[participant.id] ?? "0"
+    }
+
+    func setSharePercentageText(_ text: String, for participant: Participant) {
+        sharePercentageTexts[participant.id] = text
+    }
+
+    // MARK: - Receipt
+
+    func loadExistingReceipt() async {
+        guard let receiptAttachmentId else { return }
+
+        do {
+            receiptImageData = try useCase.fetchReceiptData(attachmentId: receiptAttachmentId)
+        } catch {
+            errorMessage = String(localized: AppStrings.invalidReceipt)
+        }
+    }
+
+    func setReceiptImageData(_ data: Data?) {
+        guard let data else {
+            reportPhotoLoadingError()
+            return
+        }
+
+        receiptImageData = data
+    }
+
+    func removeReceipt() {
+        receiptImageData = nil
+        receiptAttachmentId = nil
+    }
+
+    func reportPhotoLoadingError() {
+        errorMessage = String(localized: AppStrings.invalidReceipt)
+    }
+
+    // MARK: - Save
+
+    func save() async -> Bool {
         errorMessage = nil
 
-        if let error = validationError(for: draft) {
-            errorMessage = message(for: error)
+        if let validationError {
+            errorMessage = message(for: validationError)
             return false
         }
 
         guard
-            let amountCents = amountInCents(from: draft.amountText),
-            let payerId = draft.paidByParticipantId
+            let amountCents = ExpenseFormFormatter.amountInCents(from: amountText),
+            let payerId = paidByParticipantId
         else {
             errorMessage = String(localized: AppStrings.invalidExpenseData)
-            return false
-        }
-
-        let includedParticipants = participants.filter {
-            draft.selectedParticipantIds.contains($0.id)
-        }
-
-        guard !includedParticipants.isEmpty else {
-            errorMessage = String(localized: AppStrings.selectSplit)
             return false
         }
 
         isSaving = true
         defer { isSaving = false }
 
-        let expenseId = existingExpense?.id ?? UUID()
-        let attachmentId: UUID? = if receiptImageData != nil {
-            draft.receiptAttachmentId ?? UUID()
-        } else {
-            draft.receiptAttachmentId
-        }
-
-        let expense = Expense(
-            id: expenseId,
-            tripId: tripId,
-            description: draft.description.trimmingCharacters(
-                in: .whitespacesAndNewlines
-            ),
-            amountCents: amountCents,
-            currencyCode: draft.currencyCode
-                .trimmingCharacters(in: .whitespacesAndNewlines)
-                .uppercased(),
-            paidByParticipantId: payerId,
-            occurredAt: draft.occurredAt,
-            createdAt: existingExpense?.createdAt ?? .now,
-            receiptAttachmentId: attachmentId,
-            shares: makeShares(
-                expenseId: expenseId,
-                amountCents: amountCents,
-                participants: includedParticipants,
-                manualShareBasisPoints: draft.manualShareBasisPoints
-            )
-        )
+        let expense = makeExpense(amountCents: amountCents, payerId: payerId)
 
         do {
             try await useCase.saveExpense(expense, receiptData: receiptImageData)
             return true
+        } catch is CancellationError {
+            return false
         } catch RepositoryError.invalidReceiptImage {
             errorMessage = String(localized: AppStrings.invalidReceipt)
             return false
@@ -145,9 +166,7 @@ final class ExpenseFormViewModel {
         }
     }
 
-    func reportPhotoLoadingError() {
-        errorMessage = String(localized: AppStrings.invalidReceipt)
-    }
+    // MARK: - Validation
 
     private enum ValidationError {
         case description
@@ -158,45 +177,51 @@ final class ExpenseFormViewModel {
         case shares
     }
 
-    private func validationError(
-        for draft: ExpenseFormDraft
-    ) -> ValidationError? {
-        if draft.description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+    /// Basis points per selected participant. Nil keeps the automatic equal split.
+    private var manualShareBasisPoints: [UUID: Int]? {
+        guard manualShareEnabled else { return nil }
+
+        return sharePercentageTexts.reduce(into: [UUID: Int]()) { result, entry in
+            if let basisPoints = ExpenseFormFormatter.basisPoints(from: entry.value) {
+                result[entry.key] = basisPoints
+            }
+        }
+    }
+
+    private var validationError: ValidationError? {
+        if description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             return .description
         }
 
-        if amountInCents(from: draft.amountText) == nil {
+        if ExpenseFormFormatter.amountInCents(from: amountText) == nil {
             return .amount
         }
 
-        let currency = draft.currencyCode.trimmingCharacters(
-            in: .whitespacesAndNewlines
-        )
+        let currency = currencyCode.trimmingCharacters(in: .whitespacesAndNewlines)
         if currency.count != 3 || !currency.allSatisfy(\.isLetter) {
             return .currency
         }
 
         guard
-            let payerId = draft.paidByParticipantId,
+            let payerId = paidByParticipantId,
             participants.contains(where: { $0.id == payerId })
         else {
             return .payer
         }
 
-        let selectedParticipants = participants.filter {
-            draft.selectedParticipantIds.contains($0.id)
-        }
+        let selectedParticipants = selectedParticipants
         if selectedParticipants.isEmpty {
             return .participants
         }
 
-        if let manualShareBasisPoints = draft.manualShareBasisPoints {
+        if let manualShareBasisPoints {
             let hasAllShares = selectedParticipants.allSatisfy {
                 manualShareBasisPoints[$0.id] != nil
             }
-            if !hasAllShares || selectedParticipants.reduce(0, {
+            let totalBasisPoints = selectedParticipants.reduce(0) {
                 $0 + (manualShareBasisPoints[$1.id] ?? 0)
-            }) != 10000 {
+            }
+            if !hasAllShares || totalBasisPoints != ExpenseFormFormatter.fullShareBasisPoints {
                 return .shares
             }
         }
@@ -221,49 +246,45 @@ final class ExpenseFormViewModel {
         }
     }
 
-    private func amountInCents(from text: String) -> Int? {
-        let locale = Locale.current
-        let groupingSeparator = locale.groupingSeparator ?? "."
-        let decimalSeparator = locale.decimalSeparator ?? ","
+    // MARK: - Shares
 
-        let normalized = text
-            .replacingOccurrences(of: groupingSeparator, with: "")
-            .replacingOccurrences(of: decimalSeparator, with: ".")
-
-        guard
-            let amount = Decimal(
-                string: normalized,
-                locale: Locale(identifier: "en_US_POSIX")
-            ),
-            amount > 0
-        else {
-            return nil
+    private func makeExpense(amountCents: Int, payerId: UUID) -> Expense {
+        let expenseId = existingExpense?.id ?? UUID()
+        let attachmentId: UUID? = if receiptImageData != nil {
+            receiptAttachmentId ?? UUID()
+        } else {
+            receiptAttachmentId
         }
 
-        var cents = amount * 100
-        var roundedCents = Decimal()
-        NSDecimalRound(&roundedCents, &cents, 0, .plain)
-
-        let result = NSDecimalNumber(decimal: roundedCents).intValue
-        return result > 0 ? result : nil
+        return Expense(
+            id: expenseId,
+            tripId: tripId,
+            description: description.trimmingCharacters(in: .whitespacesAndNewlines),
+            amountCents: amountCents,
+            currencyCode: currencyCode
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+                .uppercased(),
+            paidByParticipantId: payerId,
+            occurredAt: occurredAt,
+            createdAt: existingExpense?.createdAt ?? .now,
+            receiptAttachmentId: attachmentId,
+            shares: makeShares(
+                expenseId: expenseId,
+                amountCents: amountCents,
+                participants: selectedParticipants
+            )
+        )
     }
 
     private func makeShares(
         expenseId: UUID,
         amountCents: Int,
-        participants: [Participant],
-        manualShareBasisPoints: [UUID: Int]?
+        participants: [Participant]
     ) -> [ExpenseShare] {
-        let basisPoints: [Int]
-        if let manualShareBasisPoints {
-            basisPoints = participants.map { manualShareBasisPoints[$0.id] ?? 0 }
+        let basisPoints: [Int] = if let manualShareBasisPoints {
+            participants.map { manualShareBasisPoints[$0.id] ?? 0 }
         } else {
-            let count = participants.count
-            let baseBasisPoints = 10000 / count
-            let basisPointsRemainder = 10000 % count
-            basisPoints = participants.indices.map {
-                baseBasisPoints + ($0 < basisPointsRemainder ? 1 : 0)
-            }
+            ExpenseFormFormatter.equalBasisPoints(count: participants.count)
         }
 
         var allocatedCents = 0
@@ -273,7 +294,7 @@ final class ExpenseFormViewModel {
             if index == participants.index(before: participants.endIndex) {
                 amountOwedCents = amountCents - allocatedCents
             } else {
-                amountOwedCents = (amountCents * basisPoints[index]) / 10000
+                amountOwedCents = (amountCents * basisPoints[index]) / ExpenseFormFormatter.fullShareBasisPoints
                 allocatedCents += amountOwedCents
             }
 
@@ -284,5 +305,37 @@ final class ExpenseFormViewModel {
                 amountOwedCents: amountOwedCents
             )
         }
+    }
+
+    private static func hasCustomShares(
+        _ shares: [ExpenseShare],
+        participants: [Participant]
+    ) -> Bool {
+        guard !shares.isEmpty else { return false }
+
+        let sharedParticipants = participants.filter { participant in
+            shares.contains { $0.participantId == participant.id }
+        }
+        let equalBasisPoints = ExpenseFormFormatter.equalBasisPoints(count: sharedParticipants.count)
+        let equalShares = Dictionary(
+            uniqueKeysWithValues: zip(sharedParticipants.map(\.id), equalBasisPoints)
+        )
+        return shares.contains { equalShares[$0.participantId] != $0.shareBasisPoints }
+    }
+
+    private static func initialShareTexts(
+        _ shares: [ExpenseShare],
+        participants: [Participant]
+    ) -> [UUID: String] {
+        if !shares.isEmpty {
+            return Dictionary(uniqueKeysWithValues: shares.map {
+                ($0.participantId, ExpenseFormFormatter.percentageText(from: $0.shareBasisPoints))
+            })
+        }
+
+        let equalBasisPoints = ExpenseFormFormatter.equalBasisPoints(count: participants.count)
+        return Dictionary(uniqueKeysWithValues: zip(participants.map(\.id), equalBasisPoints).map {
+            ($0, ExpenseFormFormatter.percentageText(from: $1))
+        })
     }
 }

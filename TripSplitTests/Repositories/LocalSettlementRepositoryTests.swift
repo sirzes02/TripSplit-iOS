@@ -1,10 +1,3 @@
-//
-//  LocalSettlementRepositoryTests.swift
-//  TripSplitTests
-//
-//  Created by Santiago Varela on 15/11/26.
-//
-
 import Foundation
 import SwiftData
 import Testing
@@ -13,6 +6,8 @@ import Testing
 @MainActor
 @Suite("LocalSettlementRepository")
 struct LocalSettlementRepositoryTests {
+    // MARK: - SUT Factory
+
     private struct TestEnvironment {
         let sut: LocalSettlementRepository
         let context: ModelContext
@@ -35,6 +30,8 @@ struct LocalSettlementRepositoryTests {
         try context.save()
     }
 
+    // MARK: - Fetch Settlements
+
     @Test("Fetch Settlements When Empty Returns Empty Array")
     func fetchSettlements_whenEmpty_returnsEmptyArray() async throws {
         let env = try makeSUT()
@@ -42,6 +39,8 @@ struct LocalSettlementRepositoryTests {
         let settlements = try await env.sut.fetchSettlements(tripId: TestData.trip.id)
         #expect(settlements.isEmpty)
     }
+
+    // MARK: - Save Settlement
 
     @Test("Save Settlement Inserts Settlement")
     func saveSettlement_insertsSettlement() async throws {
@@ -86,6 +85,8 @@ struct LocalSettlementRepositoryTests {
             return
         }
     }
+
+    // MARK: - Delete Settlement
 
     @Test("Delete Settlement Removes Settlement")
     func deleteSettlement_removesSettlement() async throws {

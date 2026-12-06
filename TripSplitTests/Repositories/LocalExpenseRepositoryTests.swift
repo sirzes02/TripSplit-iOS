@@ -1,10 +1,3 @@
-//
-//  LocalExpenseRepositoryTests.swift
-//  TripSplitTests
-//
-//  Created by Santiago Varela on 15/11/26.
-//
-
 import Foundation
 import SwiftData
 import Testing
@@ -14,13 +7,15 @@ import UIKit
 @MainActor
 @Suite("LocalExpenseRepository")
 struct LocalExpenseRepositoryTests {
+    // MARK: - SUT Factory
+
     private struct TestEnvironment {
         let sut: LocalExpenseRepository
         let context: ModelContext
         let receiptStore: MemoryReceiptFileStore
     }
 
-    private final class MemoryReceiptFileStore: ReceiptFileStore {
+    private final class MemoryReceiptFileStore: ReceiptFileStoreProtocol {
         private(set) var files: [UUID: Data] = [:]
         var saveError: Error?
 
@@ -57,7 +52,7 @@ struct LocalExpenseRepositoryTests {
             ParticipantEntity.self,
             ExpenseEntity.self,
             ExpenseShareEntity.self,
-            ExpenseAttachmentEntity.self,
+            ExpenseAttachmentEntity.self
         ])
         let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
         let container = try ModelContainer(for: schema, configurations: [configuration])
@@ -92,6 +87,8 @@ struct LocalExpenseRepositoryTests {
         try context.save()
     }
 
+    // MARK: - Fetch Expenses
+
     @Test("Fetch Expenses When Empty Returns Empty Array")
     func fetchExpenses_whenEmpty_returnsEmptyArray() async throws {
         let env = try makeSUT()
@@ -99,6 +96,8 @@ struct LocalExpenseRepositoryTests {
         let expenses = try await env.sut.fetchExpenses(tripId: TestData.trip.id)
         #expect(expenses.isEmpty)
     }
+
+    // MARK: - Save Expense
 
     @Test("Save Expense Inserts Expense With Shares")
     func saveExpense_insertsExpenseWithShares() async throws {
@@ -223,17 +222,6 @@ struct LocalExpenseRepositoryTests {
         #expect(env.receiptStore.files.isEmpty)
     }
 
-    @Test("Cleanup Orphaned Receipt Files Removes Files Without Attachment Entity")
-    func cleanupOrphanedReceiptFiles_removesFilesWithoutAttachmentEntity() throws {
-        let env = try makeSUT()
-        let orphanId = UUID()
-        env.receiptStore.addOrphan(data: makeReceiptData(), id: orphanId)
-
-        try env.sut.cleanupOrphanedReceiptFiles()
-
-        #expect(env.receiptStore.files[orphanId] == nil)
-    }
-
     @Test("Save Expense With New Attachment And No Data Throws Invalid Data")
     func saveExpense_withNewAttachmentAndNoData_throwsInvalidData() async throws {
         let env = try makeSUT()
@@ -312,6 +300,21 @@ struct LocalExpenseRepositoryTests {
             return
         }
     }
+
+    // MARK: - Cleanup Orphaned Receipt Files
+
+    @Test("Cleanup Orphaned Receipt Files Removes Files Without Attachment Entity")
+    func cleanupOrphanedReceiptFiles_removesFilesWithoutAttachmentEntity() throws {
+        let env = try makeSUT()
+        let orphanId = UUID()
+        env.receiptStore.addOrphan(data: makeReceiptData(), id: orphanId)
+
+        try env.sut.cleanupOrphanedReceiptFiles()
+
+        #expect(env.receiptStore.files[orphanId] == nil)
+    }
+
+    // MARK: - Delete Expense
 
     @Test("Delete Expense Removes Expense")
     func deleteExpense_removesExpense() async throws {

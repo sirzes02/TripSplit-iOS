@@ -1,9 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%" : {
-
-    },
     "%@ – %@" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -27,16 +24,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ · %2$@"
-          }
-        }
-      }
-    },
-    "%@ owes %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ owes %2$@"
           }
         }
       }
@@ -108,6 +95,22 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Balances"
+          }
+        }
+      }
+    },
+    "balances.debt.description" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ owes %2$@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ le debe a %2$@"
           }
         }
       }
@@ -1137,6 +1140,23 @@
         }
       }
     },
+    "participants.delete.financialDataError" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This participant cannot be deleted while they are used by an expense or settlement."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede eliminar este participante mientras esté asociado a un gasto o a una liquidación."
+          }
+        }
+      }
+    },
     "participants.error.delete" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1624,23 +1644,6 @@
         }
       }
     },
-    "trip.summary.debt" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ owes %2$@"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "%1$@ le debe a %2$@"
-          }
-        }
-      }
-    },
     "trip.summary.expenses" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2068,9 +2071,6 @@
           }
         }
       }
-    },
-    "TripSplit" : {
-
     },
     "Try again" : {
       "localizations" : {

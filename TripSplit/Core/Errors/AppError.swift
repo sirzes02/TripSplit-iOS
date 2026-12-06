@@ -8,7 +8,7 @@ enum AppError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .persistence:
-            String(localized: "Unable to access local data.")
+            String(localized: AppStrings.persistenceError)
         case let .validation(message), let .unavailable(message):
             message
         }
@@ -23,6 +23,6 @@ enum AppError: LocalizedError, Equatable {
             return .persistence(repositoryError)
         }
 
-        return .unavailable(String(localized: "An unexpected error occurred."))
+        return .unavailable(String(localized: AppStrings.genericError))
     }
 }

@@ -1,10 +1,3 @@
-//
-//  TripTests.swift
-//  TripSplitTests
-//
-//  Created by Santiago Varela on 15/11/26.
-//
-
 import Foundation
 import Testing
 @testable import TripSplit

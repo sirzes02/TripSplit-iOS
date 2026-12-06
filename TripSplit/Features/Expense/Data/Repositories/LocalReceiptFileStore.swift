@@ -1,20 +1,6 @@
-//
-//  ReceiptFileStore.swift
-//  TripSplit
-//
-//  Created by Santiago Varela on 1/12/26.
-//
-
 import Foundation
 
-protocol ReceiptFileStore {
-    func save(_ data: Data, id: UUID) throws
-    func load(id: UUID) throws -> Data
-    func delete(id: UUID) throws
-    func removeOrphanedFiles(excluding ids: Set<UUID>) throws
-}
-
-struct LocalReceiptFileStore: ReceiptFileStore {
+struct LocalReceiptFileStore: ReceiptFileStoreProtocol {
     private let fileManager = FileManager.default
 
     private var receiptsDirectory: URL {

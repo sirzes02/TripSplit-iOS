@@ -1,14 +1,9 @@
-//
-//  ParticipantListView.swift
-//  TripSplit
-//
-//  Created by Santiago Varela on 1/12/26.
-//
-
 import SwiftUI
 
 struct ParticipantListView: View {
-    @State private var viewModel: ParticipantViewModel
+    // MARK: - Properties
+
+    @State private var viewModel: ParticipantListViewModel
     @State private var showingCreateParticipant = false
     @State private var participantToEdit: Participant?
     @State private var participantToDelete: Participant?
@@ -16,14 +11,21 @@ struct ParticipantListView: View {
     private let tripId: UUID
     private let dependencies: AppDependencies
 
+    // MARK: - Init
+
     init(tripId: UUID, dependencies: AppDependencies) {
         self.tripId = tripId
         self.dependencies = dependencies
 
         _viewModel = State(
-            initialValue: ParticipantViewModel(useCase: dependencies.participantUseCase)
+            initialValue: ParticipantListViewModel(
+                tripId: tripId,
+                useCase: dependencies.participantUseCase
+            )
         )
     }
+
+    // MARK: - Body
 
     var body: some View {
         ZStack {
@@ -54,7 +56,7 @@ struct ParticipantListView: View {
             isPresented: $showingCreateParticipant,
             onDismiss: {
                 Task {
-                    await viewModel.loadParticipants(for: tripId)
+                    await viewModel.load()
                 }
             },
             content: {
@@ -68,7 +70,7 @@ struct ParticipantListView: View {
             item: $participantToEdit,
             onDismiss: {
                 Task {
-                    await viewModel.loadParticipants(for: tripId)
+                    await viewModel.load()
                 }
             },
             content: { participant in
@@ -80,7 +82,7 @@ struct ParticipantListView: View {
             }
         )
         .task {
-            await viewModel.loadParticipants(for: tripId)
+            await viewModel.load()
         }
         .alert(
             AppStrings.errorTitle,
@@ -100,6 +102,8 @@ struct ParticipantListView: View {
             Text(viewModel.errorMessage ?? "")
         }
     }
+
+    // MARK: - Subviews
 
     private var emptyState: some View {
         ContentUnavailableView {
@@ -180,7 +184,7 @@ struct ParticipantListView: View {
         .listStyle(.insetGrouped)
         .listRowSpacing(8)
         .refreshable {
-            await viewModel.refreshParticipants(for: tripId)
+            await viewModel.refresh()
         }
         .alert(
             AppStrings.participantsDeleteTitle,
@@ -196,10 +200,7 @@ struct ParticipantListView: View {
             Button(AppStrings.generalDelete, role: .destructive) {
                 guard let participantToDelete else { return }
                 Task {
-                    await viewModel.deleteParticipant(
-                        id: participantToDelete.id,
-                        from: tripId
-                    )
+                    await viewModel.delete(participantToDelete)
                     self.participantToDelete = nil
                 }
             }
@@ -212,19 +213,13 @@ struct ParticipantListView: View {
     }
 }
 
+// MARK: - Previews
+
 #Preview("No participants") {
     NavigationStack {
         ParticipantListView(
             tripId: PreviewData.Trips.sanAndres.id,
-            dependencies: AppDependencies(
-                tripRepository: MockTripRepository(),
-                participantRepository: MockParticipantRepository(
-                    participants: PreviewData.Participants.empty,
-                    tripId: PreviewData.Trips.sanAndres.id
-                ),
-                expenseRepository: MockExpenseRepository(),
-                settlementRepository: MockSettlementRepository()
-            )
+            dependencies: PreviewData.dependencies(participants: PreviewData.Participants.empty)
         )
     }
 }
@@ -233,15 +228,7 @@ struct ParticipantListView: View {
     NavigationStack {
         ParticipantListView(
             tripId: PreviewData.Trips.sanAndres.id,
-            dependencies: AppDependencies(
-                tripRepository: MockTripRepository(),
-                participantRepository: MockParticipantRepository(
-                    participants: PreviewData.Participants.all,
-                    tripId: PreviewData.Trips.sanAndres.id
-                ),
-                expenseRepository: MockExpenseRepository(),
-                settlementRepository: MockSettlementRepository()
-            )
+            dependencies: PreviewData.dependencies()
         )
     }
 }

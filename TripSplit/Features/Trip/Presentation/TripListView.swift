@@ -1,25 +1,24 @@
-//
-//  TripListView.swift
-//  TripSplit
-//
-//  Created by Santiago Varela on 15/11/26.
-//
-
 import SwiftUI
 
 struct TripListView: View {
-    @State private var viewModel: TripViewModel
+    // MARK: - Properties
+
+    @State private var viewModel: TripListViewModel
     @State private var showingCreateTrip = false
     @State private var tripToDelete: Trip?
 
     private let dependencies: AppDependencies
 
+    // MARK: - Init
+
     init(dependencies: AppDependencies) {
         self.dependencies = dependencies
         _viewModel = State(
-            initialValue: TripViewModel(useCase: dependencies.tripUseCase)
+            initialValue: TripListViewModel(useCase: dependencies.tripUseCase)
         )
     }
+
+    // MARK: - Body
 
     var body: some View {
         NavigationStack {
@@ -51,7 +50,7 @@ struct TripListView: View {
                 isPresented: $showingCreateTrip,
                 onDismiss: {
                     Task {
-                        await viewModel.loadTrips()
+                        await viewModel.load()
                     }
                 },
                 content: {
@@ -59,7 +58,7 @@ struct TripListView: View {
                 }
             )
             .task {
-                await viewModel.loadTrips()
+                await viewModel.load()
             }
             .alert(
                 AppStrings.errorTitle,
@@ -80,6 +79,8 @@ struct TripListView: View {
             }
         }
     }
+
+    // MARK: - Subviews
 
     private var emptyState: some View {
         ContentUnavailableView {
@@ -179,7 +180,7 @@ struct TripListView: View {
         .listStyle(.insetGrouped)
         .listRowSpacing(8)
         .refreshable {
-            await viewModel.refreshTrips()
+            await viewModel.refresh()
         }
         .alert(
             AppStrings.tripsDeleteConfirmationTitle,
@@ -195,7 +196,7 @@ struct TripListView: View {
             Button(AppStrings.generalDelete, role: .destructive) {
                 guard let tripToDelete else { return }
                 Task {
-                    await viewModel.deleteTrip(tripToDelete)
+                    await viewModel.delete(tripToDelete)
                     self.tripToDelete = nil
                 }
             }
@@ -208,30 +209,17 @@ struct TripListView: View {
     }
 }
 
+// MARK: - Previews
+
 #Preview("No trips") {
     TripListView(
-        dependencies: AppDependencies(
-            tripRepository: MockTripRepository(trips: PreviewData.Trips.empty),
-            participantRepository: MockParticipantRepository(
-                participants: PreviewData.Participants.empty,
-                tripId: PreviewData.Trips.sanAndres.id
-            ),
-            expenseRepository: MockExpenseRepository(),
-            settlementRepository: MockSettlementRepository()
+        dependencies: PreviewData.dependencies(
+            trips: PreviewData.Trips.empty,
+            participants: PreviewData.Participants.empty
         )
     )
 }
 
 #Preview("Several trips") {
-    TripListView(
-        dependencies: AppDependencies(
-            tripRepository: MockTripRepository(trips: PreviewData.Trips.all),
-            participantRepository: MockParticipantRepository(
-                participants: PreviewData.Participants.all,
-                tripId: PreviewData.Trips.sanAndres.id
-            ),
-            expenseRepository: MockExpenseRepository(),
-            settlementRepository: MockSettlementRepository()
-        )
-    )
+    TripListView(dependencies: PreviewData.dependencies())
 }

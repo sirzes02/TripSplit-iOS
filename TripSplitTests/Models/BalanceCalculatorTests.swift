@@ -27,7 +27,7 @@ struct BalanceCalculatorTests {
                     participantId: debtor.id,
                     shareBasisPoints: 10000,
                     amountOwedCents: 100_000
-                ),
+                )
             ]
         )
 
@@ -44,7 +44,7 @@ struct BalanceCalculatorTests {
                     participantId: debtor.id,
                     shareBasisPoints: 10000,
                     amountOwedCents: 600_000
-                ),
+                )
             ]
         )
 

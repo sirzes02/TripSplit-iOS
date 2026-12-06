@@ -1,13 +1,8 @@
-//
-//  PreviewData.swift
-//  TripSplit
-//
-//  Created by Santiago Varela on 15/11/26.
-//
-
 import Foundation
 
 enum PreviewData {
+    // MARK: - Trips
+
     enum Trips {
         static let sanAndres = Trip(
             name: "Vacaciones",
@@ -45,12 +40,14 @@ enum PreviewData {
             sanAndres,
             bogota,
             medellin,
-            europe,
+            europe
         ]
 
         static let empty: [Trip] = []
         static let single: [Trip] = [sanAndres]
     }
+
+    // MARK: - Participants
 
     enum Participants {
         static let santiago = Participant(
@@ -71,11 +68,50 @@ enum PreviewData {
         static let all: [Participant] = [
             santiago,
             laura,
-            andres,
+            andres
         ]
 
         static let empty: [Participant] = []
         static let single: [Participant] = [santiago]
+    }
+
+    // MARK: - Expenses
+
+    enum Expenses {
+        static let beachDinnerId = UUID()
+
+        /// Paid by Santiago and split almost equally between three participants.
+        static let beachDinner = Expense(
+            id: beachDinnerId,
+            tripId: Trips.sanAndres.id,
+            description: "Cena en la playa",
+            amountCents: 120_000,
+            currencyCode: "COP",
+            paidByParticipantId: Participants.santiago.id,
+            shares: [
+                ExpenseShare(
+                    expenseId: beachDinnerId,
+                    participantId: Participants.santiago.id,
+                    shareBasisPoints: 3334,
+                    amountOwedCents: 40000
+                ),
+                ExpenseShare(
+                    expenseId: beachDinnerId,
+                    participantId: Participants.laura.id,
+                    shareBasisPoints: 3333,
+                    amountOwedCents: 40000
+                ),
+                ExpenseShare(
+                    expenseId: beachDinnerId,
+                    participantId: Participants.andres.id,
+                    shareBasisPoints: 3333,
+                    amountOwedCents: 40000
+                )
+            ]
+        )
+
+        static let all: [Expense] = [beachDinner]
+        static let empty: [Expense] = []
     }
 
     // MARK: - Date Helpers

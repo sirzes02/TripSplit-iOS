@@ -19,5 +19,8 @@
 --elseposition same-line
 --guardelse auto
 
-# Do not add trailing commas (SwiftLint trailing_comma is disabled too)
---disable trailingCommas
+# File headers are not used: Git already records authorship and dates
+--header strip
+
+# No trailing commas in multiline collections or argument lists
+--trailing-commas never

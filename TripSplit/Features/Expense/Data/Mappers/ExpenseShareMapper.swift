@@ -1,9 +1,4 @@
-//
-//  ExpenseShareMapper.swift
-//  TripSplit
-//
-//  Created by Santiago Varela on 1/12/26.
-//
+import Foundation
 
 enum ExpenseShareMapper {
     static func toDomain(_ entity: ExpenseShareEntity) -> ExpenseShare? {

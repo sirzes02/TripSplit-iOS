@@ -1,42 +1,48 @@
 import Foundation
 import Observation
 
-struct DebtSummary: Identifiable {
-    let id: String
-    let debtorName: String
-    let creditorName: String
-    let amountCents: Int
-    let currencyCode: String
-}
-
 @Observable
 final class BalanceViewModel {
+    // MARK: - Dependencies
+
+    private let tripId: UUID
     private let useCase: any BalanceUseCaseProtocol
 
-    private(set) var debts: [DebtSummary] = []
+    // MARK: - State
+
     private(set) var state: LoadState<[DebtSummary]> = .idle
-    private(set) var isLoading = false
+
+    /// One-shot alert message for load failures.
     var errorMessage: String?
 
-    init(dependencies: AppDependencies) {
-        useCase = dependencies.balanceUseCase
+    var debts: [DebtSummary] {
+        state.value ?? []
     }
 
-    func load(tripId: UUID) async {
+    var isLoading: Bool {
+        state.isLoading
+    }
+
+    // MARK: - Init
+
+    init(tripId: UUID, useCase: any BalanceUseCaseProtocol) {
+        self.tripId = tripId
+        self.useCase = useCase
+    }
+
+    // MARK: - Actions
+
+    func load() async {
         state = .loading
-        isLoading = true
         errorMessage = nil
-        defer { isLoading = false }
 
         do {
-            let loadedDebts = try await useCase.calculateBalances(for: tripId)
-            debts = loadedDebts
-            state = .loaded(loadedDebts)
+            let debts = try await useCase.calculateBalances(for: tripId)
+            state = .loaded(debts)
         } catch is CancellationError {
-            return
+            state = .idle
         } catch {
-            let appError = AppError.from(error)
-            state = .failed(appError)
+            state = .failed(AppError.from(error))
             errorMessage = AppErrorMessage.userMessage(
                 for: error,
                 key: .balancesLoad

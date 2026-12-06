@@ -1,15 +1,11 @@
-//
-//  ExpenseMapper.swift
-//  TripSplit
-//
-//  Created by Santiago Varela on 1/12/26.
-//
-
 import Foundation
 
 enum ExpenseMapper {
     static func toDomain(_ entity: ExpenseEntity) -> Expense? {
-        guard let tripId = entity.trip?.id, let paidByParticipantId = entity.paidBy?.id else {
+        guard
+            let tripId = entity.trip?.id,
+            let paidByParticipantId = entity.paidBy?.id
+        else {
             return nil
         }
 

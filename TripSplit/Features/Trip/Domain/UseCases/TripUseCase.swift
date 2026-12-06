@@ -23,7 +23,7 @@ final class DefaultTripUseCase: TripUseCaseProtocol {
     func fetchTrips() async throws -> [Trip] {
         AppLogger.domain.debug("Fetching trips")
         let trips = try await tripRepository.fetchTrips()
-        AppLogger.domain.debug("Fetched (trips.count, privacy: .public) trips")
+        AppLogger.domain.debug("Fetched \(trips.count, privacy: .public) trips")
         return trips
     }
 

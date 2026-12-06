@@ -1,9 +1,13 @@
 import XCTest
 
 final class TripSplitUITests: XCTestCase {
+    // MARK: - Lifecycle
+
     override func setUpWithError() throws {
         continueAfterFailure = false
     }
+
+    // MARK: - Tests
 
     @MainActor
     func testWelcomeStartsTripList() {
@@ -80,13 +84,15 @@ final class TripSplitUITests: XCTestCase {
         }
     }
 
+    // MARK: - Helpers
+
     @MainActor
     private func launchApp() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = [
             "-ui-testing",
             "-AppleLanguages", "(en)",
-            "-AppleLocale", "en_US",
+            "-AppleLocale", "en_US"
         ]
         app.launch()
         return app

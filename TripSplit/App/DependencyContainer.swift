@@ -1,10 +1,3 @@
-//
-//  DependencyContainer.swift
-//  TripSplit
-//
-//  Created by Santiago Varela on 15/11/26.
-//
-
 import Foundation
 import OSLog
 import SwiftData
