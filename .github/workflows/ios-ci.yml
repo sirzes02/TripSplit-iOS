@@ -40,8 +40,8 @@ jobs:
           unzip -o -q "$RUNNER_TEMP/swiftlint.zip" swiftlint -d "$RUNNER_TEMP/bin"
           chmod +x "$RUNNER_TEMP/bin/swiftformat" "$RUNNER_TEMP/bin/swiftlint"
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
-          swiftformat --version
-          swiftlint version
+          "$RUNNER_TEMP/bin/swiftformat" --version
+          "$RUNNER_TEMP/bin/swiftlint" version
 
       - name: Check Swift formatting
         run: swiftformat --lint .
