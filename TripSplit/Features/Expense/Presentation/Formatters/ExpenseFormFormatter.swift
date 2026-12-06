@@ -2,8 +2,6 @@ import Foundation
 
 /// Locale-aware parsing and formatting for the expense form inputs.
 enum ExpenseFormFormatter {
-    static let fullShareBasisPoints = 10000
-
     // MARK: - Amounts
 
     static func amountText(fromCents cents: Int?) -> String {
@@ -102,14 +100,5 @@ enum ExpenseFormFormatter {
         let normalized = percentageText.replacingOccurrences(of: ",", with: ".")
         guard let value = Double(normalized), value >= 0 else { return nil }
         return Int((value * 100).rounded())
-    }
-
-    /// Splits 100% across `count` participants, giving the remainder to the first ones.
-    static func equalBasisPoints(count: Int) -> [Int] {
-        guard count > 0 else { return [] }
-
-        let base = fullShareBasisPoints / count
-        let remainder = fullShareBasisPoints % count
-        return (0 ..< count).map { base + ($0 < remainder ? 1 : 0) }
     }
 }

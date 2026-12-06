@@ -1,6 +1,6 @@
 import Foundation
 
-enum RepositoryError: Error {
+nonisolated enum RepositoryError: Error {
     case notFound
     case alreadyExists
     case operationFailed

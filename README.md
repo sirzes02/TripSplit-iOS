@@ -28,3 +28,51 @@ You can also run both tools manually at any time:
 ```sh
 ./format.sh
 ```
+
+## Requirements
+
+- Xcode 27.2 or later, iOS 27.1 deployment target
+- SwiftFormat 0.64.7 and SwiftLint 0.65.1. CI pins these versions in
+  `.github/workflows/ios-ci.yml`; update both places together.
+
+## Architecture
+
+Each feature lives in `TripSplit/Features/<Feature>/` and is split into three layers:
+
+- `Domain`: models, pure rules (`BalanceCalculator`, `ExpenseValidator`,
+  `ExpenseShareCalculator`), repository and use case protocols, and `Default*UseCase`
+  implementations.
+- `Data`: SwiftData entities, mappers and `Local*Repository` implementations, plus
+  in-memory `Mock*Repository` types for previews.
+- `Presentation`: SwiftUI views and `@Observable` ViewModels that talk only to use cases.
+
+`AppDependencies` builds the use cases once and views create their ViewModels from it.
+Navigation uses typed `AppRoute` values resolved in `AppRouteDestination`.
+
+### Persistence
+
+SwiftData models are versioned in `TripSplitSchemaV1`. Never edit a frozen schema:
+add `TripSplitSchemaV2`, point the entity typealiases to it and add a migration stage
+to `TripSplitMigrationPlan`. Receipt images are stored as protected files in
+Application Support.
+
+## Running tests
+
+```sh
+xcodebuild test \
+  -project TripSplit.xcodeproj \
+  -scheme TripSplit \
+  -destination 'platform=iOS Simulator,name=iPhone Duo,OS=27.1'
+```
+
+Unit tests use Swift Testing; UI tests use XCTest. Test doubles live in
+`TripSplitTests/Mocks` and are named `*Spy`.
+
+## Localization
+
+User-facing text goes through `AppStrings` and `Localizable.xcstrings`
+(English source, `es-419` translation).
+
+## License
+
+Copyright (c) 2026 Santi. All rights reserved. See [LICENSE](LICENSE).

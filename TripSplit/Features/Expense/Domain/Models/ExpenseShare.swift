@@ -4,9 +4,9 @@ struct ExpenseShare: Identifiable {
     var id: UUID
     var expenseId: UUID
     var participantId: UUID
-    /// 10000 represents 100%; 2500 represents 25%
+    /// Portion of the expense in basis points: 10000 is 100%, 2500 is 25%.
     var shareBasisPoints: Int
-    /// Final import assigned, save in minimun currency value
+    /// Amount this participant owes, in the currency's minor unit (cents).
     var amountOwedCents: Int
 
     init(

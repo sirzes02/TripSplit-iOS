@@ -138,6 +138,12 @@ nonisolated enum AppStrings {
         defaultValue: "There are no outstanding debts."
     )
     static let balancesUnknownParticipant = resource("balances.unknownParticipant", defaultValue: "Unknown participant")
+    static let balancesMarkAsPaid = resource("balances.markAsPaid", defaultValue: "Mark as paid")
+    static let balancesMarkAsPaidTitle = resource("balances.markAsPaid.title", defaultValue: "Mark this debt as paid?")
+    static let balancesMarkAsPaidMessage = resource(
+        "balances.markAsPaid.message",
+        defaultValue: "A payment will be recorded and balances will update."
+    )
 
     static func balancesDebtDescription(debtor: String, creditor: String) -> LocalizedStringResource {
         LocalizedStringResource("balances.debt.description", defaultValue: "\(debtor) owes \(creditor)")
@@ -175,6 +181,7 @@ nonisolated enum AppStrings {
     static let expensesSaveError = resource("expenses.error.save", defaultValue: "Unable to save the expense.")
     static let expensesDeleteError = resource("expenses.error.delete", defaultValue: "Unable to delete the expense.")
     static let balancesLoadError = resource("balances.error.load", defaultValue: "Unable to load balances.")
+    static let settlementsSaveError = resource("settlements.error.save", defaultValue: "Unable to record the payment.")
     static let persistenceError = resource("errors.persistence", defaultValue: "Unable to access local data.")
     static let genericError = resource("errors.generic", defaultValue: "An unexpected error occurred.")
 
@@ -193,10 +200,6 @@ nonisolated enum AppStrings {
     static let invalidReceipt = resource(
         "expenses.error.invalidReceipt",
         defaultValue: "The receipt image could not be read."
-    )
-    static let invalidExpenseData = resource(
-        "expenses.error.invalidData",
-        defaultValue: "Check the expense information."
     )
     static let selectSplit = resource("expenses.error.selectSplit", defaultValue: "Select who will share the expense.")
     static let descriptionRequired = resource(

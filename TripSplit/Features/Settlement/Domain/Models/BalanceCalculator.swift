@@ -2,38 +2,23 @@ import Foundation
 
 enum BalanceCalculator {
     // swiftlint:disable:next function_body_length
-    static func makeDebts(
-        expenses: [Expense],
-        settlements: [Settlement],
-        participants: [Participant]
-    ) -> [DebtSummary] {
+    static func makeDebts(expenses: [Expense], settlements: [Settlement]) -> [Debt] {
         struct BalanceKey: Hashable {
             let participantId: UUID
             let currencyCode: String
         }
 
         var balances: [BalanceKey: Int] = [:]
-        let names = Dictionary(uniqueKeysWithValues: participants.map { ($0.id, $0.name) })
 
-        for expense in expenses {
+        // Expenses without shares are not split, so they do not affect balances.
+        for expense in expenses where !expense.shares.isEmpty {
             let payerKey = BalanceKey(
                 participantId: expense.paidByParticipantId,
                 currencyCode: expense.currencyCode
             )
             balances[payerKey, default: 0] += expense.amountCents
 
-            let shares: [(participantId: UUID, amountOwedCents: Int)] = if expense.shares.isEmpty {
-                makeEqualShares(
-                    amountCents: expense.amountCents,
-                    participantIds: participants.map(\.id)
-                )
-            } else {
-                expense.shares.map {
-                    (participantId: $0.participantId, amountOwedCents: $0.amountOwedCents)
-                }
-            }
-
-            for share in shares {
+            for share in expense.shares {
                 let shareKey = BalanceKey(
                     participantId: share.participantId,
                     currencyCode: expense.currencyCode
@@ -65,7 +50,7 @@ enum BalanceCalculator {
                 .map { ($0.key.participantId, -$0.value) }
                 .sorted { $0.1 > $1.1 }
 
-            var result: [DebtSummary] = []
+            var result: [Debt] = []
             var creditorIndex = 0
             var debtorIndex = 0
 
@@ -79,10 +64,9 @@ enum BalanceCalculator {
 
                 if amount > 0 {
                     result.append(
-                        DebtSummary(
-                            id: debtorId.uuidString + "-" + creditorId.uuidString + "-" + currencyCode,
-                            debtorName: names[debtorId] ?? String(localized: AppStrings.balancesUnknownParticipant),
-                            creditorName: names[creditorId] ?? String(localized: AppStrings.balancesUnknownParticipant),
+                        Debt(
+                            debtorId: debtorId,
+                            creditorId: creditorId,
                             amountCents: amount,
                             currencyCode: currencyCode
                         )
@@ -101,25 +85,6 @@ enum BalanceCalculator {
             }
 
             return result
-        }
-    }
-
-    private static func makeEqualShares(
-        amountCents: Int,
-        participantIds: [UUID]
-    ) -> [(participantId: UUID, amountOwedCents: Int)] {
-        guard !participantIds.isEmpty else {
-            return []
-        }
-
-        let baseAmount = amountCents / participantIds.count
-        let remainder = amountCents % participantIds.count
-
-        return participantIds.enumerated().map { index, participantId in
-            (
-                participantId: participantId,
-                amountOwedCents: baseAmount + (index < remainder ? 1 : 0)
-            )
         }
     }
 }

@@ -1,12 +1,14 @@
 import Foundation
 import UIKit
 
-enum ReceiptImageProcessor {
+nonisolated enum ReceiptImageProcessor {
     static let maxInputBytes = 25 * 1024 * 1024
     static let maxStoredBytes = 5 * 1024 * 1024
     static let maxPixelDimension: CGFloat = 2048
 
-    static func process(_ data: Data) throws -> Data {
+    /// Runs on the concurrent pool so decoding and compression never block the UI.
+    @concurrent
+    static func process(_ data: Data) async throws -> Data {
         guard data.count <= maxInputBytes, let image = UIImage(data: data) else {
             throw RepositoryError.invalidReceiptImage
         }

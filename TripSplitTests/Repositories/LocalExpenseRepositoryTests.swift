@@ -242,6 +242,26 @@ struct LocalExpenseRepositoryTests {
         #expect(expenses.isEmpty)
     }
 
+    @Test("Save Expense Without Shares Throws Invalid Data")
+    func saveExpense_withoutShares_throwsInvalidData() async throws {
+        let env = try makeSUT()
+        try insertTripAndParticipants(in: env.context)
+
+        var expense = TestData.expense
+        expense.shares = []
+
+        let error = await #expect(throws: RepositoryError.self) {
+            try await env.sut.saveExpense(expense)
+        }
+        guard case .invalidData = error else {
+            Issue.record("Expected RepositoryError.invalidData, got \(String(describing: error))")
+            return
+        }
+
+        let expenses = try await env.sut.fetchExpenses(tripId: TestData.trip.id)
+        #expect(expenses.isEmpty)
+    }
+
     @Test("Save Expense Replacing Receipt Deletes Old File And Stores New File")
     func saveExpense_replacingReceiptDeletesOldFileAndStoresNewFile() async throws {
         let env = try makeSUT()

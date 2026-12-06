@@ -11,7 +11,7 @@
 ## Testing
 
 - [ ] `swiftformat --lint .`
-- [ ] `swiftlint lint`
+- [ ] `swiftlint lint --strict`
 - [ ] Built the app and ran the relevant tests
 - [ ] Not tested (explain why):
 

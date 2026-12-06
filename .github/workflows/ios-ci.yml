@@ -6,37 +6,48 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: xcode-27
+    timeout-minutes: 30
 
     env:
       PROJECT: TripSplit.xcodeproj
       SCHEME: TripSplit
       DESTINATION: platform=iOS Simulator,name=iPhone Duo,OS=27.1
+      SWIFTFORMAT_VERSION: 0.64.7
+      SWIFTLINT_VERSION: 0.65.1
 
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Cache Homebrew tools
-        uses: actions/cache@v4
-        with:
-          path: /opt/homebrew/Cellar
-          key: ${{ runner.os }}-brew-swift-tools-${{ hashFiles('.github/workflows/ios-ci.yml') }}
-
-      - name: Install SwiftFormat and SwiftLint
+      - name: Install pinned SwiftFormat and SwiftLint
         run: |
-          brew list swiftformat >/dev/null 2>&1 || brew install swiftformat
-          brew list swiftlint >/dev/null 2>&1 || brew install swiftlint
-          brew link swiftformat
-          brew link swiftlint
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -fsSL -o "$RUNNER_TEMP/swiftformat.zip" \
+            "https://github.com/nicklockwood/SwiftFormat/releases/download/$SWIFTFORMAT_VERSION/swiftformat.zip"
+          curl -fsSL -o "$RUNNER_TEMP/swiftlint.zip" \
+            "https://github.com/realm/SwiftLint/releases/download/$SWIFTLINT_VERSION/portable_swiftlint.zip"
+          unzip -o -q "$RUNNER_TEMP/swiftformat.zip" swiftformat -d "$RUNNER_TEMP/bin"
+          unzip -o -q "$RUNNER_TEMP/swiftlint.zip" swiftlint -d "$RUNNER_TEMP/bin"
+          chmod +x "$RUNNER_TEMP/bin/swiftformat" "$RUNNER_TEMP/bin/swiftlint"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          swiftformat --version
+          swiftlint version
 
       - name: Check Swift formatting
         run: swiftformat --lint .
 
       - name: Run SwiftLint
-        run: swiftlint lint
+        run: swiftlint lint --strict
 
       - name: Build for testing
         run: >-
@@ -46,6 +57,7 @@ jobs:
           -destination "$DESTINATION"
           -resultBundlePath TestBuild.xcresult
           CODE_SIGNING_ALLOWED=NO
+          SWIFT_TREAT_WARNINGS_AS_ERRORS=YES
 
       - name: Run unit and UI tests
         run: >-

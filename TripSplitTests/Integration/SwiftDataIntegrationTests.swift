@@ -18,9 +18,9 @@ struct SwiftDataIntegrationTests {
         let payer = Participant(name: "Payer")
         let debtor = Participant(name: "Debtor")
 
-        try await dependencies.tripRepository.saveTrip(trip)
-        try await dependencies.participantRepository.addParticipant(payer, to: trip.id)
-        try await dependencies.participantRepository.addParticipant(debtor, to: trip.id)
+        try await dependencies.tripUseCase.saveTrip(trip)
+        try await dependencies.participantUseCase.addParticipant(payer, to: trip.id)
+        try await dependencies.participantUseCase.addParticipant(debtor, to: trip.id)
 
         let expense = Expense(
             tripId: trip.id,
@@ -44,19 +44,19 @@ struct SwiftDataIntegrationTests {
             ]
         )
 
-        try await dependencies.expenseRepository.saveExpense(expense, receiptData: nil)
+        try await dependencies.expenseUseCase.saveExpense(expense, receiptData: nil)
 
-        let loadedTrips = try await dependencies.tripRepository.fetchTrips()
-        let loadedParticipants = try await dependencies.participantRepository.fetchParticipants(tripId: trip.id)
-        let loadedExpenses = try await dependencies.expenseRepository.fetchExpenses(tripId: trip.id)
+        let loadedTrips = try await dependencies.tripUseCase.fetchTrips()
+        let loadedParticipants = try await dependencies.participantUseCase.fetchParticipants(tripId: trip.id)
+        let loadedExpenses = try await dependencies.expenseUseCase.fetchExpenses(tripId: trip.id)
         let debts = try await dependencies.balanceUseCase.calculateBalances(for: trip.id)
 
         #expect(loadedTrips.map(\.id) == [trip.id])
         #expect(loadedParticipants.count == 2)
         #expect(loadedExpenses.count == 1)
         #expect(debts.count == 1)
-        #expect(debts.first?.debtorName == debtor.name)
-        #expect(debts.first?.creditorName == payer.name)
+        #expect(debts.first?.debtorId == debtor.id)
+        #expect(debts.first?.creditorId == payer.id)
         #expect(debts.first?.amountCents == 5000)
     }
 
@@ -72,13 +72,13 @@ struct SwiftDataIntegrationTests {
         )
         let participant = Participant(name: "Participant")
 
-        try await dependencies.tripRepository.saveTrip(trip)
-        try await dependencies.participantRepository.addParticipant(participant, to: trip.id)
-        try await dependencies.tripRepository.deleteTrip(id: trip.id)
+        try await dependencies.tripUseCase.saveTrip(trip)
+        try await dependencies.participantUseCase.addParticipant(participant, to: trip.id)
+        try await dependencies.tripUseCase.deleteTrip(id: trip.id)
 
-        let remainingTrips = try await dependencies.tripRepository.fetchTrips()
-        let remainingParticipants = try await dependencies.participantRepository.fetchParticipants(tripId: trip.id)
-        let remainingExpenses = try await dependencies.expenseRepository.fetchExpenses(tripId: trip.id)
+        let remainingTrips = try await dependencies.tripUseCase.fetchTrips()
+        let remainingParticipants = try await dependencies.participantUseCase.fetchParticipants(tripId: trip.id)
+        let remainingExpenses = try await dependencies.expenseUseCase.fetchExpenses(tripId: trip.id)
 
         #expect(remainingTrips.isEmpty)
         #expect(remainingParticipants.isEmpty)

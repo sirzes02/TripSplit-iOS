@@ -4,10 +4,6 @@ import SwiftData
 import SwiftUI
 
 final class AppDependencies {
-    let tripRepository: any TripRepositoryProtocol
-    let participantRepository: any ParticipantRepositoryProtocol
-    let expenseRepository: any ExpenseRepositoryProtocol
-    let settlementRepository: any SettlementRepositoryProtocol
     let tripUseCase: any TripUseCaseProtocol
     let participantUseCase: any ParticipantUseCaseProtocol
     let expenseUseCase: any ExpenseUseCaseProtocol
@@ -20,10 +16,6 @@ final class AppDependencies {
         expenseRepository: any ExpenseRepositoryProtocol,
         settlementRepository: any SettlementRepositoryProtocol
     ) {
-        self.tripRepository = tripRepository
-        self.participantRepository = participantRepository
-        self.expenseRepository = expenseRepository
-        self.settlementRepository = settlementRepository
         tripUseCase = DefaultTripUseCase(
             tripRepository: tripRepository,
             participantRepository: participantRepository
@@ -32,8 +24,7 @@ final class AppDependencies {
         expenseUseCase = DefaultExpenseUseCase(repository: expenseRepository)
         balanceUseCase = DefaultBalanceUseCase(
             expenseRepository: expenseRepository,
-            settlementRepository: settlementRepository,
-            participantRepository: participantRepository
+            settlementRepository: settlementRepository
         )
         settlementUseCase = DefaultSettlementUseCase(repository: settlementRepository)
     }
@@ -48,7 +39,7 @@ final class DependencyContainer {
     let appDependencies: AppDependencies
 
     init(environment: AppEnvironment = .production) throws {
-        let schema = Schema(TripSplitSchemaV1.models)
+        let schema = Schema(versionedSchema: TripSplitSchemaV1.self)
         let configuration = ModelConfiguration(
             schema: schema,
             isStoredInMemoryOnly: environment.usesInMemoryStore
@@ -65,11 +56,22 @@ final class DependencyContainer {
         modelContainer = container
 
         let context = container.mainContext
+        let expenseRepository = LocalExpenseRepository(context: context)
         appDependencies = AppDependencies(
             tripRepository: LocalTripRepository(context: context),
             participantRepository: LocalParticipantRepository(context: context),
-            expenseRepository: LocalExpenseRepository(context: context),
+            expenseRepository: expenseRepository,
             settlementRepository: LocalSettlementRepository(context: context)
         )
+
+        // Receipt files left behind by an interrupted save or delete are removed once per launch.
+        // An in-memory store has no attachments, so cleaning would delete every receipt on disk.
+        if !environment.usesInMemoryStore {
+            do {
+                try expenseRepository.cleanupOrphanedReceiptFiles()
+            } catch {
+                AppLogger.persistence.error("Failed to clean up orphaned receipt files")
+            }
+        }
     }
 }

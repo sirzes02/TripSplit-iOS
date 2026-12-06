@@ -44,10 +44,7 @@ struct TripDetailView: View {
                     expenses: viewModel.recentExpenses
                 )
                 TripBalancesSection(debts: viewModel.debts)
-                TripManagementLinks(
-                    trip: trip,
-                    dependencies: dependencies
-                )
+                TripManagementLinks(trip: trip)
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 16)
@@ -436,87 +433,18 @@ private struct TripSummaryEmptyRow: View {
     }
 }
 
-// MARK: - TripManagementLinks
-
-private struct TripManagementLinks: View {
-    let trip: Trip
-    let dependencies: AppDependencies
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Label(AppStrings.tripSummaryManageTrip, systemImage: "slider.horizontal.3")
-                .font(.headline)
-
-            VStack(spacing: 0) {
-                NavigationLink {
-                    ParticipantListView(
-                        tripId: trip.id,
-                        dependencies: dependencies
-                    )
-                } label: {
-                    managementRow(
-                        title: AppStrings.tripSummaryParticipants,
-                        systemImage: "person.2.fill",
-                        accessibilityIdentifier: "trip.detail.participants"
-                    )
-                }
-
-                Divider()
-
-                NavigationLink {
-                    ExpenseListView(
-                        tripId: trip.id,
-                        dependencies: dependencies
-                    )
-                } label: {
-                    managementRow(
-                        title: AppStrings.tripSummaryExpenses,
-                        systemImage: "creditcard.fill",
-                        accessibilityIdentifier: "trip.detail.expenses"
-                    )
-                }
-
-                Divider()
-
-                NavigationLink {
-                    BalanceView(
-                        tripId: trip.id,
-                        dependencies: dependencies
-                    )
-                } label: {
-                    managementRow(
-                        title: AppStrings.balancesTitle,
-                        systemImage: "arrow.left.arrow.right",
-                        accessibilityIdentifier: "trip.detail.balances"
-                    )
-                }
-            }
-            .padding(.horizontal, 16)
-            .tripSplitCard()
-        }
-    }
-
-    private func managementRow(
-        title: LocalizedStringResource,
-        systemImage: String,
-        accessibilityIdentifier: String
-    ) -> some View {
-        Label(title, systemImage: systemImage)
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(.primary)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.vertical, 14)
-            .accessibilityIdentifier(accessibilityIdentifier)
-    }
-}
-
 // MARK: - Previews
 
 #Preview("Trip details") {
+    let dependencies = PreviewData.dependencies(expenses: PreviewData.Expenses.all)
+
     NavigationStack {
         TripDetailView(
             trip: PreviewData.Trips.sanAndres,
-            dependencies: PreviewData.dependencies(expenses: PreviewData.Expenses.all)
+            dependencies: dependencies
         )
+        .navigationDestination(for: AppRoute.self) { route in
+            AppRouteDestination(route: route, dependencies: dependencies)
+        }
     }
 }

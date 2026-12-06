@@ -4,6 +4,7 @@ struct TripListView: View {
     // MARK: - Properties
 
     @State private var viewModel: TripListViewModel
+    @State private var router = AppRouter()
     @State private var showingCreateTrip = false
     @State private var tripToDelete: Trip?
 
@@ -21,7 +22,7 @@ struct TripListView: View {
     // MARK: - Body
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $router.path) {
             ZStack {
                 TripSplitScreenBackground()
 
@@ -36,6 +37,9 @@ struct TripListView: View {
                 }
             }
             .navigationTitle(AppStrings.tripsTitle)
+            .navigationDestination(for: AppRoute.self) { route in
+                AppRouteDestination(route: route, dependencies: dependencies)
+            }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
@@ -99,12 +103,7 @@ struct TripListView: View {
     private var tripList: some View {
         List {
             ForEach(viewModel.trips) { trip in
-                NavigationLink {
-                    TripDetailView(
-                        trip: trip,
-                        dependencies: dependencies
-                    )
-                } label: {
+                NavigationLink(value: AppRoute.tripDetail(trip)) {
                     HStack(spacing: 14) {
                         Image(systemName: "airplane")
                             .font(.system(size: 20, weight: .semibold))

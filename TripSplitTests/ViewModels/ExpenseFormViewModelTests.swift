@@ -64,6 +64,15 @@ struct ExpenseFormViewModelTests {
         #expect(!sut.canSave)
     }
 
+    // MARK: - Init
+
+    @Test("Init Defaults Currency To Device Region")
+    func init_defaultsCurrencyToDeviceRegion() {
+        let sut = makeSUT()
+
+        #expect(sut.currencyCode == (Locale.current.currency?.identifier ?? "USD"))
+    }
+
     // MARK: - Save
 
     @Test("Save Creates Expense With Uppercased Currency And Trimmed Description")

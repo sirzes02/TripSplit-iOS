@@ -22,7 +22,7 @@ final class ParticipantRepositorySpy: ParticipantRepositoryProtocol {
     private(set) var updateCallCount = 0
     private(set) var deleteCallCount = 0
 
-    // MARK: - TripRepositoryProtocol
+    // MARK: - ParticipantRepositoryProtocol
 
     func fetchParticipants(tripId: UUID) async throws -> [Participant] {
         fetchCallCount += 1

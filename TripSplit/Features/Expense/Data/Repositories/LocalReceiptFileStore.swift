@@ -1,27 +1,25 @@
 import Foundation
 
 struct LocalReceiptFileStore: ReceiptFileStoreProtocol {
-    private let fileManager = FileManager.default
+    // MARK: - Dependencies
 
-    private var receiptsDirectory: URL {
-        get throws {
-            let documents = try fileManager.url(
-                for: .documentDirectory,
-                in: .userDomainMask,
-                appropriateFor: nil,
-                create: true
-            )
+    private let fileManager: FileManager
+    private let baseDirectory: URL
 
-            let directory = documents.appendingPathComponent("Receipts", isDirectory: true)
+    // MARK: - Init
 
-            try fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
-
-            return directory
-        }
+    init(
+        baseDirectory: URL = .applicationSupportDirectory,
+        fileManager: FileManager = .default
+    ) {
+        self.baseDirectory = baseDirectory
+        self.fileManager = fileManager
     }
 
+    // MARK: - ReceiptFileStoreProtocol
+
     func save(_ data: Data, id: UUID) throws {
-        try data.write(to: fileURL(id: id), options: .atomic)
+        try data.write(to: fileURL(id: id), options: [.atomic, .completeFileProtection])
     }
 
     func load(id: UUID) throws -> Data {
@@ -37,9 +35,8 @@ struct LocalReceiptFileStore: ReceiptFileStoreProtocol {
     }
 
     func removeOrphanedFiles(excluding ids: Set<UUID>) throws {
-        let directory = try receiptsDirectory
         let files = try fileManager.contentsOfDirectory(
-            at: directory,
+            at: receiptsDirectory(),
             includingPropertiesForKeys: nil
         )
 
@@ -51,8 +48,16 @@ struct LocalReceiptFileStore: ReceiptFileStoreProtocol {
         }
     }
 
+    // MARK: - Private Methods
+
+    private func receiptsDirectory() throws -> URL {
+        let directory = baseDirectory.appendingPathComponent("Receipts", isDirectory: true)
+        try fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
+        return directory
+    }
+
     private func fileURL(id: UUID) throws -> URL {
-        try receiptsDirectory
+        try receiptsDirectory()
             .appendingPathComponent(id.uuidString)
             .appendingPathExtension("jpg")
     }

@@ -1,25 +1,29 @@
 import Foundation
 import SwiftData
 
-@Model
-final class ExpenseAttachmentEntity {
-    @Attribute(.unique)
-    var id: UUID
+typealias ExpenseAttachmentEntity = TripSplitSchemaV1.ExpenseAttachmentEntity
 
-    var mimeType: String
-    var createdAt: Date
+extension TripSplitSchemaV1 {
+    @Model
+    final class ExpenseAttachmentEntity {
+        @Attribute(.unique)
+        var id: UUID
 
-    var expense: ExpenseEntity?
+        var mimeType: String
+        var createdAt: Date
 
-    init(
-        id: UUID = UUID(),
-        mimeType: String,
-        createdAt: Date = .now,
-        expense: ExpenseEntity? = nil
-    ) {
-        self.id = id
-        self.mimeType = mimeType
-        self.createdAt = createdAt
-        self.expense = expense
+        var expense: ExpenseEntity?
+
+        init(
+            id: UUID = UUID(),
+            mimeType: String,
+            createdAt: Date = .now,
+            expense: ExpenseEntity? = nil
+        ) {
+            self.id = id
+            self.mimeType = mimeType
+            self.createdAt = createdAt
+            self.expense = expense
+        }
     }
 }

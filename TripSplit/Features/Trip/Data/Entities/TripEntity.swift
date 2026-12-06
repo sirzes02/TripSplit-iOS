@@ -1,33 +1,37 @@
 import Foundation
 import SwiftData
 
-@Model
-final class TripEntity {
-    @Attribute(.unique)
-    var id: UUID
+typealias TripEntity = TripSplitSchemaV1.TripEntity
 
-    var name: String
-    var destination: String
-    var startDate: Date
-    var endDate: Date
-    var createdAt: Date
+extension TripSplitSchemaV1 {
+    @Model
+    final class TripEntity {
+        @Attribute(.unique)
+        var id: UUID
 
-    @Relationship(deleteRule: .cascade, inverse: \ParticipantEntity.trip)
-    var participants: [ParticipantEntity] = []
+        var name: String
+        var destination: String
+        var startDate: Date
+        var endDate: Date
+        var createdAt: Date
 
-    init(
-        id: UUID = UUID(),
-        name: String,
-        destination: String,
-        startDate: Date,
-        endDate: Date,
-        createdAt: Date
-    ) {
-        self.id = id
-        self.name = name
-        self.destination = destination
-        self.startDate = startDate
-        self.endDate = endDate
-        self.createdAt = createdAt
+        @Relationship(deleteRule: .cascade, inverse: \ParticipantEntity.trip)
+        var participants: [ParticipantEntity] = []
+
+        init(
+            id: UUID = UUID(),
+            name: String,
+            destination: String,
+            startDate: Date,
+            endDate: Date,
+            createdAt: Date
+        ) {
+            self.id = id
+            self.name = name
+            self.destination = destination
+            self.startDate = startDate
+            self.endDate = endDate
+            self.createdAt = createdAt
+        }
     }
 }

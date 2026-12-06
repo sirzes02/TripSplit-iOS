@@ -74,6 +74,7 @@ final class TripSummaryViewModel {
             let expenses = try await expenseUseCase.fetchExpenses(tripId: tripId)
             let participants = try await participantUseCase.fetchParticipants(tripId: tripId)
             let settlements = try await settlementUseCase.fetchSettlements(tripId: tripId)
+            let names = Dictionary(uniqueKeysWithValues: participants.map { ($0.id, $0.name) })
 
             state = .loaded(
                 TripSummary(
@@ -83,11 +84,9 @@ final class TripSummaryViewModel {
                         from: expenses,
                         participants: participants
                     ),
-                    debts: BalanceCalculator.makeDebts(
-                        expenses: expenses,
-                        settlements: settlements,
-                        participants: participants
-                    )
+                    debts: BalanceCalculator
+                        .makeDebts(expenses: expenses, settlements: settlements)
+                        .map { DebtSummary(debt: $0, participantNames: names) }
                 )
             )
         } catch is CancellationError {

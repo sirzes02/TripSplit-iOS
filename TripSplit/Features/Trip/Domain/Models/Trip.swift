@@ -1,6 +1,6 @@
 import Foundation
 
-struct Trip: Identifiable {
+struct Trip: Identifiable, Hashable {
     var id: UUID
     var name: String
     var destination: String

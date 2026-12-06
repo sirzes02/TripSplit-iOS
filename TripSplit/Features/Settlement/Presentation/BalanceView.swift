@@ -4,6 +4,7 @@ struct BalanceView: View {
     // MARK: - Properties
 
     @State private var viewModel: BalanceViewModel
+    @State private var debtToSettle: DebtSummary?
 
     // MARK: - Init
 
@@ -11,7 +12,9 @@ struct BalanceView: View {
         _viewModel = State(
             initialValue: BalanceViewModel(
                 tripId: tripId,
-                useCase: dependencies.balanceUseCase
+                useCase: dependencies.balanceUseCase,
+                participantUseCase: dependencies.participantUseCase,
+                settlementUseCase: dependencies.settlementUseCase
             )
         )
     }
@@ -57,6 +60,13 @@ struct BalanceView: View {
                             }
                         }
                         .padding(.vertical, 4)
+                        .swipeActions(edge: .trailing) {
+                            Button(AppStrings.balancesMarkAsPaid) {
+                                debtToSettle = debt
+                            }
+                            .tint(.tripSplitTeal)
+                            .accessibilityIdentifier("balances.row.markAsPaid")
+                        }
                     }
                     .scrollContentBackground(.hidden)
                     .listStyle(.insetGrouped)
@@ -65,6 +75,28 @@ struct BalanceView: View {
             }
         }
         .navigationTitle(AppStrings.balancesTitle)
+        .confirmationDialog(
+            AppStrings.balancesMarkAsPaidTitle,
+            isPresented: Binding(
+                get: { debtToSettle != nil },
+                set: {
+                    if !$0 {
+                        debtToSettle = nil
+                    }
+                }
+            ),
+            titleVisibility: .visible,
+            presenting: debtToSettle
+        ) { debt in
+            Button(AppStrings.balancesMarkAsPaid) {
+                Task {
+                    await viewModel.settle(debt)
+                }
+            }
+            Button(AppStrings.generalCancel, role: .cancel) {}
+        } message: { _ in
+            Text(AppStrings.balancesMarkAsPaidMessage)
+        }
         .task {
             await viewModel.load()
         }

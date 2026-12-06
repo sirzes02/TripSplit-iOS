@@ -31,117 +31,39 @@ final class LocalExpenseRepository: ExpenseRepositoryProtocol {
         return try context.fetch(descriptor).compactMap(ExpenseMapper.toDomain)
     }
 
-    // swiftlint:disable:next function_body_length cyclomatic_complexity
     func saveExpense(_ expense: Expense, receiptData: Data? = nil) async throws {
-        let tripId = expense.tripId
-        var tripDescriptor = FetchDescriptor<TripEntity>(
-            predicate: #Predicate { $0.id == tripId }
-        )
-        tripDescriptor.fetchLimit = 1
+        guard !expense.shares.isEmpty else {
+            throw RepositoryError.invalidData
+        }
 
-        guard
-            let trip = try context.fetch(tripDescriptor).first,
-            let payer = trip.participants.first(where: { $0.id == expense.paidByParticipantId })
-        else {
+        let trip = try fetchTrip(id: expense.tripId)
+        guard let payer = participant(id: expense.paidByParticipantId, in: trip) else {
             throw RepositoryError.notFound
         }
         let existing = try fetchEntity(id: expense.id)
-
         let currentAttachmentId = existing?.receiptAttachment?.id
-        let hasNewOrReplacedAttachment = expense.receiptAttachmentId != nil
-            && currentAttachmentId != expense.receiptAttachmentId
 
-        if hasNewOrReplacedAttachment, receiptData == nil {
-            throw RepositoryError.invalidData
-        }
-        if expense.receiptAttachmentId == nil, receiptData != nil {
-            throw RepositoryError.invalidData
-        }
+        try validateReceipt(of: expense, currentAttachmentId: currentAttachmentId, receiptData: receiptData)
+        let restoreReceipt = try await storeReceipt(
+            receiptData,
+            for: expense,
+            currentAttachmentId: currentAttachmentId
+        )
 
-        let normalizedReceiptData: Data? = if let receiptData {
-            try ReceiptImageProcessor.process(receiptData)
-        } else {
-            nil
-        }
-
-        let previousReceiptData: Data? = if let currentAttachmentId,
-                                            currentAttachmentId == expense.receiptAttachmentId,
-                                            receiptData != nil
-        {
-            try? receiptFileStore.load(id: currentAttachmentId)
-        } else {
-            nil
-        }
-
-        if let normalizedReceiptData, let attachmentId = expense.receiptAttachmentId {
-            try receiptFileStore.save(normalizedReceiptData, id: attachmentId)
-        }
-
-        let savedExpense: ExpenseEntity
-
-        if let existing {
-            savedExpense = existing
-            savedExpense.descriptionText = expense.description
-            savedExpense.amountCents = expense.amountCents
-            savedExpense.currencyCode = expense.currencyCode
-            savedExpense.occurredAt = expense.occurredAt
-            savedExpense.paidBy = payer
-        } else {
-            savedExpense = ExpenseMapper.toEntity(
-                expense,
-                trip: trip,
-                paidBy: payer
-            )
-            context.insert(savedExpense)
-        }
-
-        savedExpense.shares.forEach(context.delete)
-        savedExpense.shares = expense.shares.map { share in
-            ExpenseShareMapper.toEntity(
-                share,
-                expense: savedExpense,
-                participant: trip.participants.first { $0.id == share.participantId }
-            )
-        }
-
-        let oldAttachment = savedExpense.receiptAttachment
-
-        if let attachmentId = expense.receiptAttachmentId {
-            if oldAttachment?.id != attachmentId {
-                savedExpense.receiptAttachment = ExpenseAttachmentEntity(
-                    id: attachmentId,
-                    mimeType: "image/jpeg",
-                    expense: savedExpense
-                )
-            }
-        } else {
-            savedExpense.receiptAttachment = nil
-        }
-
-        if let oldAttachment, oldAttachment.id != expense.receiptAttachmentId {
-            context.delete(oldAttachment)
-        }
+        let entity = upsertEntity(for: expense, existing: existing, trip: trip, payer: payer)
+        let replacedAttachmentId = updateAttachment(of: entity, to: expense.receiptAttachmentId)
 
         do {
             try saveContext()
         } catch {
             context.rollback()
-
-            if let attachmentId = expense.receiptAttachmentId, receiptData != nil {
-                if let previousReceiptData {
-                    try? receiptFileStore.save(previousReceiptData, id: attachmentId)
-                } else {
-                    try? receiptFileStore.delete(id: attachmentId)
-                }
-            }
-
+            restoreReceipt()
             throw error
         }
 
-        if let oldAttachment, oldAttachment.id != expense.receiptAttachmentId {
-            try receiptFileStore.delete(id: oldAttachment.id)
+        if let replacedAttachmentId {
+            try receiptFileStore.delete(id: replacedAttachmentId)
         }
-        try? cleanupOrphanedReceiptFiles()
     }
 
     func deleteExpense(id: UUID) async throws {
@@ -156,7 +78,6 @@ final class LocalExpenseRepository: ExpenseRepositoryProtocol {
         if let attachmentId {
             try receiptFileStore.delete(id: attachmentId)
         }
-        try? cleanupOrphanedReceiptFiles()
     }
 
     func fetchReceiptData(attachmentId: UUID) throws -> Data {
@@ -172,6 +93,115 @@ final class LocalExpenseRepository: ExpenseRepositoryProtocol {
     }
 
     // MARK: - Private Methods
+
+    private func fetchTrip(id: UUID) throws -> TripEntity {
+        var descriptor = FetchDescriptor<TripEntity>(
+            predicate: #Predicate { $0.id == id }
+        )
+        descriptor.fetchLimit = 1
+
+        guard let trip = try context.fetch(descriptor).first else {
+            throw RepositoryError.notFound
+        }
+        return trip
+    }
+
+    private func participant(id: UUID, in trip: TripEntity) -> ParticipantEntity? {
+        trip.participants.first { $0.id == id }
+    }
+
+    /// A new or replaced attachment needs image data, and image data needs an attachment id.
+    private func validateReceipt(
+        of expense: Expense,
+        currentAttachmentId: UUID?,
+        receiptData: Data?
+    ) throws {
+        let attachmentId = expense.receiptAttachmentId
+        let needsNewFile = attachmentId != nil && attachmentId != currentAttachmentId
+
+        if needsNewFile, receiptData == nil {
+            throw RepositoryError.invalidData
+        }
+        if attachmentId == nil, receiptData != nil {
+            throw RepositoryError.invalidData
+        }
+    }
+
+    /// Writes the processed receipt and returns a closure that restores the previous file
+    /// if the SwiftData save fails afterwards.
+    private func storeReceipt(
+        _ receiptData: Data?,
+        for expense: Expense,
+        currentAttachmentId: UUID?
+    ) async throws -> () -> Void {
+        guard let receiptData, let attachmentId = expense.receiptAttachmentId else {
+            return {}
+        }
+
+        let processedData = try await ReceiptImageProcessor.process(receiptData)
+        let previousData: Data? = if currentAttachmentId == attachmentId {
+            try? receiptFileStore.load(id: attachmentId)
+        } else {
+            nil
+        }
+        try receiptFileStore.save(processedData, id: attachmentId)
+
+        return { [receiptFileStore] in
+            if let previousData {
+                try? receiptFileStore.save(previousData, id: attachmentId)
+            } else {
+                try? receiptFileStore.delete(id: attachmentId)
+            }
+        }
+    }
+
+    private func upsertEntity(
+        for expense: Expense,
+        existing: ExpenseEntity?,
+        trip: TripEntity,
+        payer: ParticipantEntity
+    ) -> ExpenseEntity {
+        guard let existing else {
+            let entity = ExpenseMapper.toEntity(expense, trip: trip, paidBy: payer)
+            context.insert(entity)
+            return entity
+        }
+
+        existing.descriptionText = expense.description
+        existing.amountCents = expense.amountCents
+        existing.currencyCode = expense.currencyCode
+        existing.occurredAt = expense.occurredAt
+        existing.paidBy = payer
+
+        existing.shares.forEach(context.delete)
+        existing.shares = expense.shares.map { share in
+            ExpenseShareMapper.toEntity(
+                share,
+                expense: existing,
+                participant: participant(id: share.participantId, in: trip)
+            )
+        }
+
+        return existing
+    }
+
+    /// Points the entity at the new attachment and returns the id of the one it replaced or
+    /// removed, so its file can be deleted once the save succeeds.
+    private func updateAttachment(of entity: ExpenseEntity, to attachmentId: UUID?) -> UUID? {
+        let oldAttachment = entity.receiptAttachment
+        guard oldAttachment?.id != attachmentId else {
+            return nil
+        }
+
+        entity.receiptAttachment = attachmentId.map {
+            ExpenseAttachmentEntity(id: $0, mimeType: "image/jpeg", expense: entity)
+        }
+        if let oldAttachment {
+            context.delete(oldAttachment)
+        }
+
+        return oldAttachment?.id
+    }
 
     private func fetchEntity(id: UUID) throws -> ExpenseEntity? {
         var descriptor = FetchDescriptor<ExpenseEntity>(

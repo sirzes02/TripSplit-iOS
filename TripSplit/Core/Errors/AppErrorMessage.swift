@@ -12,6 +12,7 @@ enum AppErrorMessageKey {
     case expensesSave
     case expensesDelete
     case balancesLoad
+    case settlementsSave
 
     var resource: LocalizedStringResource {
         switch self {
@@ -35,6 +36,8 @@ enum AppErrorMessageKey {
             AppStrings.expensesDeleteError
         case .balancesLoad:
             AppStrings.balancesLoadError
+        case .settlementsSave:
+            AppStrings.settlementsSaveError
         }
     }
 }

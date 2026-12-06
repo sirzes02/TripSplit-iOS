@@ -1,27 +1,31 @@
 import Foundation
 import SwiftData
 
-@Model
-final class ParticipantEntity {
-    @Attribute(.unique)
-    var id: UUID
+typealias ParticipantEntity = TripSplitSchemaV1.ParticipantEntity
 
-    var name: String
-    var email: String?
-    var createdAt: Date
-    var trip: TripEntity?
+extension TripSplitSchemaV1 {
+    @Model
+    final class ParticipantEntity {
+        @Attribute(.unique)
+        var id: UUID
 
-    init(
-        id: UUID = UUID(),
-        name: String,
-        email: String? = nil,
-        createdAt: Date = .now,
-        trip: TripEntity? = nil
-    ) {
-        self.id = id
-        self.name = name
-        self.email = email
-        self.createdAt = createdAt
-        self.trip = trip
+        var name: String
+        var email: String?
+        var createdAt: Date
+        var trip: TripEntity?
+
+        init(
+            id: UUID = UUID(),
+            name: String,
+            email: String? = nil,
+            createdAt: Date = .now,
+            trip: TripEntity? = nil
+        ) {
+            self.id = id
+            self.name = name
+            self.email = email
+            self.createdAt = createdAt
+            self.trip = trip
+        }
     }
 }

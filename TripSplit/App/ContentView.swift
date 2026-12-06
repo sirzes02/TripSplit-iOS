@@ -15,7 +15,7 @@ struct ContentView: View {
                     TripListView(dependencies: dependencies)
                 } else {
                     ContentUnavailableView(
-                        "Dependencies unavailable",
+                        AppStrings.startupFailureTitle,
                         systemImage: "exclamationmark.triangle"
                     )
                 }

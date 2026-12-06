@@ -166,6 +166,57 @@
         }
       }
     },
+    "balances.markAsPaid" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark as paid"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcar como pagado"
+          }
+        }
+      }
+    },
+    "balances.markAsPaid.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A payment will be recorded and balances will update."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se registrará el pago y se actualizarán los saldos."
+          }
+        }
+      }
+    },
+    "balances.markAsPaid.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark this debt as paid?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Marcar esta deuda como pagada?"
+          }
+        }
+      }
+    },
     "balances.open" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -220,9 +271,6 @@
     "Cancel" : {
 
     },
-    "Check the expense information." : {
-
-    },
     "Create a trip and start organizing expenses with your friends." : {
 
     },
@@ -251,6 +299,7 @@
 
     },
     "Dependencies unavailable" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es-419" : {
           "stringUnit" : {
@@ -447,23 +496,6 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Ingresa una descripción para el gasto."
-          }
-        }
-      }
-    },
-    "expenses.error.invalidData" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Check the expense information."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Revisa la información del gasto."
           }
         }
       }
@@ -1478,6 +1510,23 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Iniciando TripSplit"
+          }
+        }
+      }
+    },
+    "settlements.error.save" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unable to record the payment."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo registrar el pago."
           }
         }
       }
