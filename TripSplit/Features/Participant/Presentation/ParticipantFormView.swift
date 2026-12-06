@@ -34,10 +34,7 @@ struct ParticipantFormView: View {
         existingParticipant = participant
 
         _viewModel = State(
-            initialValue: ParticipantViewModel(
-                repository: dependencies.participantRepository,
-                useCase: dependencies.participantUseCase
-            )
+            initialValue: ParticipantViewModel(useCase: dependencies.participantUseCase)
         )
         _name = State(initialValue: participant?.name ?? "")
         _email = State(initialValue: participant?.email ?? "")

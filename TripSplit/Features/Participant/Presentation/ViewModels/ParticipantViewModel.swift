@@ -8,7 +8,6 @@
 import Foundation
 import Observation
 
-@MainActor
 @Observable
 final class ParticipantViewModel {
     private let useCase: any ParticipantUseCaseProtocol
@@ -19,11 +18,8 @@ final class ParticipantViewModel {
 
     var errorMessage: String?
 
-    init(
-        repository: any ParticipantRepositoryProtocol,
-        useCase: (any ParticipantUseCaseProtocol)? = nil
-    ) {
-        self.useCase = useCase ?? DefaultParticipantUseCase(repository: repository)
+    init(useCase: any ParticipantUseCaseProtocol) {
+        self.useCase = useCase
     }
 
     func loadParticipants(for tripID: UUID) async {

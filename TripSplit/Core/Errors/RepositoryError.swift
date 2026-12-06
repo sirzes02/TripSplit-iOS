@@ -12,5 +12,6 @@ enum RepositoryError: Error {
     case alreadyExists
     case operationFailed
     case invalidData
+    case invalidReceiptImage
     case participantHasFinancialData
 }

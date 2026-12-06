@@ -12,6 +12,18 @@ import Testing
 @MainActor
 @Suite("TripViewModel")
 struct TripViewModelTests {
+    private func makeSUT(
+        repository: MockTripRepository,
+        participantRepository: MockParticipantRepository = MockParticipantRepository()
+    ) -> TripViewModel {
+        TripViewModel(
+            useCase: DefaultTripUseCase(
+                tripRepository: repository,
+                participantRepository: participantRepository
+            )
+        )
+    }
+
     // MARK: - Load Trips
 
     @Test("Load Trips When Repository Succeeds")
@@ -19,7 +31,7 @@ struct TripViewModelTests {
         let repository = MockTripRepository()
         repository.trips = [TestData.trip, TestData.anotherTrip]
 
-        let sut = TripViewModel(repository: repository)
+        let sut = makeSUT(repository: repository)
 
         await sut.loadTrips()
 
@@ -36,7 +48,7 @@ struct TripViewModelTests {
     @Test("Load Trips When Repository Returns Empty List")
     func loadTrips_whenRepositoryReturnsEmptyList() async {
         let repository = MockTripRepository()
-        let sut = TripViewModel(repository: repository)
+        let sut = makeSUT(repository: repository)
 
         await sut.loadTrips()
 
@@ -51,7 +63,7 @@ struct TripViewModelTests {
         let repository = MockTripRepository()
         repository.fetchError = MockRepositoryError.fetchFailed
 
-        let sut = TripViewModel(repository: repository)
+        let sut = makeSUT(repository: repository)
 
         await sut.loadTrips()
 
@@ -73,7 +85,7 @@ struct TripViewModelTests {
             TestData.anotherParticipant,
         ]
 
-        let sut = TripViewModel(
+        let sut = makeSUT(
             repository: repository,
             participantRepository: participantRepository
         )
@@ -91,7 +103,7 @@ struct TripViewModelTests {
     @Test("Create Trip When Repository Succeeds")
     func createTrip_whenRepositorySucceeds() async {
         let repository = MockTripRepository()
-        let sut = TripViewModel(repository: repository)
+        let sut = makeSUT(repository: repository)
 
         _ = await sut.createTrip(TestData.trip)
 
@@ -107,7 +119,7 @@ struct TripViewModelTests {
         let repository = MockTripRepository()
         repository.saveError = MockRepositoryError.saveFailed
 
-        let sut = TripViewModel(repository: repository)
+        let sut = makeSUT(repository: repository)
 
         _ = await sut.createTrip(TestData.trip)
 
@@ -127,7 +139,7 @@ struct TripViewModelTests {
             TestData.anotherTrip,
         ]
 
-        let sut = TripViewModel(repository: repository)
+        let sut = makeSUT(repository: repository)
         await sut.loadTrips()
 
         await sut.deleteTrip(TestData.trip)
@@ -148,7 +160,7 @@ struct TripViewModelTests {
         ]
         repository.deleteError = MockRepositoryError.deleteFailed
 
-        let sut = TripViewModel(repository: repository)
+        let sut = makeSUT(repository: repository)
 
         await sut.deleteTrip(TestData.trip)
 

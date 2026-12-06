@@ -37,11 +37,7 @@ struct TripFormView: View {
         existingTrip = trip
         self.onSaved = onSaved
         _viewModel = State(
-            initialValue: TripViewModel(
-                repository: dependencies.tripRepository,
-                participantRepository: dependencies.participantRepository,
-                useCase: dependencies.tripUseCase
-            )
+            initialValue: TripViewModel(useCase: dependencies.tripUseCase)
         )
 
         _name = State(initialValue: trip?.name ?? "")

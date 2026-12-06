@@ -8,7 +8,7 @@ enum ReceiptImageProcessor {
 
     static func process(_ data: Data) throws -> Data {
         guard data.count <= maxInputBytes, let image = UIImage(data: data) else {
-            throw RepositoryError.invalidData
+            throw RepositoryError.invalidReceiptImage
         }
 
         let renderedImage = resizedImageIfNeeded(image)
@@ -24,7 +24,7 @@ enum ReceiptImageProcessor {
             quality -= 0.1
         }
 
-        throw RepositoryError.invalidData
+        throw RepositoryError.invalidReceiptImage
     }
 
     private static func resizedImageIfNeeded(_ image: UIImage) -> UIImage {

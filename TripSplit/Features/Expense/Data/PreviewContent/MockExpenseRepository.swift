@@ -7,7 +7,6 @@
 
 import Foundation
 
-@MainActor
 final class MockExpenseRepository: ExpenseRepositoryProtocol {
     private var expenses: [UUID: Expense]
     private var receiptFiles: [UUID: Data]

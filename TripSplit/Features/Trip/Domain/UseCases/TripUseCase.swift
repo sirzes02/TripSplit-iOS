@@ -1,7 +1,6 @@
 import Foundation
 import OSLog
 
-@MainActor
 protocol TripUseCaseProtocol {
     func fetchTrips() async throws -> [Trip]
     func fetchParticipantCounts(for tripIds: Set<UUID>) async throws -> [UUID: Int]
@@ -9,7 +8,6 @@ protocol TripUseCaseProtocol {
     func deleteTrip(id: UUID) async throws
 }
 
-@MainActor
 final class DefaultTripUseCase: TripUseCaseProtocol {
     private let tripRepository: any TripRepositoryProtocol
     private let participantRepository: any ParticipantRepositoryProtocol

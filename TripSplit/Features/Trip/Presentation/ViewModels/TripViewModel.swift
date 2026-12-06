@@ -1,28 +1,27 @@
 import Foundation
 import Observation
 
-@MainActor
 @Observable
 final class TripViewModel {
     private let useCase: any TripUseCaseProtocol
 
-    private(set) var trips: [Trip] = []
     private(set) var state: LoadState<[Trip]> = .idle
     private(set) var participantCounts: [UUID: Int] = [:]
-    private(set) var isLoading = false
     private(set) var isSaving = false
 
+    /// One-shot alert message for load, save and delete failures.
     var errorMessage: String?
 
-    init(
-        repository: any TripRepositoryProtocol,
-        participantRepository: (any ParticipantRepositoryProtocol)? = nil,
-        useCase: (any TripUseCaseProtocol)? = nil
-    ) {
-        self.useCase = useCase ?? DefaultTripUseCase(
-            tripRepository: repository,
-            participantRepository: participantRepository ?? EmptyParticipantRepository()
-        )
+    var trips: [Trip] {
+        state.value ?? []
+    }
+
+    var isLoading: Bool {
+        state.isLoading
+    }
+
+    init(useCase: any TripUseCaseProtocol) {
+        self.useCase = useCase
     }
 
     func loadTrips() async {
@@ -53,7 +52,7 @@ final class TripViewModel {
     func deleteTrip(_ trip: Trip) async {
         do {
             try await useCase.deleteTrip(id: trip.id)
-            trips.removeAll { $0.id == trip.id }
+            state = .loaded(trips.filter { $0.id != trip.id })
             participantCounts[trip.id] = nil
         } catch {
             errorMessage = AppErrorMessage.userMessage(
@@ -64,28 +63,24 @@ final class TripViewModel {
     }
 
     private func fetchTrips(showLoading: Bool) async {
+        let previousState = state
         if showLoading {
-            isLoading = true
+            state = .loading
         }
-        state = .loading
-        defer {
-            if showLoading {
-                isLoading = false
-            }
-        }
-
         errorMessage = nil
 
         do {
-            trips = try await useCase.fetchTrips()
+            let loadedTrips = try await useCase.fetchTrips()
             participantCounts = try await useCase.fetchParticipantCounts(
-                for: Set(trips.map(\.id))
+                for: Set(loadedTrips.map(\.id))
             )
-            state = .loaded(trips)
+            state = .loaded(loadedTrips)
         } catch is CancellationError {
+            state = previousState
             return
         } catch {
-            state = .failed(AppError.from(error))
+            // A failed silent refresh keeps the trips already on screen.
+            state = showLoading ? .failed(AppError.from(error)) : previousState
             errorMessage = AppErrorMessage.userMessage(
                 for: error,
                 key: .tripsLoad
@@ -113,21 +108,4 @@ final class TripViewModel {
             return false
         }
     }
-}
-
-@MainActor
-private final class EmptyParticipantRepository: ParticipantRepositoryProtocol {
-    func fetchParticipants(tripId _: UUID) async throws -> [Participant] {
-        []
-    }
-
-    func fetchParticipantCounts(for tripIds: Set<UUID>) async throws -> [UUID: Int] {
-        Dictionary(uniqueKeysWithValues: tripIds.map { ($0, 0) })
-    }
-
-    func addParticipant(_: Participant, to _: UUID) async throws {}
-
-    func updateParticipant(_: Participant) async throws {}
-
-    func deleteParticipant(id _: UUID) async throws {}
 }

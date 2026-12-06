@@ -1,6 +1,7 @@
 included:
   - TripSplit
   - TripSplitTests
+  - TripSplitUITests
 
 excluded:
   - Pods

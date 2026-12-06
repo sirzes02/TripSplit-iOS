@@ -8,7 +8,6 @@
 import Foundation
 import SwiftData
 
-@MainActor
 final class LocalParticipantRepository: ParticipantRepositoryProtocol {
     private let context: ModelContext
 
@@ -33,16 +32,16 @@ final class LocalParticipantRepository: ParticipantRepositoryProtocol {
     func fetchParticipantCounts(for tripIds: Set<UUID>) async throws -> [UUID: Int] {
         guard !tripIds.isEmpty else { return [:] }
 
-        let entities = try context.fetch(FetchDescriptor<ParticipantEntity>())
-        return entities.reduce(
-            into: Dictionary(uniqueKeysWithValues: tripIds.map { ($0, 0) })
-        ) { counts, participant in
-            guard let tripId = participant.trip?.id, tripIds.contains(tripId) else {
-                return
-            }
-
-            counts[tripId, default: 0] += 1
+        var counts: [UUID: Int] = [:]
+        for tripId in tripIds {
+            let descriptor = FetchDescriptor<ParticipantEntity>(
+                predicate: #Predicate {
+                    $0.trip?.id == tripId
+                }
+            )
+            counts[tripId] = try context.fetchCount(descriptor)
         }
+        return counts
     }
 
     func addParticipant(_ participant: Participant, to tripId: UUID) async throws {
@@ -81,36 +80,45 @@ final class LocalParticipantRepository: ParticipantRepositoryProtocol {
     }
 
     func deleteParticipant(id: UUID) async throws {
-        let descriptor = FetchDescriptor<ParticipantEntity>(
+        var descriptor = FetchDescriptor<ParticipantEntity>(
             predicate: #Predicate {
                 $0.id == id
             }
         )
+        descriptor.fetchLimit = 1
 
         guard let entity = try context.fetch(descriptor).first else {
             throw RepositoryError.notFound
         }
 
-        let hasExpenseReferences = try context.fetch(
-            FetchDescriptor<ExpenseEntity>()
-        ).contains { expense in
-            expense.paidBy?.id == id
-                || expense.shares.contains { share in
-                    share.participant?.id == id
-                }
-        }
-        let hasSettlementReferences = try context.fetch(
-            FetchDescriptor<SettlementEntity>()
-        ).contains { settlement in
-            settlement.fromParticipant?.id == id
-                || settlement.toParticipant?.id == id
-        }
-
-        guard !hasExpenseReferences, !hasSettlementReferences else {
+        guard try !hasFinancialReferences(participantId: id) else {
             throw RepositoryError.participantHasFinancialData
         }
 
         context.delete(entity)
         try context.save()
+    }
+
+    private func hasFinancialReferences(participantId id: UUID) throws -> Bool {
+        let paidExpenses = FetchDescriptor<ExpenseEntity>(
+            predicate: #Predicate { $0.paidBy?.id == id }
+        )
+        if try context.fetchCount(paidExpenses) > 0 {
+            return true
+        }
+
+        let shares = FetchDescriptor<ExpenseShareEntity>(
+            predicate: #Predicate { $0.participant?.id == id }
+        )
+        if try context.fetchCount(shares) > 0 {
+            return true
+        }
+
+        let settlements = FetchDescriptor<SettlementEntity>(
+            predicate: #Predicate {
+                $0.fromParticipant?.id == id || $0.toParticipant?.id == id
+            }
+        )
+        return try context.fetchCount(settlements) > 0
     }
 }

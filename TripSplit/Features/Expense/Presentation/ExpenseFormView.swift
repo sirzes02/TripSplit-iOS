@@ -67,7 +67,6 @@ struct ExpenseFormView: View {
             initialValue: ExpenseFormViewModel(
                 tripId: tripId,
                 participants: participants,
-                repository: dependencies.expenseRepository,
                 useCase: dependencies.expenseUseCase,
                 expense: expense
             )

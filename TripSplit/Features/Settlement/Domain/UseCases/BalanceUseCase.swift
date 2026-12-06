@@ -1,12 +1,10 @@
 import Foundation
 import OSLog
 
-@MainActor
 protocol BalanceUseCaseProtocol {
     func calculateBalances(for tripId: UUID) async throws -> [DebtSummary]
 }
 
-@MainActor
 final class DefaultBalanceUseCase: BalanceUseCaseProtocol {
     private let expenseRepository: any ExpenseRepositoryProtocol
     private let settlementRepository: any SettlementRepositoryProtocol

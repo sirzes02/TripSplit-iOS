@@ -20,7 +20,7 @@ struct ExpenseFormViewModelTests {
         let viewModel = ExpenseFormViewModel(
             tripId: TestData.trip.id,
             participants: [participant],
-            repository: MockExpenseRepository()
+            useCase: DefaultExpenseUseCase(repository: MockExpenseRepository())
         )
 
         let invalidDraft = ExpenseFormDraft(
@@ -43,7 +43,7 @@ struct ExpenseFormViewModelTests {
         let viewModel = ExpenseFormViewModel(
             tripId: TestData.trip.id,
             participants: [participant],
-            repository: MockExpenseRepository()
+            useCase: DefaultExpenseUseCase(repository: MockExpenseRepository())
         )
 
         let draft = ExpenseFormDraft(
@@ -67,7 +67,7 @@ struct ExpenseFormViewModelTests {
         let viewModel = ExpenseFormViewModel(
             tripId: TestData.trip.id,
             participants: [participant],
-            repository: repository
+            useCase: DefaultExpenseUseCase(repository: repository)
         )
 
         let draft = ExpenseFormDraft(

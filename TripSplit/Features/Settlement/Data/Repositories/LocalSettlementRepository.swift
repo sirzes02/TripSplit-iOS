@@ -8,7 +8,6 @@
 import Foundation
 import SwiftData
 
-@MainActor
 final class LocalSettlementRepository: SettlementRepositoryProtocol {
     private let context: ModelContext
 

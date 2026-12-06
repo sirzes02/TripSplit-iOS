@@ -7,7 +7,6 @@
 
 import Foundation
 
-@MainActor
 protocol ExpenseRepositoryProtocol {
     func fetchExpenses(tripId: UUID) async throws -> [Expense]
     func saveExpense(_ expense: Expense, receiptData: Data?) async throws

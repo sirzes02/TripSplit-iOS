@@ -7,7 +7,6 @@
 
 import Foundation
 
-@MainActor
 protocol TripRepositoryProtocol {
     func fetchTrips() async throws -> [Trip]
     func saveTrip(_ trip: Trip) async throws

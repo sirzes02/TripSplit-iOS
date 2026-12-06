@@ -7,7 +7,6 @@
 
 import Foundation
 import Observation
-import UIKit
 
 struct ExpenseFormDraft {
     let description: String
@@ -21,7 +20,6 @@ struct ExpenseFormDraft {
     let receiptAttachmentId: UUID?
 }
 
-@MainActor
 @Observable
 final class ExpenseFormViewModel {
     private let tripId: UUID
@@ -35,13 +33,12 @@ final class ExpenseFormViewModel {
     init(
         tripId: UUID,
         participants: [Participant],
-        repository: any ExpenseRepositoryProtocol,
-        useCase: (any ExpenseUseCaseProtocol)? = nil,
+        useCase: any ExpenseUseCaseProtocol,
         expense: Expense? = nil
     ) {
         self.tripId = tripId
         self.participants = participants
-        self.useCase = useCase ?? DefaultExpenseUseCase(repository: repository)
+        self.useCase = useCase
         existingExpense = expense
     }
 
@@ -101,25 +98,11 @@ final class ExpenseFormViewModel {
             return false
         }
 
-        let jpegData: Data?
-        if let receiptImageData {
-            guard
-                let image = UIImage(data: receiptImageData),
-                let convertedData = image.jpegData(compressionQuality: 0.8)
-            else {
-                errorMessage = String(localized: AppStrings.invalidReceipt)
-                return false
-            }
-            jpegData = convertedData
-        } else {
-            jpegData = nil
-        }
-
         isSaving = true
         defer { isSaving = false }
 
         let expenseId = existingExpense?.id ?? UUID()
-        let attachmentId: UUID? = if jpegData != nil {
+        let attachmentId: UUID? = if receiptImageData != nil {
             draft.receiptAttachmentId ?? UUID()
         } else {
             draft.receiptAttachmentId
@@ -148,8 +131,11 @@ final class ExpenseFormViewModel {
         )
 
         do {
-            try await useCase.saveExpense(expense, receiptData: jpegData)
+            try await useCase.saveExpense(expense, receiptData: receiptImageData)
             return true
+        } catch RepositoryError.invalidReceiptImage {
+            errorMessage = String(localized: AppStrings.invalidReceipt)
+            return false
         } catch {
             errorMessage = AppErrorMessage.userMessage(
                 for: error,

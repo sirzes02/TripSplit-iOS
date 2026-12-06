@@ -7,7 +7,6 @@
 
 import Foundation
 
-@MainActor
 protocol SettlementRepositoryProtocol {
     func fetchSettlements(tripId: UUID) async throws -> [Settlement]
     func saveSettlement(_ settlement: Settlement) async throws

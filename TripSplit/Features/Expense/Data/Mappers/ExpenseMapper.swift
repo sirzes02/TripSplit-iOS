@@ -7,7 +7,6 @@
 
 import Foundation
 
-@MainActor
 enum ExpenseMapper {
     static func toDomain(_ entity: ExpenseEntity) -> Expense? {
         guard let tripId = entity.trip?.id, let paidByParticipantId = entity.paidBy?.id else {

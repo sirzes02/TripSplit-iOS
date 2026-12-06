@@ -2,7 +2,6 @@ import SwiftData
 import SwiftUI
 
 @main
-@MainActor
 struct TripSplitApp: App {
     var body: some Scene {
         WindowGroup {
@@ -11,7 +10,6 @@ struct TripSplitApp: App {
     }
 }
 
-@MainActor
 private struct AppBootstrapView: View {
     @State private var dependencyContainer: DependencyContainer?
     @State private var startupError: StartupError?

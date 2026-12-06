@@ -157,8 +157,8 @@ struct LocalExpenseRepositoryTests {
         #expect(savedData.count <= ReceiptImageProcessor.maxStoredBytes)
     }
 
-    @Test("Save Expense When Receipt Data Is Not An Image Throws Invalid Data")
-    func saveExpense_whenReceiptDataIsNotAnImage_throwsInvalidData() async throws {
+    @Test("Save Expense When Receipt Data Is Not An Image Throws Invalid Receipt Image")
+    func saveExpense_whenReceiptDataIsNotAnImage_throwsInvalidReceiptImage() async throws {
         let env = try makeSUT()
         try insertTripAndParticipants(in: env.context)
 
@@ -168,8 +168,8 @@ struct LocalExpenseRepositoryTests {
         let error = await #expect(throws: RepositoryError.self) {
             try await env.sut.saveExpense(expense, receiptData: Data([0x01, 0x02]))
         }
-        guard case .invalidData = error else {
-            Issue.record("Expected RepositoryError.invalidData, got \(String(describing: error))")
+        guard case .invalidReceiptImage = error else {
+            Issue.record("Expected RepositoryError.invalidReceiptImage, got \(String(describing: error))")
             return
         }
 

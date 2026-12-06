@@ -5,7 +5,6 @@
 //  Created by Santiago Varela on 1/12/26.
 //
 
-@MainActor
 enum ExpenseShareMapper {
     static func toDomain(_ entity: ExpenseShareEntity) -> ExpenseShare? {
         guard

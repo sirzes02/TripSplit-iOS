@@ -7,7 +7,6 @@
 
 import Foundation
 
-@MainActor
 final class MockTripRepository: TripRepositoryProtocol {
     private var trips: [Trip]
 

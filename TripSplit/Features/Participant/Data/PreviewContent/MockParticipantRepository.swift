@@ -7,7 +7,6 @@
 
 import Foundation
 
-@MainActor
 final class MockParticipantRepository: ParticipantRepositoryProtocol {
     private var participantsByTrip: [UUID: [Participant]]
 

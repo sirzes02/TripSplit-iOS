@@ -8,7 +8,6 @@
 import Foundation
 import SwiftData
 
-@MainActor
 final class LocalExpenseRepository: ExpenseRepositoryProtocol {
     private let context: ModelContext
     private let receiptFileStore: any ReceiptFileStore

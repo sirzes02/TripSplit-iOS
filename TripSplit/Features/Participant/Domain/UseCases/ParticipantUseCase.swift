@@ -1,6 +1,5 @@
 import Foundation
 
-@MainActor
 protocol ParticipantUseCaseProtocol {
     func fetchParticipants(tripId: UUID) async throws -> [Participant]
     func fetchParticipantCounts(for tripIds: Set<UUID>) async throws -> [UUID: Int]
@@ -9,7 +8,6 @@ protocol ParticipantUseCaseProtocol {
     func deleteParticipant(id: UUID) async throws
 }
 
-@MainActor
 final class DefaultParticipantUseCase: ParticipantUseCaseProtocol {
     private let repository: any ParticipantRepositoryProtocol
 

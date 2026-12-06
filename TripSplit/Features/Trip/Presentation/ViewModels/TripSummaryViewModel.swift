@@ -19,7 +19,6 @@ struct TripSummaryExpense: Identifiable {
     let occurredAt: Date
 }
 
-@MainActor
 @Observable
 final class TripSummaryViewModel {
     private let expenseUseCase: any ExpenseUseCaseProtocol

@@ -21,10 +21,7 @@ struct ParticipantListView: View {
         self.dependencies = dependencies
 
         _viewModel = State(
-            initialValue: ParticipantViewModel(
-                repository: dependencies.participantRepository,
-                useCase: dependencies.participantUseCase
-            )
+            initialValue: ParticipantViewModel(useCase: dependencies.participantUseCase)
         )
     }
 

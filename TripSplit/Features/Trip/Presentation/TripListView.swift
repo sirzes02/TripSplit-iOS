@@ -17,11 +17,7 @@ struct TripListView: View {
     init(dependencies: AppDependencies) {
         self.dependencies = dependencies
         _viewModel = State(
-            initialValue: TripViewModel(
-                repository: dependencies.tripRepository,
-                participantRepository: dependencies.participantRepository,
-                useCase: dependencies.tripUseCase
-            )
+            initialValue: TripViewModel(useCase: dependencies.tripUseCase)
         )
     }
 

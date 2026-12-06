@@ -12,6 +12,7 @@ import Testing
 
 @MainActor
 @Suite("LocalParticipantRepository")
+// swiftlint:disable:next type_body_length
 struct LocalParticipantRepositoryTests {
     // MARK: - Helpers
 
@@ -303,6 +304,99 @@ struct LocalParticipantRepositoryTests {
 
         let error = await #expect(throws: RepositoryError.self) {
             try await environment.sut.deleteParticipant(id: TestData.participant.id)
+        }
+        guard case .participantHasFinancialData = error else {
+            Issue.record("Expected RepositoryError.participantHasFinancialData, got \(String(describing: error))")
+            return
+        }
+
+        let remainingParticipants = try await environment.sut.fetchParticipants(
+            tripId: TestData.trip.id
+        )
+        #expect(remainingParticipants.count == 2)
+    }
+
+    @Test("Delete Participant When Used By Expense Share Throws Participant Has Financial Data")
+    func deleteParticipant_whenUsedByExpenseShare_throwsParticipantHasFinancialData() async throws {
+        let environment = try makeSUT()
+        let context = environment.context
+        try insertTrip(TestData.trip, into: context)
+        try await environment.sut.addParticipant(TestData.participant, to: TestData.trip.id)
+        try await environment.sut.addParticipant(TestData.anotherParticipant, to: TestData.trip.id)
+
+        let trip = try #require(
+            context.fetch(FetchDescriptor<TripEntity>()).first
+        )
+        let payer = try #require(
+            trip.participants.first { $0.id == TestData.participant.id }
+        )
+        let debtor = try #require(
+            trip.participants.first { $0.id == TestData.anotherParticipant.id }
+        )
+        let expense = ExpenseEntity(
+            descriptionText: "Dinner",
+            amountCents: 1000,
+            currencyCode: "COP",
+            occurredAt: .now,
+            createdAt: .now,
+            trip: trip,
+            paidBy: payer
+        )
+        context.insert(expense)
+        context.insert(
+            ExpenseShareEntity(
+                shareBasisPoints: 10000,
+                amountOwedCents: 1000,
+                expense: expense,
+                participant: debtor
+            )
+        )
+        try context.save()
+
+        let error = await #expect(throws: RepositoryError.self) {
+            try await environment.sut.deleteParticipant(id: TestData.anotherParticipant.id)
+        }
+        guard case .participantHasFinancialData = error else {
+            Issue.record("Expected RepositoryError.participantHasFinancialData, got \(String(describing: error))")
+            return
+        }
+
+        let remainingParticipants = try await environment.sut.fetchParticipants(
+            tripId: TestData.trip.id
+        )
+        #expect(remainingParticipants.count == 2)
+    }
+
+    @Test("Delete Participant When Used By Settlement Throws Participant Has Financial Data")
+    func deleteParticipant_whenUsedBySettlement_throwsParticipantHasFinancialData() async throws {
+        let environment = try makeSUT()
+        let context = environment.context
+        try insertTrip(TestData.trip, into: context)
+        try await environment.sut.addParticipant(TestData.participant, to: TestData.trip.id)
+        try await environment.sut.addParticipant(TestData.anotherParticipant, to: TestData.trip.id)
+
+        let trip = try #require(
+            context.fetch(FetchDescriptor<TripEntity>()).first
+        )
+        let sender = try #require(
+            trip.participants.first { $0.id == TestData.participant.id }
+        )
+        let receiver = try #require(
+            trip.participants.first { $0.id == TestData.anotherParticipant.id }
+        )
+        context.insert(
+            SettlementEntity(
+                amountCents: 500,
+                currencyCode: "COP",
+                trip: trip,
+                fromParticipant: sender,
+                toParticipant: receiver
+            )
+        )
+        try context.save()
+
+        let error = await #expect(throws: RepositoryError.self) {
+            try await environment.sut.deleteParticipant(id: TestData.anotherParticipant.id)
         }
         guard case .participantHasFinancialData = error else {
             Issue.record("Expected RepositoryError.participantHasFinancialData, got \(String(describing: error))")

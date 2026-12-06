@@ -1,6 +1,5 @@
 import Foundation
 
-@MainActor
 protocol ExpenseUseCaseProtocol {
     func fetchExpenses(tripId: UUID) async throws -> [Expense]
     func saveExpense(_ expense: Expense, receiptData: Data?) async throws
@@ -8,7 +7,6 @@ protocol ExpenseUseCaseProtocol {
     func fetchReceiptData(attachmentId: UUID) throws -> Data
 }
 
-@MainActor
 final class DefaultExpenseUseCase: ExpenseUseCaseProtocol {
     private let repository: any ExpenseRepositoryProtocol
 

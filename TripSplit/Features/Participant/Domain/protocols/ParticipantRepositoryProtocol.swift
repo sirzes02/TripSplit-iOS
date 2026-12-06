@@ -7,7 +7,6 @@
 
 import Foundation
 
-@MainActor
 protocol ParticipantRepositoryProtocol {
     func fetchParticipants(tripId: UUID) async throws -> [Participant]
     func fetchParticipantCounts(for tripIds: Set<UUID>) async throws -> [UUID: Int]

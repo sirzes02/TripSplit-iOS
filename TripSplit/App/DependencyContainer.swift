@@ -10,7 +10,6 @@ import OSLog
 import SwiftData
 import SwiftUI
 
-@MainActor
 final class AppDependencies {
     let tripRepository: any TripRepositoryProtocol
     let participantRepository: any ParticipantRepositoryProtocol
@@ -51,7 +50,6 @@ extension EnvironmentValues {
     @Entry var appDependencies: AppDependencies?
 }
 
-@MainActor
 final class DependencyContainer {
     let modelContainer: ModelContainer
     let appDependencies: AppDependencies

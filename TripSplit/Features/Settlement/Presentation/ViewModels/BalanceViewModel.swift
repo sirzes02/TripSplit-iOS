@@ -9,7 +9,6 @@ struct DebtSummary: Identifiable {
     let currencyCode: String
 }
 
-@MainActor
 @Observable
 final class BalanceViewModel {
     private let useCase: any BalanceUseCaseProtocol

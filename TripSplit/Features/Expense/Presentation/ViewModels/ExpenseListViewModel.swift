@@ -8,7 +8,6 @@
 import Foundation
 import Observation
 
-@MainActor
 @Observable
 final class ExpenseListViewModel {
     private let expenseUseCase: any ExpenseUseCaseProtocol

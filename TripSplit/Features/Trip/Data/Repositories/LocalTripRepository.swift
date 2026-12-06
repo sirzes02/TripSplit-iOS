@@ -8,7 +8,6 @@
 import Foundation
 import SwiftData
 
-@MainActor
 final class LocalTripRepository: TripRepositoryProtocol {
     private let context: ModelContext
 

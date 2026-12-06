@@ -1,6 +1,5 @@
 import Foundation
 
-@MainActor
 final class MockSettlementRepository: SettlementRepositoryProtocol {
     private var settlements: [Settlement]
 
