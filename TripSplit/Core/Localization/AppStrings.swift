@@ -1,6 +1,6 @@
 import Foundation
 
-enum AppStrings {
+nonisolated enum AppStrings {
     private static func resource(
         _ key: StaticString,
         defaultValue: String.LocalizationValue

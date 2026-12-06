@@ -5,14 +5,35 @@ set -eu
 PROJECT_ROOT="$(git rev-parse --show-toplevel)"
 cd "$PROJECT_ROOT"
 
-echo "🎨 Running SwiftFormat..."
-swiftformat .
+# Split only on newlines (handles spaces in file names) and disable globbing
+IFS='
+'
+set -f
 
-echo "📦 Staging formatted Swift files..."
-git add -- '*.swift'
+STAGED_FILES="$(git diff --cached --name-only --diff-filter=ACM -- '*.swift')"
 
-echo "🔍 Running SwiftLint..."
-if ! swiftlint lint; then
+if [ -z "$STAGED_FILES" ]; then
+    echo "ℹ️  No staged Swift files. Skipping SwiftFormat and SwiftLint."
+    exit 0
+fi
+
+# Files with both staged and unstaged changes (e.g. after `git add -p`)
+PARTIAL_FILES="$(git diff --name-only -- $STAGED_FILES)"
+if [ -n "$PARTIAL_FILES" ]; then
+    echo "❌ These files have both staged and unstaged changes:"
+    echo "$PARTIAL_FILES" | sed 's/^/   - /'
+    echo "   Stage them fully or run 'git stash --keep-index' before committing."
+    exit 1
+fi
+
+echo "🎨 Running SwiftFormat on staged files..."
+swiftformat $STAGED_FILES
+
+echo "📦 Re-staging formatted files..."
+git add -- $STAGED_FILES
+
+echo "🔍 Running SwiftLint on staged files..."
+if ! swiftlint lint --force-exclude $STAGED_FILES; then
     echo "❌ SwiftLint found errors. Fix them and try committing again."
     exit 1
 fi

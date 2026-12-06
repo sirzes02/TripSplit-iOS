@@ -1,0 +1,23 @@
+# SwiftFormat (nicklockwood) configuration
+# Used by scripts/hooks/pre-commit, format.sh and CI (swiftformat --lint .)
+
+--exclude build,DerivedData,Pods,.build
+
+# Layout
+--indent 4
+--maxwidth 120
+
+# Keep existing line breaks (no forced one-per-line wrapping)
+--wraparguments preserve
+--wrapparameters preserve
+--wrapcollections preserve
+--funcattributes preserve
+--typeattributes preserve
+--varattributes preserve
+
+# Control flow keywords stay on the closing brace line
+--elseposition same-line
+--guardelse auto
+
+# Do not add trailing commas (SwiftLint trailing_comma is disabled too)
+--disable trailingCommas

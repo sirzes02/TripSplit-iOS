@@ -1,0 +1,7 @@
+# Xcode user data
+xcuserdata/
+
+# Build products
+DerivedData/
+build/
+*.xcresult

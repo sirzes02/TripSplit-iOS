@@ -23,15 +23,9 @@ final class DefaultBalanceUseCase: BalanceUseCaseProtocol {
     }
 
     func calculateBalances(for tripId: UUID) async throws -> [DebtSummary] {
-        async let expenses = expenseRepository.fetchExpenses(tripId: tripId)
-        async let settlements = settlementRepository.fetchSettlements(tripId: tripId)
-        async let participants = participantRepository.fetchParticipants(tripId: tripId)
-
-        let (loadedExpenses, loadedSettlements, loadedParticipants) = try await (
-            expenses,
-            settlements,
-            participants
-        )
+        let loadedExpenses = try await expenseRepository.fetchExpenses(tripId: tripId)
+        let loadedSettlements = try await settlementRepository.fetchSettlements(tripId: tripId)
+        let loadedParticipants = try await participantRepository.fetchParticipants(tripId: tripId)
 
         let debts = BalanceCalculator.makeDebts(
             expenses: loadedExpenses,

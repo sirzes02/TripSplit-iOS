@@ -68,7 +68,7 @@ final class DependencyContainer {
             configurations: [configuration]
         )
         AppLogger.persistence.info(
-            "Initialized SwiftData container for environment: \\(String(describing: environment))"
+            "Initialized SwiftData container for environment: \(String(describing: environment))"
         )
 
         modelContainer = container

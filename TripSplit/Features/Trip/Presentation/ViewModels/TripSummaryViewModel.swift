@@ -46,15 +46,9 @@ final class TripSummaryViewModel {
         errorMessage = nil
 
         do {
-            async let loadedExpenses = expenseUseCase.fetchExpenses(tripId: tripId)
-            async let loadedParticipants = participantUseCase.fetchParticipants(tripId: tripId)
-            async let loadedSettlements = settlementUseCase.fetchSettlements(tripId: tripId)
-
-            let (expenses, participants, settlements) = try await (
-                loadedExpenses,
-                loadedParticipants,
-                loadedSettlements
-            )
+            let expenses = try await expenseUseCase.fetchExpenses(tripId: tripId)
+            let participants = try await participantUseCase.fetchParticipants(tripId: tripId)
+            let settlements = try await settlementUseCase.fetchSettlements(tripId: tripId)
 
             self.participants = participants
             totalSpent = makeTotals(from: expenses)
