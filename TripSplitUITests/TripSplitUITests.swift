@@ -80,7 +80,7 @@ final class TripSplitUITests: XCTestCase {
     @MainActor
     func testLaunchPerformance() {
         measure(metrics: [XCTApplicationLaunchMetric()]) {
-            launchApp()
+            _ = launchApp()
         }
     }
 
