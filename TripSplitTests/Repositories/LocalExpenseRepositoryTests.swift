@@ -5,13 +5,15 @@
 //  Created by Santiago Varela on 15/11/26.
 //
 
+import Foundation
 import SwiftData
+import Testing
 @testable import TripSplit
 import UIKit
-import XCTest
 
 @MainActor
-final class LocalExpenseRepositoryTests: XCTestCase {
+@Suite("LocalExpenseRepository")
+struct LocalExpenseRepositoryTests {
     private struct TestEnvironment {
         let sut: LocalExpenseRepository
         let context: ModelContext
@@ -90,26 +92,29 @@ final class LocalExpenseRepositoryTests: XCTestCase {
         try context.save()
     }
 
-    func testFetchExpenses_whenEmpty_returnsEmptyArray() async throws {
+    @Test("Fetch Expenses When Empty Returns Empty Array")
+    func fetchExpenses_whenEmpty_returnsEmptyArray() async throws {
         let env = try makeSUT()
 
         let expenses = try await env.sut.fetchExpenses(tripId: TestData.trip.id)
-        XCTAssertTrue(expenses.isEmpty)
+        #expect(expenses.isEmpty)
     }
 
-    func testSaveExpense_insertsExpenseWithShares() async throws {
+    @Test("Save Expense Inserts Expense With Shares")
+    func saveExpense_insertsExpenseWithShares() async throws {
         let env = try makeSUT()
         try insertTripAndParticipants(in: env.context)
 
         try await env.sut.saveExpense(TestData.expense)
         let expenses = try await env.sut.fetchExpenses(tripId: TestData.trip.id)
 
-        XCTAssertEqual(expenses.count, 1)
-        XCTAssertEqual(expenses.first?.id, TestData.expense.id)
-        XCTAssertEqual(expenses.first?.shares.count, 2)
+        #expect(expenses.count == 1)
+        #expect(expenses.first?.id == TestData.expense.id)
+        #expect(expenses.first?.shares.count == 2)
     }
 
-    func testSaveExpense_updatesExistingExpenseAndReplacesShares() async throws {
+    @Test("Save Expense Updates Existing Expense And Replaces Shares")
+    func saveExpense_updatesExistingExpenseAndReplacesShares() async throws {
         let env = try makeSUT()
         try insertTripAndParticipants(in: env.context)
         try await env.sut.saveExpense(TestData.expense)
@@ -127,13 +132,14 @@ final class LocalExpenseRepositoryTests: XCTestCase {
         try await env.sut.saveExpense(updated)
 
         let expenses = try await env.sut.fetchExpenses(tripId: TestData.trip.id)
-        XCTAssertEqual(expenses.count, 1)
-        XCTAssertEqual(expenses.first?.description, "Updated dinner")
-        XCTAssertEqual(expenses.first?.amountCents, 15000)
-        XCTAssertEqual(expenses.first?.shares.count, 1)
+        #expect(expenses.count == 1)
+        #expect(expenses.first?.description == "Updated dinner")
+        #expect(expenses.first?.amountCents == 15000)
+        #expect(expenses.first?.shares.count == 1)
     }
 
-    func testSaveExpense_withReceipt_savesFileAndAttachmentReference() async throws {
+    @Test("Save Expense With Receipt Saves File And Attachment Reference")
+    func saveExpense_withReceipt_savesFileAndAttachmentReference() async throws {
         let env = try makeSUT()
         try insertTripAndParticipants(in: env.context)
 
@@ -145,32 +151,35 @@ final class LocalExpenseRepositoryTests: XCTestCase {
         try await env.sut.saveExpense(expense, receiptData: receiptData)
 
         let fetched = try await env.sut.fetchExpenses(tripId: TestData.trip.id)
-        XCTAssertEqual(fetched.first?.receiptAttachmentId, attachmentId)
+        #expect(fetched.first?.receiptAttachmentId == attachmentId)
         let savedData = try env.sut.fetchReceiptData(attachmentId: attachmentId)
-        XCTAssertNotNil(UIImage(data: savedData))
-        XCTAssertLessThanOrEqual(savedData.count, ReceiptImageProcessor.maxStoredBytes)
+        #expect(UIImage(data: savedData) != nil)
+        #expect(savedData.count <= ReceiptImageProcessor.maxStoredBytes)
     }
 
-    func testSaveExpense_whenReceiptDataIsNotAnImage_throwsInvalidData() async throws {
+    @Test("Save Expense When Receipt Data Is Not An Image Throws Invalid Data")
+    func saveExpense_whenReceiptDataIsNotAnImage_throwsInvalidData() async throws {
         let env = try makeSUT()
         try insertTripAndParticipants(in: env.context)
 
         var expense = TestData.expense
         expense.receiptAttachmentId = UUID()
 
-        do {
+        let error = await #expect(throws: RepositoryError.self) {
             try await env.sut.saveExpense(expense, receiptData: Data([0x01, 0x02]))
-            XCTFail("Expected RepositoryError.invalidData")
-        } catch RepositoryError.invalidData {
-            // Expected error.
+        }
+        guard case .invalidData = error else {
+            Issue.record("Expected RepositoryError.invalidData, got \(String(describing: error))")
+            return
         }
 
         let expenses = try await env.sut.fetchExpenses(tripId: TestData.trip.id)
-        XCTAssertTrue(expenses.isEmpty)
-        XCTAssertTrue(env.receiptStore.files.isEmpty)
+        #expect(expenses.isEmpty)
+        #expect(env.receiptStore.files.isEmpty)
     }
 
-    func testSaveExpense_whenReceiptFileSaveFails_doesNotPersistExpense() async throws {
+    @Test("Save Expense When Receipt File Save Fails Does Not Persist Expense")
+    func saveExpense_whenReceiptFileSaveFails_doesNotPersistExpense() async throws {
         let env = try makeSUT()
         try insertTripAndParticipants(in: env.context)
         env.receiptStore.saveError = RepositoryError.operationFailed
@@ -178,19 +187,21 @@ final class LocalExpenseRepositoryTests: XCTestCase {
         var expense = TestData.expense
         expense.receiptAttachmentId = UUID()
 
-        do {
+        let error = await #expect(throws: RepositoryError.self) {
             try await env.sut.saveExpense(expense, receiptData: makeReceiptData())
-            XCTFail("Expected RepositoryError.operationFailed")
-        } catch RepositoryError.operationFailed {
-            // Expected error.
+        }
+        guard case .operationFailed = error else {
+            Issue.record("Expected RepositoryError.operationFailed, got \(String(describing: error))")
+            return
         }
 
         let expenses = try await env.sut.fetchExpenses(tripId: TestData.trip.id)
-        XCTAssertTrue(expenses.isEmpty)
-        XCTAssertTrue(env.receiptStore.files.isEmpty)
+        #expect(expenses.isEmpty)
+        #expect(env.receiptStore.files.isEmpty)
     }
 
-    func testSaveExpense_whenSwiftDataSaveFails_removesNewReceiptFile() async throws {
+    @Test("Save Expense When Swift Data Save Fails Removes New Receipt File")
+    func saveExpense_whenSwiftDataSaveFails_removesNewReceiptFile() async throws {
         let env = try makeSUT(saveContext: {
             throw RepositoryError.operationFailed
         })
@@ -199,47 +210,52 @@ final class LocalExpenseRepositoryTests: XCTestCase {
         var expense = TestData.expense
         expense.receiptAttachmentId = UUID()
 
-        do {
+        let error = await #expect(throws: RepositoryError.self) {
             try await env.sut.saveExpense(expense, receiptData: makeReceiptData())
-            XCTFail("Expected SwiftData save to fail")
-        } catch RepositoryError.operationFailed {
-            // Expected error.
+        }
+        guard case .operationFailed = error else {
+            Issue.record("Expected RepositoryError.operationFailed, got \(String(describing: error))")
+            return
         }
 
         let expenses = try await env.sut.fetchExpenses(tripId: TestData.trip.id)
-        XCTAssertTrue(expenses.isEmpty)
-        XCTAssertTrue(env.receiptStore.files.isEmpty)
+        #expect(expenses.isEmpty)
+        #expect(env.receiptStore.files.isEmpty)
     }
 
-    func testCleanupOrphanedReceiptFiles_removesFilesWithoutAttachmentEntity() throws {
+    @Test("Cleanup Orphaned Receipt Files Removes Files Without Attachment Entity")
+    func cleanupOrphanedReceiptFiles_removesFilesWithoutAttachmentEntity() throws {
         let env = try makeSUT()
         let orphanId = UUID()
         env.receiptStore.addOrphan(data: makeReceiptData(), id: orphanId)
 
         try env.sut.cleanupOrphanedReceiptFiles()
 
-        XCTAssertNil(env.receiptStore.files[orphanId])
+        #expect(env.receiptStore.files[orphanId] == nil)
     }
 
-    func testSaveExpense_withNewAttachmentAndNoData_throwsInvalidData() async throws {
+    @Test("Save Expense With New Attachment And No Data Throws Invalid Data")
+    func saveExpense_withNewAttachmentAndNoData_throwsInvalidData() async throws {
         let env = try makeSUT()
         try insertTripAndParticipants(in: env.context)
 
         var expense = TestData.expense
         expense.receiptAttachmentId = UUID()
 
-        do {
+        let error = await #expect(throws: RepositoryError.self) {
             try await env.sut.saveExpense(expense)
-            XCTFail("Expected RepositoryError.invalidData")
-        } catch RepositoryError.invalidData {
-            // Expected error.
+        }
+        guard case .invalidData = error else {
+            Issue.record("Expected RepositoryError.invalidData, got \(String(describing: error))")
+            return
         }
 
         let expenses = try await env.sut.fetchExpenses(tripId: TestData.trip.id)
-        XCTAssertTrue(expenses.isEmpty)
+        #expect(expenses.isEmpty)
     }
 
-    func testSaveExpense_replacingReceiptDeletesOldFileAndStoresNewFile() async throws {
+    @Test("Save Expense Replacing Receipt Deletes Old File And Stores New File")
+    func saveExpense_replacingReceiptDeletesOldFileAndStoresNewFile() async throws {
         let env = try makeSUT()
         try insertTripAndParticipants(in: env.context)
 
@@ -254,16 +270,17 @@ final class LocalExpenseRepositoryTests: XCTestCase {
         expense.receiptAttachmentId = newAttachmentId
         try await env.sut.saveExpense(expense, receiptData: newData)
 
-        XCTAssertNil(env.receiptStore.files[oldAttachmentId])
-        XCTAssertNotNil(env.receiptStore.files[newAttachmentId])
-        XCTAssertNotEqual(env.receiptStore.files[newAttachmentId], oldData)
+        #expect(env.receiptStore.files[oldAttachmentId] == nil)
+        #expect(env.receiptStore.files[newAttachmentId] != nil)
+        #expect(env.receiptStore.files[newAttachmentId] != oldData)
         let fetched = try await env.sut.fetchExpenses(tripId: TestData.trip.id)
-        XCTAssertEqual(fetched.first?.receiptAttachmentId, newAttachmentId)
+        #expect(fetched.first?.receiptAttachmentId == newAttachmentId)
         let attachments = try env.context.fetch(FetchDescriptor<ExpenseAttachmentEntity>())
-        XCTAssertEqual(attachments.map(\.id), [newAttachmentId])
+        #expect(attachments.map(\.id) == [newAttachmentId])
     }
 
-    func testSaveExpense_removingReceiptDeletesOldFile() async throws {
+    @Test("Save Expense Removing Receipt Deletes Old File")
+    func saveExpense_removingReceiptDeletesOldFile() async throws {
         let env = try makeSUT()
         try insertTripAndParticipants(in: env.context)
 
@@ -276,25 +293,28 @@ final class LocalExpenseRepositoryTests: XCTestCase {
         expense.receiptAttachmentId = nil
         try await env.sut.saveExpense(expense)
 
-        XCTAssertNil(env.receiptStore.files[attachmentId])
+        #expect(env.receiptStore.files[attachmentId] == nil)
         let fetched = try await env.sut.fetchExpenses(tripId: TestData.trip.id)
-        XCTAssertNil(fetched.first?.receiptAttachmentId)
+        #expect(fetched.first?.receiptAttachmentId == nil)
         let attachments = try env.context.fetch(FetchDescriptor<ExpenseAttachmentEntity>())
-        XCTAssertTrue(attachments.isEmpty)
+        #expect(attachments.isEmpty)
     }
 
-    func testSaveExpense_whenTripOrPayerIsMissing_throwsNotFound() async throws {
+    @Test("Save Expense When Trip Or Payer Is Missing Throws Not Found")
+    func saveExpense_whenTripOrPayerIsMissing_throwsNotFound() async throws {
         let env = try makeSUT()
 
-        do {
+        let error = await #expect(throws: RepositoryError.self) {
             try await env.sut.saveExpense(TestData.expense)
-            XCTFail("Expected RepositoryError.notFound")
-        } catch RepositoryError.notFound {
-            // Expected error.
+        }
+        guard case .notFound = error else {
+            Issue.record("Expected RepositoryError.notFound, got \(String(describing: error))")
+            return
         }
     }
 
-    func testDeleteExpense_removesExpense() async throws {
+    @Test("Delete Expense Removes Expense")
+    func deleteExpense_removesExpense() async throws {
         let env = try makeSUT()
         try insertTripAndParticipants(in: env.context)
         try await env.sut.saveExpense(TestData.expense)
@@ -302,10 +322,11 @@ final class LocalExpenseRepositoryTests: XCTestCase {
         try await env.sut.deleteExpense(id: TestData.expense.id)
 
         let expenses = try await env.sut.fetchExpenses(tripId: TestData.trip.id)
-        XCTAssertTrue(expenses.isEmpty)
+        #expect(expenses.isEmpty)
     }
 
-    func testDeleteExpense_deletesReceiptFile() async throws {
+    @Test("Delete Expense Deletes Receipt File")
+    func deleteExpense_deletesReceiptFile() async throws {
         let env = try makeSUT()
         try insertTripAndParticipants(in: env.context)
 
@@ -316,17 +337,19 @@ final class LocalExpenseRepositoryTests: XCTestCase {
 
         try await env.sut.deleteExpense(id: expense.id)
 
-        XCTAssertNil(env.receiptStore.files[attachmentId])
+        #expect(env.receiptStore.files[attachmentId] == nil)
     }
 
-    func testDeleteExpense_whenMissing_throwsNotFound() async throws {
+    @Test("Delete Expense When Missing Throws Not Found")
+    func deleteExpense_whenMissing_throwsNotFound() async throws {
         let env = try makeSUT()
 
-        do {
+        let error = await #expect(throws: RepositoryError.self) {
             try await env.sut.deleteExpense(id: UUID())
-            XCTFail("Expected RepositoryError.notFound")
-        } catch RepositoryError.notFound {
-            // Expected error.
+        }
+        guard case .notFound = error else {
+            Issue.record("Expected RepositoryError.notFound, got \(String(describing: error))")
+            return
         }
     }
 }

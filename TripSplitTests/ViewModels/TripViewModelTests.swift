@@ -5,14 +5,17 @@
 //  Created by Santiago Varela on 15/11/26.
 //
 
+import Foundation
+import Testing
 @testable import TripSplit
-import XCTest
 
 @MainActor
-final class TripViewModelTests: XCTestCase {
+@Suite("TripViewModel")
+struct TripViewModelTests {
     // MARK: - Load Trips
 
-    func testLoadTrips_whenRepositorySucceeds() async {
+    @Test("Load Trips When Repository Succeeds")
+    func loadTrips_whenRepositorySucceeds() async {
         let repository = MockTripRepository()
         repository.trips = [TestData.trip, TestData.anotherTrip]
 
@@ -20,29 +23,31 @@ final class TripViewModelTests: XCTestCase {
 
         await sut.loadTrips()
 
-        XCTAssertEqual(sut.trips.count, 2)
-        XCTAssertEqual(sut.trips.map(\.id), [
+        #expect(sut.trips.count == 2)
+        #expect(sut.trips.map(\.id) == [
             TestData.trip.id,
             TestData.anotherTrip.id,
         ])
-        XCTAssertFalse(sut.isLoading)
-        XCTAssertNil(sut.errorMessage)
-        XCTAssertEqual(repository.fetchCallCount, 1)
+        #expect(!sut.isLoading)
+        #expect(sut.errorMessage == nil)
+        #expect(repository.fetchCallCount == 1)
     }
 
-    func testLoadTrips_whenRepositoryReturnsEmptyList() async {
+    @Test("Load Trips When Repository Returns Empty List")
+    func loadTrips_whenRepositoryReturnsEmptyList() async {
         let repository = MockTripRepository()
         let sut = TripViewModel(repository: repository)
 
         await sut.loadTrips()
 
-        XCTAssertTrue(sut.trips.isEmpty)
-        XCTAssertFalse(sut.isLoading)
-        XCTAssertNil(sut.errorMessage)
-        XCTAssertEqual(repository.fetchCallCount, 1)
+        #expect(sut.trips.isEmpty)
+        #expect(!sut.isLoading)
+        #expect(sut.errorMessage == nil)
+        #expect(repository.fetchCallCount == 1)
     }
 
-    func testLoadTrips_whenRepositoryFails() async {
+    @Test("Load Trips When Repository Fails")
+    func loadTrips_whenRepositoryFails() async {
         let repository = MockTripRepository()
         repository.fetchError = MockRepositoryError.fetchFailed
 
@@ -50,12 +55,13 @@ final class TripViewModelTests: XCTestCase {
 
         await sut.loadTrips()
 
-        XCTAssertTrue(sut.trips.isEmpty)
-        XCTAssertFalse(sut.isLoading)
-        XCTAssertEqual(sut.errorMessage, String(localized: AppStrings.tripsLoadError))
+        #expect(sut.trips.isEmpty)
+        #expect(!sut.isLoading)
+        #expect(sut.errorMessage == String(localized: AppStrings.tripsLoadError))
     }
 
-    func testLoadTrips_fetchesParticipantCountsInOneOperation() async {
+    @Test("Load Trips Fetches Participant Counts In One Operation")
+    func loadTrips_fetchesParticipantCountsInOneOperation() async {
         let repository = MockTripRepository()
         repository.trips = [TestData.trip, TestData.anotherTrip]
 
@@ -74,34 +80,30 @@ final class TripViewModelTests: XCTestCase {
 
         await sut.loadTrips()
 
-        XCTAssertEqual(
-            sut.participantCount(for: TestData.trip.id),
-            1
-        )
-        XCTAssertEqual(
-            sut.participantCount(for: TestData.anotherTrip.id),
-            1
-        )
-        XCTAssertEqual(participantRepository.fetchParticipantCountsCallCount, 1)
-        XCTAssertEqual(participantRepository.fetchCallCount, 0)
+        #expect(sut.participantCount(for: TestData.trip.id) == 1)
+        #expect(sut.participantCount(for: TestData.anotherTrip.id) == 1)
+        #expect(participantRepository.fetchParticipantCountsCallCount == 1)
+        #expect(participantRepository.fetchCallCount == 0)
     }
 
     // MARK: - Create Trip
 
-    func testCreateTrip_whenRepositorySucceeds() async {
+    @Test("Create Trip When Repository Succeeds")
+    func createTrip_whenRepositorySucceeds() async {
         let repository = MockTripRepository()
         let sut = TripViewModel(repository: repository)
 
         _ = await sut.createTrip(TestData.trip)
 
-        XCTAssertEqual(repository.saveCallCount, 1)
-        XCTAssertEqual(repository.fetchCallCount, 1)
-        XCTAssertEqual(sut.trips.count, 1)
-        XCTAssertEqual(sut.trips.first?.id, TestData.trip.id)
-        XCTAssertNil(sut.errorMessage)
+        #expect(repository.saveCallCount == 1)
+        #expect(repository.fetchCallCount == 1)
+        #expect(sut.trips.count == 1)
+        #expect(sut.trips.first?.id == TestData.trip.id)
+        #expect(sut.errorMessage == nil)
     }
 
-    func testCreateTrip_whenRepositoryFails() async {
+    @Test("Create Trip When Repository Fails")
+    func createTrip_whenRepositoryFails() async {
         let repository = MockTripRepository()
         repository.saveError = MockRepositoryError.saveFailed
 
@@ -109,15 +111,16 @@ final class TripViewModelTests: XCTestCase {
 
         _ = await sut.createTrip(TestData.trip)
 
-        XCTAssertEqual(repository.saveCallCount, 1)
-        XCTAssertEqual(repository.fetchCallCount, 0)
-        XCTAssertTrue(sut.trips.isEmpty)
-        XCTAssertEqual(sut.errorMessage, String(localized: AppStrings.tripsSaveError))
+        #expect(repository.saveCallCount == 1)
+        #expect(repository.fetchCallCount == 0)
+        #expect(sut.trips.isEmpty)
+        #expect(sut.errorMessage == String(localized: AppStrings.tripsSaveError))
     }
 
     // MARK: - Delete Trip
 
-    func testDeleteTrip_whenRepositorySucceeds() async {
+    @Test("Delete Trip When Repository Succeeds")
+    func deleteTrip_whenRepositorySucceeds() async {
         let repository = MockTripRepository()
         repository.trips = [
             TestData.trip,
@@ -129,14 +132,15 @@ final class TripViewModelTests: XCTestCase {
 
         await sut.deleteTrip(TestData.trip)
 
-        XCTAssertEqual(repository.deleteCallCount, 1)
-        XCTAssertEqual(repository.fetchCallCount, 1)
-        XCTAssertEqual(sut.trips.count, 1)
-        XCTAssertEqual(sut.trips.first?.id, TestData.anotherTrip.id)
-        XCTAssertNil(sut.errorMessage)
+        #expect(repository.deleteCallCount == 1)
+        #expect(repository.fetchCallCount == 1)
+        #expect(sut.trips.count == 1)
+        #expect(sut.trips.first?.id == TestData.anotherTrip.id)
+        #expect(sut.errorMessage == nil)
     }
 
-    func testDeleteTrip_whenRepositoryFails() async {
+    @Test("Delete Trip When Repository Fails")
+    func deleteTrip_whenRepositoryFails() async {
         let repository = MockTripRepository()
         repository.trips = [
             TestData.trip,
@@ -148,9 +152,9 @@ final class TripViewModelTests: XCTestCase {
 
         await sut.deleteTrip(TestData.trip)
 
-        XCTAssertEqual(repository.deleteCallCount, 1)
-        XCTAssertEqual(repository.fetchCallCount, 0)
-        XCTAssertEqual(sut.trips.count, 0)
-        XCTAssertEqual(sut.errorMessage, String(localized: AppStrings.tripsDeleteError))
+        #expect(repository.deleteCallCount == 1)
+        #expect(repository.fetchCallCount == 0)
+        #expect(sut.trips.isEmpty)
+        #expect(sut.errorMessage == String(localized: AppStrings.tripsDeleteError))
     }
 }

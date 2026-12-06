@@ -5,25 +5,30 @@
 //  Created by Santiago Varela on 15/11/26.
 //
 
+import Foundation
+import Testing
 @testable import TripSplit
-import XCTest
 
-final class ExpenseTests: XCTestCase {
-    func testInit_setsProvidedValues() {
+@MainActor
+@Suite("Expense")
+struct ExpenseTests {
+    @Test("Init sets Provided Values")
+    func init_setsProvidedValues() {
         let expense = TestData.expense
 
-        XCTAssertEqual(expense.id, TestData.expense.id)
-        XCTAssertEqual(expense.tripId, TestData.trip.id)
-        XCTAssertEqual(expense.description, "Dinner")
-        XCTAssertEqual(expense.amountCents, 12000)
-        XCTAssertEqual(expense.currencyCode, "COP")
-        XCTAssertEqual(expense.paidByParticipantId, TestData.participant.id)
-        XCTAssertEqual(expense.occurredAt, Date(timeIntervalSince1970: 1_800_100_000))
-        XCTAssertEqual(expense.createdAt, Date(timeIntervalSince1970: 1_800_100_100))
-        XCTAssertEqual(expense.shares.count, 2)
+        #expect(expense.id == TestData.expense.id)
+        #expect(expense.tripId == TestData.trip.id)
+        #expect(expense.description == "Dinner")
+        #expect(expense.amountCents == 12000)
+        #expect(expense.currencyCode == "COP")
+        #expect(expense.paidByParticipantId == TestData.participant.id)
+        #expect(expense.occurredAt == Date(timeIntervalSince1970: 1_800_100_000))
+        #expect(expense.createdAt == Date(timeIntervalSince1970: 1_800_100_100))
+        #expect(expense.shares.count == 2)
     }
 
-    func testInit_defaultsIdDatesAndShares() {
+    @Test("Init defaults Id Dates And Shares")
+    func init_defaultsIdDatesAndShares() {
         let before = Date.now
         let expense = Expense(
             tripId: TestData.trip.id,
@@ -33,21 +38,24 @@ final class ExpenseTests: XCTestCase {
             paidByParticipantId: TestData.participant.id
         )
 
-        XCTAssertNotEqual(expense.id, UUID())
-        XCTAssertGreaterThanOrEqual(expense.createdAt, before)
-        XCTAssertGreaterThanOrEqual(expense.occurredAt, before)
-        XCTAssertTrue(expense.shares.isEmpty)
+        #expect(expense.id != UUID())
+        #expect(expense.createdAt >= before)
+        #expect(expense.occurredAt >= before)
+        #expect(expense.shares.isEmpty)
     }
 }
 
-final class ExpenseShareTests: XCTestCase {
-    func testInit_setsProvidedValues() {
+@MainActor
+@Suite("ExpenseShare")
+struct ExpenseShareTests {
+    @Test("Init sets Provided Values")
+    func init_setsProvidedValues() {
         let share = TestData.expenseShare
 
-        XCTAssertEqual(share.id, TestData.expenseShare.id)
-        XCTAssertEqual(share.expenseId, TestData.expense.id)
-        XCTAssertEqual(share.participantId, TestData.participant.id)
-        XCTAssertEqual(share.shareBasisPoints, 5000)
-        XCTAssertEqual(share.amountOwedCents, 6000)
+        #expect(share.id == TestData.expenseShare.id)
+        #expect(share.expenseId == TestData.expense.id)
+        #expect(share.participantId == TestData.participant.id)
+        #expect(share.shareBasisPoints == 5000)
+        #expect(share.amountOwedCents == 6000)
     }
 }

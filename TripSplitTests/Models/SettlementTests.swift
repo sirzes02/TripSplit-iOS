@@ -5,24 +5,29 @@
 //  Created by Santiago Varela on 15/11/26.
 //
 
+import Foundation
+import Testing
 @testable import TripSplit
-import XCTest
 
-final class SettlementTests: XCTestCase {
-    func testInit_setsProvidedValues() {
+@MainActor
+@Suite("Settlement")
+struct SettlementTests {
+    @Test("Init Sets Provided Values")
+    func init_setsProvidedValues() {
         let settlement = TestData.settlement
 
-        XCTAssertEqual(settlement.id, TestData.settlement.id)
-        XCTAssertEqual(settlement.tripId, TestData.trip.id)
-        XCTAssertEqual(settlement.fromParticipantId, TestData.participant.id)
-        XCTAssertEqual(settlement.toParticipantId, TestData.anotherParticipant.id)
-        XCTAssertEqual(settlement.amountCents, 6000)
-        XCTAssertEqual(settlement.currencyCode, "COP")
-        XCTAssertEqual(settlement.paidAt, Date(timeIntervalSince1970: 1_800_200_000))
-        XCTAssertEqual(settlement.note, "Dinner reimbursement")
+        #expect(settlement.id == TestData.settlement.id)
+        #expect(settlement.tripId == TestData.trip.id)
+        #expect(settlement.fromParticipantId == TestData.participant.id)
+        #expect(settlement.toParticipantId == TestData.anotherParticipant.id)
+        #expect(settlement.amountCents == 6000)
+        #expect(settlement.currencyCode == "COP")
+        #expect(settlement.paidAt == Date(timeIntervalSince1970: 1_800_200_000))
+        #expect(settlement.note == "Dinner reimbursement")
     }
 
-    func testInit_defaultsIdAndPaidAt() {
+    @Test("Init Defaults Id And Paid At")
+    func init_defaultsIdAndPaidAt() {
         let before = Date.now
         let settlement = Settlement(
             tripId: TestData.trip.id,
@@ -32,8 +37,8 @@ final class SettlementTests: XCTestCase {
             currencyCode: "COP"
         )
 
-        XCTAssertNotEqual(settlement.id, UUID())
-        XCTAssertGreaterThanOrEqual(settlement.paidAt, before)
-        XCTAssertNil(settlement.note)
+        #expect(settlement.id != UUID())
+        #expect(settlement.paidAt >= before)
+        #expect(settlement.note == nil)
     }
 }

@@ -8,6 +8,7 @@
 import Foundation
 @testable import TripSplit
 
+@MainActor
 enum TestData {
     // MARK: - Trips
 

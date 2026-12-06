@@ -5,12 +5,14 @@
 //  Created by Santiago Varela on 15/11/26.
 //
 
+import Foundation
 import SwiftData
+import Testing
 @testable import TripSplit
-import XCTest
 
 @MainActor
-final class LocalSettlementRepositoryTests: XCTestCase {
+@Suite("LocalSettlementRepository")
+struct LocalSettlementRepositoryTests {
     private struct TestEnvironment {
         let sut: LocalSettlementRepository
         let context: ModelContext
@@ -33,27 +35,30 @@ final class LocalSettlementRepositoryTests: XCTestCase {
         try context.save()
     }
 
-    func testFetchSettlements_whenEmpty_returnsEmptyArray() async throws {
+    @Test("Fetch Settlements When Empty Returns Empty Array")
+    func fetchSettlements_whenEmpty_returnsEmptyArray() async throws {
         let env = try makeSUT()
 
         let settlements = try await env.sut.fetchSettlements(tripId: TestData.trip.id)
-        XCTAssertTrue(settlements.isEmpty)
+        #expect(settlements.isEmpty)
     }
 
-    func testSaveSettlement_insertsSettlement() async throws {
+    @Test("Save Settlement Inserts Settlement")
+    func saveSettlement_insertsSettlement() async throws {
         let env = try makeSUT()
         try insertTripAndParticipants(in: env.context)
 
         try await env.sut.saveSettlement(TestData.settlement)
         let settlements = try await env.sut.fetchSettlements(tripId: TestData.trip.id)
 
-        XCTAssertEqual(settlements.count, 1)
-        XCTAssertEqual(settlements.first?.id, TestData.settlement.id)
-        XCTAssertEqual(settlements.first?.fromParticipantId, TestData.participant.id)
-        XCTAssertEqual(settlements.first?.toParticipantId, TestData.anotherParticipant.id)
+        #expect(settlements.count == 1)
+        #expect(settlements.first?.id == TestData.settlement.id)
+        #expect(settlements.first?.fromParticipantId == TestData.participant.id)
+        #expect(settlements.first?.toParticipantId == TestData.anotherParticipant.id)
     }
 
-    func testSaveSettlement_updatesExistingSettlement() async throws {
+    @Test("Save Settlement Updates Existing Settlement")
+    func saveSettlement_updatesExistingSettlement() async throws {
         let env = try makeSUT()
         try insertTripAndParticipants(in: env.context)
         try await env.sut.saveSettlement(TestData.settlement)
@@ -64,23 +69,26 @@ final class LocalSettlementRepositoryTests: XCTestCase {
         try await env.sut.saveSettlement(updated)
 
         let settlements = try await env.sut.fetchSettlements(tripId: TestData.trip.id)
-        XCTAssertEqual(settlements.count, 1)
-        XCTAssertEqual(settlements.first?.amountCents, 8000)
-        XCTAssertEqual(settlements.first?.note, "Updated reimbursement")
+        #expect(settlements.count == 1)
+        #expect(settlements.first?.amountCents == 8000)
+        #expect(settlements.first?.note == "Updated reimbursement")
     }
 
-    func testSaveSettlement_whenTripOrParticipantsAreMissing_throwsNotFound() async throws {
+    @Test("Save Settlement When Trip Or Participants Are Missing Throws Not Found")
+    func saveSettlement_whenTripOrParticipantsAreMissing_throwsNotFound() async throws {
         let env = try makeSUT()
 
-        do {
+        let error = await #expect(throws: RepositoryError.self) {
             try await env.sut.saveSettlement(TestData.settlement)
-            XCTFail("Expected RepositoryError.notFound")
-        } catch RepositoryError.notFound {
-            // Expected error.
+        }
+        guard case .notFound = error else {
+            Issue.record("Expected RepositoryError.notFound, got \(String(describing: error))")
+            return
         }
     }
 
-    func testDeleteSettlement_removesSettlement() async throws {
+    @Test("Delete Settlement Removes Settlement")
+    func deleteSettlement_removesSettlement() async throws {
         let env = try makeSUT()
         try insertTripAndParticipants(in: env.context)
         try await env.sut.saveSettlement(TestData.settlement)
@@ -88,17 +96,19 @@ final class LocalSettlementRepositoryTests: XCTestCase {
         try await env.sut.deleteSettlement(id: TestData.settlement.id)
 
         let settlements = try await env.sut.fetchSettlements(tripId: TestData.trip.id)
-        XCTAssertTrue(settlements.isEmpty)
+        #expect(settlements.isEmpty)
     }
 
-    func testDeleteSettlement_whenMissing_throwsNotFound() async throws {
+    @Test("Delete Settlement When Missing Throws Not Found")
+    func deleteSettlement_whenMissing_throwsNotFound() async throws {
         let env = try makeSUT()
 
-        do {
+        let error = await #expect(throws: RepositoryError.self) {
             try await env.sut.deleteSettlement(id: UUID())
-            XCTFail("Expected RepositoryError.notFound")
-        } catch RepositoryError.notFound {
-            // Expected error.
+        }
+        guard case .notFound = error else {
+            Issue.record("Expected RepositoryError.notFound, got \(String(describing: error))")
+            return
         }
     }
 }

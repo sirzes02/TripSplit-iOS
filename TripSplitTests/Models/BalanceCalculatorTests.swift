@@ -1,9 +1,12 @@
 import Foundation
+import Testing
 @testable import TripSplit
-import XCTest
 
-final class BalanceCalculatorTests: XCTestCase {
-    func testMakeDebtsAggregatesMultipleExpensesIntoOneDebt() {
+@MainActor
+@Suite("BalanceCalculator")
+struct BalanceCalculatorTests {
+    @Test("Make Debts Aggregates Multiple Expenses Into One  Debt")
+    func makeDebtsAggregatesMultipleExpensesIntoOneDebt() {
         let tripId = UUID()
         let payer = Participant(name: "Dahiana")
         let debtor = Participant(name: "Estef")
@@ -51,15 +54,16 @@ final class BalanceCalculatorTests: XCTestCase {
             participants: [payer, debtor]
         )
 
-        XCTAssertEqual(debts.count, 1)
-        XCTAssertEqual(debts.first?.debtorName, "Estef")
-        XCTAssertEqual(debts.first?.creditorName, "Dahiana")
-        XCTAssertEqual(debts.first?.amountCents, 700_000)
-        XCTAssertEqual(debts.first?.currencyCode, "COP")
-        XCTAssertFalse(debts.first?.id.isEmpty ?? true)
+        #expect(debts.count == 1)
+        #expect(debts.first?.debtorName == "Estef")
+        #expect(debts.first?.creditorName == "Dahiana")
+        #expect(debts.first?.amountCents == 700_000)
+        #expect(debts.first?.currencyCode == "COP")
+        #expect(!(debts.first?.id.isEmpty ?? true))
     }
 
-    func testMakeDebtsFallsBackToEqualTripSplitWhenExpenseHasNoShares() {
+    @Test("Make Debts Falls Back To Equal TripSplit When Expense Has No Shares")
+    func makeDebtsFallsBackToEqualTripSplitWhenExpenseHasNoShares() {
         let tripId = UUID()
         let payer = Participant(name: "Dahiana")
         let debtor = Participant(name: "Estef")
@@ -77,9 +81,9 @@ final class BalanceCalculatorTests: XCTestCase {
             participants: [payer, debtor]
         )
 
-        XCTAssertEqual(debts.count, 1)
-        XCTAssertEqual(debts.first?.debtorName, "Estef")
-        XCTAssertEqual(debts.first?.creditorName, "Dahiana")
-        XCTAssertEqual(debts.first?.amountCents, 50000)
+        #expect(debts.count == 1)
+        #expect(debts.first?.debtorName == "Estef")
+        #expect(debts.first?.creditorName == "Dahiana")
+        #expect(debts.first?.amountCents == 50000)
     }
 }

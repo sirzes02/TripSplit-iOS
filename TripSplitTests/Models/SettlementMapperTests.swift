@@ -5,13 +5,16 @@
 //  Created by Santiago Varela on 15/11/26.
 //
 
+import Foundation
 import SwiftData
+import Testing
 @testable import TripSplit
-import XCTest
 
 @MainActor
-final class SettlementMapperTests: XCTestCase {
-    func testToEntity_mapsAllValuesAndRelationships() {
+@Suite("SettlementMapper")
+struct SettlementMapperTests {
+    @Test("To Entity Maps All Values And Relationships")
+    func toEntity_mapsAllValuesAndRelationships() {
         let (trip, participants) = makeTripWithParticipants()
         let entity = SettlementMapper.toEntity(
             TestData.settlement,
@@ -20,16 +23,17 @@ final class SettlementMapperTests: XCTestCase {
             toParticipant: participants[1]
         )
 
-        XCTAssertEqual(entity.id, TestData.settlement.id)
-        XCTAssertEqual(entity.trip?.id, TestData.trip.id)
-        XCTAssertEqual(entity.fromParticipant?.id, TestData.participant.id)
-        XCTAssertEqual(entity.toParticipant?.id, TestData.anotherParticipant.id)
-        XCTAssertEqual(entity.amountCents, TestData.settlement.amountCents)
-        XCTAssertEqual(entity.currencyCode, TestData.settlement.currencyCode)
-        XCTAssertEqual(entity.note, TestData.settlement.note)
+        #expect(entity.id == TestData.settlement.id)
+        #expect(entity.trip?.id == TestData.trip.id)
+        #expect(entity.fromParticipant?.id == TestData.participant.id)
+        #expect(entity.toParticipant?.id == TestData.anotherParticipant.id)
+        #expect(entity.amountCents == TestData.settlement.amountCents)
+        #expect(entity.currencyCode == TestData.settlement.currencyCode)
+        #expect(entity.note == TestData.settlement.note)
     }
 
-    func testToDomain_mapsAllValues() throws {
+    @Test("To Domain Maps All Values")
+    func toDomain_mapsAllValues() throws {
         let (trip, participants) = makeTripWithParticipants()
         let entity = SettlementMapper.toEntity(
             TestData.settlement,
@@ -38,22 +42,23 @@ final class SettlementMapperTests: XCTestCase {
             toParticipant: participants[1]
         )
 
-        let mapped = try XCTUnwrap(SettlementMapper.toDomain(entity))
+        let mapped = try #require(SettlementMapper.toDomain(entity))
 
-        XCTAssertEqual(mapped.id, TestData.settlement.id)
-        XCTAssertEqual(mapped.tripId, TestData.settlement.tripId)
-        XCTAssertEqual(mapped.fromParticipantId, TestData.settlement.fromParticipantId)
-        XCTAssertEqual(mapped.toParticipantId, TestData.settlement.toParticipantId)
-        XCTAssertEqual(mapped.amountCents, TestData.settlement.amountCents)
-        XCTAssertEqual(mapped.currencyCode, TestData.settlement.currencyCode)
-        XCTAssertEqual(mapped.paidAt, TestData.settlement.paidAt)
-        XCTAssertEqual(mapped.note, TestData.settlement.note)
+        #expect(mapped.id == TestData.settlement.id)
+        #expect(mapped.tripId == TestData.settlement.tripId)
+        #expect(mapped.fromParticipantId == TestData.settlement.fromParticipantId)
+        #expect(mapped.toParticipantId == TestData.settlement.toParticipantId)
+        #expect(mapped.amountCents == TestData.settlement.amountCents)
+        #expect(mapped.currencyCode == TestData.settlement.currencyCode)
+        #expect(mapped.paidAt == TestData.settlement.paidAt)
+        #expect(mapped.note == TestData.settlement.note)
     }
 
-    func testToDomain_returnsNilWhenRequiredRelationshipsAreMissing() {
+    @Test("To Domain Returns Nil When Required Relationships Are Missing")
+    func toDomain_returnsNilWhenRequiredRelationshipsAreMissing() {
         let entity = SettlementEntity(amountCents: 1000, currencyCode: "COP")
 
-        XCTAssertNil(SettlementMapper.toDomain(entity))
+        #expect(SettlementMapper.toDomain(entity) == nil)
     }
 
     private func makeTripWithParticipants() -> (TripEntity, [ParticipantEntity]) {

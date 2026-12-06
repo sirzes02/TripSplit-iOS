@@ -5,44 +5,41 @@
 //  Created by Santiago Varela on 15/11/26.
 //
 
+import Foundation
+import Testing
 @testable import TripSplit
-import XCTest
 
-final class ParticipantTests: XCTestCase {
-    func testInit_setsAllProvidedValues() {
+@MainActor
+@Suite("Participant")
+struct ParticipantTests {
+    @Test("Init Sets All Provided Values")
+    func init_setsAllProvidedValues() {
         let participant = TestData.participant
 
-        XCTAssertEqual(participant.id, TestData.participant.id)
-        XCTAssertEqual(participant.name, "Santiago")
-        XCTAssertEqual(participant.email, "santiago@example.com")
-        XCTAssertEqual(
-            participant.createdAt,
-            TestData.participant.createdAt
-        )
+        #expect(participant.id == TestData.participant.id)
+        #expect(participant.name == "Santiago")
+        #expect(participant.email == "santiago@example.com")
+        #expect(participant.createdAt == TestData.participant.createdAt)
     }
 
-    func testInit_withoutEmail_setsEmailToNil() {
+    @Test("Init Without Email Sets Email To Nil")
+    func init_withoutEmail_setsEmailToNil() {
         let participant = Participant(name: "Santiago")
 
-        XCTAssertNil(participant.email)
-        XCTAssertEqual(participant.name, "Santiago")
+        #expect(participant.email == nil)
+        #expect(participant.name == "Santiago")
     }
 
-    func testInit_generatesDefaultValues() {
+    @Test("Init Generates Default Values")
+    func init_generatesDefaultValues() {
         let beforeCreation = Date.now
 
         let participant = Participant(name: "Santiago")
 
         let afterCreation = Date.now
 
-        XCTAssertGreaterThanOrEqual(
-            participant.createdAt,
-            beforeCreation
-        )
+        #expect(participant.createdAt >= beforeCreation)
 
-        XCTAssertLessThanOrEqual(
-            participant.createdAt,
-            afterCreation
-        )
+        #expect(participant.createdAt <= afterCreation)
     }
 }

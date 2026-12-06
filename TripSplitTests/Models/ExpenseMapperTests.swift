@@ -5,13 +5,15 @@
 //  Created by Santiago Varela on 15/11/26.
 //
 
-import SwiftData
+import Foundation
+import Testing
 @testable import TripSplit
-import XCTest
 
 @MainActor
-final class ExpenseMapperTests: XCTestCase {
-    func testToEntity_mapsExpenseAndShares() {
+@Suite("ExpenseMapper")
+struct ExpenseMapperTests {
+    @Test("ToEntity maps Expense And Shares")
+    func toEntity_mapsExpenseAndShares() {
         let (trip, participants) = makeTripWithParticipants()
         let entity = ExpenseMapper.toEntity(
             TestData.expense,
@@ -19,34 +21,36 @@ final class ExpenseMapperTests: XCTestCase {
             paidBy: participants[0]
         )
 
-        XCTAssertEqual(entity.id, TestData.expense.id)
-        XCTAssertEqual(entity.trip?.id, TestData.trip.id)
-        XCTAssertEqual(entity.paidBy?.id, TestData.participant.id)
-        XCTAssertEqual(entity.descriptionText, TestData.expense.description)
-        XCTAssertEqual(entity.amountCents, TestData.expense.amountCents)
-        XCTAssertEqual(entity.shares.count, 2)
+        #expect(entity.id == TestData.expense.id)
+        #expect(entity.trip?.id == TestData.trip.id)
+        #expect(entity.paidBy?.id == TestData.participant.id)
+        #expect(entity.descriptionText == TestData.expense.description)
+        #expect(entity.amountCents == TestData.expense.amountCents)
+        #expect(entity.shares.count == 2)
         let participantIds = Set(entity.shares.compactMap(\.participant?.id))
         let expectedParticipantIds = Set([TestData.participant.id, TestData.anotherParticipant.id])
-        XCTAssertEqual(participantIds, expectedParticipantIds)
+        #expect(participantIds == expectedParticipantIds)
     }
 
-    func testToDomain_mapsExpenseAndShares() throws {
+    @Test("ToDomain maps Expense And Shares")
+    func toDomain_mapsExpenseAndShares() throws {
         let (trip, participants) = makeTripWithParticipants()
         let entity = ExpenseMapper.toEntity(TestData.expense, trip: trip, paidBy: participants[0])
 
-        let mapped = try XCTUnwrap(ExpenseMapper.toDomain(entity))
+        let mapped = try #require(ExpenseMapper.toDomain(entity))
 
-        XCTAssertEqual(mapped.id, TestData.expense.id)
-        XCTAssertEqual(mapped.tripId, TestData.expense.tripId)
-        XCTAssertEqual(mapped.description, TestData.expense.description)
-        XCTAssertEqual(mapped.amountCents, TestData.expense.amountCents)
-        XCTAssertEqual(mapped.currencyCode, TestData.expense.currencyCode)
-        XCTAssertEqual(mapped.paidByParticipantId, TestData.expense.paidByParticipantId)
-        XCTAssertEqual(mapped.shares.count, 2)
-        XCTAssertEqual(Set(mapped.shares.map(\.id)), Set(TestData.expense.shares.map(\.id)))
+        #expect(mapped.id == TestData.expense.id)
+        #expect(mapped.tripId == TestData.expense.tripId)
+        #expect(mapped.description == TestData.expense.description)
+        #expect(mapped.amountCents == TestData.expense.amountCents)
+        #expect(mapped.currencyCode == TestData.expense.currencyCode)
+        #expect(mapped.paidByParticipantId == TestData.expense.paidByParticipantId)
+        #expect(mapped.shares.count == 2)
+        #expect(Set(mapped.shares.map(\.id)) == Set(TestData.expense.shares.map(\.id)))
     }
 
-    func testToDomain_returnsNilWhenRequiredRelationshipsAreMissing() {
+    @Test("ToDomain returns Nil When Required Relationships Are Missing")
+    func toDomain_returnsNilWhenRequiredRelationshipsAreMissing() {
         let entity = ExpenseEntity(
             descriptionText: "Orphan expense",
             amountCents: 500,
@@ -55,7 +59,7 @@ final class ExpenseMapperTests: XCTestCase {
             createdAt: .now
         )
 
-        XCTAssertNil(ExpenseMapper.toDomain(entity))
+        #expect(ExpenseMapper.toDomain(entity) == nil)
     }
 
     private func makeTripWithParticipants() -> (TripEntity, [ParticipantEntity]) {
@@ -70,8 +74,10 @@ final class ExpenseMapperTests: XCTestCase {
 }
 
 @MainActor
-final class ExpenseShareMapperTests: XCTestCase {
-    func testToDomain_mapsShare() throws {
+@Suite("ExpenseShareMapper")
+struct ExpenseShareMapperTests {
+    @Test("ToDomain maps Share")
+    func toDomain_mapsShare() throws {
         let trip = TripMapper.toEntity(TestData.trip)
         let participant = ParticipantMapper.toEntity(TestData.participant, trip: trip)
         let expense = ExpenseEntity(
@@ -90,18 +96,19 @@ final class ExpenseShareMapperTests: XCTestCase {
             participant: participant
         )
 
-        let mapped = try XCTUnwrap(ExpenseShareMapper.toDomain(entity))
+        let mapped = try #require(ExpenseShareMapper.toDomain(entity))
 
-        XCTAssertEqual(mapped.id, TestData.expenseShare.id)
-        XCTAssertEqual(mapped.expenseId, TestData.expenseShare.expenseId)
-        XCTAssertEqual(mapped.participantId, TestData.expenseShare.participantId)
-        XCTAssertEqual(mapped.shareBasisPoints, 5000)
-        XCTAssertEqual(mapped.amountOwedCents, 6000)
+        #expect(mapped.id == TestData.expenseShare.id)
+        #expect(mapped.expenseId == TestData.expenseShare.expenseId)
+        #expect(mapped.participantId == TestData.expenseShare.participantId)
+        #expect(mapped.shareBasisPoints == 5000)
+        #expect(mapped.amountOwedCents == 6000)
     }
 
-    func testToDomain_returnsNilWhenRelationshipsAreMissing() {
+    @Test("ToDomain returns Nil When Relationships Are Missing")
+    func toDomain_returnsNilWhenRelationshipsAreMissing() {
         let entity = ExpenseShareEntity(shareBasisPoints: 5000, amountOwedCents: 6000)
 
-        XCTAssertNil(ExpenseShareMapper.toDomain(entity))
+        #expect(ExpenseShareMapper.toDomain(entity) == nil)
     }
 }

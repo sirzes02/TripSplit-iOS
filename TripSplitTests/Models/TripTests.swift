@@ -5,11 +5,15 @@
 //  Created by Santiago Varela on 15/11/26.
 //
 
+import Foundation
+import Testing
 @testable import TripSplit
-import XCTest
 
-final class TripTests: XCTestCase {
-    func testInit_setsAllProvidedValues() {
+@MainActor
+@Suite("Trip")
+struct TripTests {
+    @Test("Init Sets All Provided Values")
+    func init_setsAllProvidedValues() {
         let id = UUID()
         let startDate = Date.now
         let endDate = startDate.addingTimeInterval(86400)
@@ -23,15 +27,16 @@ final class TripTests: XCTestCase {
             createdAt: createdAt
         )
 
-        XCTAssertEqual(trip.id, id)
-        XCTAssertEqual(trip.name, "Vacation")
-        XCTAssertEqual(trip.destination, "Cartagena")
-        XCTAssertEqual(trip.startDate, startDate)
-        XCTAssertEqual(trip.endDate, endDate)
-        XCTAssertEqual(trip.createdAt, createdAt)
+        #expect(trip.id == id)
+        #expect(trip.name == "Vacation")
+        #expect(trip.destination == "Cartagena")
+        #expect(trip.startDate == startDate)
+        #expect(trip.endDate == endDate)
+        #expect(trip.createdAt == createdAt)
     }
 
-    func testInit_generatesDefaultValues() {
+    @Test("Init Generates Default Values")
+    func init_generatesDefaultValues() {
         let beforeCreation = Date.now
         let trip = Trip(
             name: "Vacation",
@@ -41,14 +46,8 @@ final class TripTests: XCTestCase {
         )
         let afterCreation = Date.now
 
-        XCTAssertNotEqual(trip.id, UUID())
-        XCTAssertGreaterThanOrEqual(
-            trip.createdAt,
-            beforeCreation
-        )
-        XCTAssertLessThanOrEqual(
-            trip.createdAt,
-            afterCreation
-        )
+        #expect(trip.id != UUID())
+        #expect(trip.createdAt >= beforeCreation)
+        #expect(trip.createdAt <= afterCreation)
     }
 }

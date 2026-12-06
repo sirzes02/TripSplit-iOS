@@ -1,18 +1,21 @@
 import Foundation
+import Testing
 @testable import TripSplit
-import XCTest
 
 @MainActor
-final class ExpenseFormViewModelTests: XCTestCase {
-    func testAmountTextUsesCurrentLocaleGrouping() {
+@Suite("ExpenseFormViewModel")
+struct ExpenseFormViewModelTests {
+    @Test("Amount Text Uses Current Locale Grouping")
+    func amountTextUsesCurrentLocaleGrouping() {
         let formatted = ExpenseFormViewModel.amountText(fromCents: 1_000_000)
 
-        XCTAssertFalse(formatted.isEmpty)
-        XCTAssertTrue(formatted.contains("1"))
-        XCTAssertTrue(formatted.contains("000"))
+        #expect(!formatted.isEmpty)
+        #expect(formatted.contains("1"))
+        #expect(formatted.contains("000"))
     }
 
-    func testCanSaveRequiresDescriptionAndParticipants() {
+    @Test("Can Save Requires Description And Participants")
+    func canSaveRequiresDescriptionAndParticipants() {
         let participant = TestData.participant
         let viewModel = ExpenseFormViewModel(
             tripId: TestData.trip.id,
@@ -31,10 +34,11 @@ final class ExpenseFormViewModelTests: XCTestCase {
             receiptAttachmentId: nil
         )
 
-        XCTAssertFalse(viewModel.canSave(invalidDraft))
+        #expect(!viewModel.canSave(invalidDraft))
     }
 
-    func testCanSaveAcceptsValidEqualSplitDraft() {
+    @Test("Can Save Accepts Valid Equal Split Draft")
+    func canSaveAcceptsValidEqualSplitDraft() {
         let participant = TestData.participant
         let viewModel = ExpenseFormViewModel(
             tripId: TestData.trip.id,
@@ -53,10 +57,11 @@ final class ExpenseFormViewModelTests: XCTestCase {
             receiptAttachmentId: nil
         )
 
-        XCTAssertTrue(viewModel.canSave(draft))
+        #expect(viewModel.canSave(draft))
     }
 
-    func testSaveCreatesExpenseWithUppercasedCurrencyAndTrimmedDescription() async {
+    @Test("Save Creates Expense With Uppercased Currency And Trimmed Description")
+    func saveCreatesExpenseWithUppercasedCurrencyAndTrimmedDescription() async {
         let participant = TestData.participant
         let repository = MockExpenseRepository()
         let viewModel = ExpenseFormViewModel(
@@ -77,11 +82,11 @@ final class ExpenseFormViewModelTests: XCTestCase {
         )
 
         let didSave = await viewModel.saveExpense(from: draft, receiptImageData: nil)
-        XCTAssertTrue(didSave)
+        #expect(didSave)
 
         let expenses = try? await repository.fetchExpenses(tripId: TestData.trip.id)
-        XCTAssertEqual(expenses?.first?.description, "Dinner")
-        XCTAssertEqual(expenses?.first?.currencyCode, "COP")
-        XCTAssertEqual(expenses?.first?.amountCents, 10000)
+        #expect(expenses?.first?.description == "Dinner")
+        #expect(expenses?.first?.currencyCode == "COP")
+        #expect(expenses?.first?.amountCents == 10000)
     }
 }

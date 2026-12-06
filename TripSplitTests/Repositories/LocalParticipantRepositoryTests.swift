@@ -5,12 +5,14 @@
 //  Created by Santiago Varela on 15/11/26.
 //
 
+import Foundation
 import SwiftData
+import Testing
 @testable import TripSplit
-import XCTest
 
 @MainActor
-final class LocalParticipantRepositoryTests: XCTestCase {
+@Suite("LocalParticipantRepository")
+struct LocalParticipantRepositoryTests {
     // MARK: - Helpers
 
     private struct TestEnvironment {
@@ -56,7 +58,8 @@ final class LocalParticipantRepositoryTests: XCTestCase {
 
     // MARK: - Fetch Participants
 
-    func testFetchParticipants_whenDatabaseIsEmpty() async throws {
+    @Test("Fetch Participants When Database Is Empty")
+    func fetchParticipants_whenDatabaseIsEmpty() async throws {
         let environment = try makeSUT()
         let sut = environment.sut
         let context = environment.context
@@ -66,10 +69,11 @@ final class LocalParticipantRepositoryTests: XCTestCase {
             tripId: TestData.trip.id
         )
 
-        XCTAssertTrue(participants.isEmpty)
+        #expect(participants.isEmpty)
     }
 
-    func testFetchParticipants_returnsOnlyParticipantsFromRequestedTrip() async throws {
+    @Test("Fetch Participants Returns Only Participants From Requested Trip")
+    func fetchParticipants_returnsOnlyParticipantsFromRequestedTrip() async throws {
         let environment = try makeSUT()
         let sut = environment.sut
         let context = environment.context
@@ -91,14 +95,12 @@ final class LocalParticipantRepositoryTests: XCTestCase {
             tripId: TestData.trip.id
         )
 
-        XCTAssertEqual(participants.count, 1)
-        XCTAssertEqual(
-            participants.first?.id,
-            TestData.participant.id
-        )
+        #expect(participants.count == 1)
+        #expect(participants.first?.id == TestData.participant.id)
     }
 
-    func testFetchParticipants_ordersByCreationDate() async throws {
+    @Test("Fetch Participants Orders By Creation Date")
+    func fetchParticipants_ordersByCreationDate() async throws {
         let environment = try makeSUT()
         let sut = environment.sut
         let context = environment.context
@@ -131,13 +133,11 @@ final class LocalParticipantRepositoryTests: XCTestCase {
             tripId: TestData.trip.id
         )
 
-        XCTAssertEqual(
-            participants.map(\.id),
-            [earlierParticipant.id, laterParticipant.id]
-        )
+        #expect(participants.map(\.id) == [earlierParticipant.id, laterParticipant.id])
     }
 
-    func testFetchParticipantCounts_returnsCountsForRequestedTripsInOneOperation() async throws {
+    @Test("Fetch Participant Counts Returns Counts For Requested Trips In One Operation")
+    func fetchParticipantCounts_returnsCountsForRequestedTripsInOneOperation() async throws {
         let environment = try makeSUT()
         let sut = environment.sut
         let context = environment.context
@@ -158,13 +158,14 @@ final class LocalParticipantRepositoryTests: XCTestCase {
             for: [TestData.trip.id, TestData.anotherTrip.id]
         )
 
-        XCTAssertEqual(counts[TestData.trip.id], 2)
-        XCTAssertEqual(counts[TestData.anotherTrip.id], 0)
+        #expect(counts[TestData.trip.id] == 2)
+        #expect(counts[TestData.anotherTrip.id] == 0)
     }
 
     // MARK: - Add Participant
 
-    func testAddParticipant_insertsParticipantToTrip() async throws {
+    @Test("Add Participant Inserts Participant To Trip")
+    func addParticipant_insertsParticipantToTrip() async throws {
         let environment = try makeSUT()
         let sut = environment.sut
         let context = environment.context
@@ -180,34 +181,31 @@ final class LocalParticipantRepositoryTests: XCTestCase {
             tripId: TestData.trip.id
         )
 
-        XCTAssertEqual(participants.count, 1)
-        XCTAssertEqual(
-            participants.first?.id,
-            TestData.participant.id
-        )
+        #expect(participants.count == 1)
+        #expect(participants.first?.id == TestData.participant.id)
     }
 
-    func testAddParticipant_whenTripDoesNotExist_throwsNotFound() async throws {
+    @Test("Add Participant When Trip Does Not Exist Throws Not Found")
+    func addParticipant_whenTripDoesNotExist_throwsNotFound() async throws {
         let environment = try makeSUT()
         let sut = environment.sut
 
-        do {
+        let error = await #expect(throws: RepositoryError.self) {
             try await sut.addParticipant(
                 TestData.participant,
                 to: UUID()
             )
-
-            XCTFail("Expected RepositoryError.notFound")
-        } catch RepositoryError.notFound {
-            // Expected error
-        } catch {
-            XCTFail("Unexpected error: \(error)")
+        }
+        guard case .notFound = error else {
+            Issue.record("Expected RepositoryError.notFound, got \(String(describing: error))")
+            return
         }
     }
 
     // MARK: - Update Participant
 
-    func testUpdateParticipant_updatesExistingParticipant() async throws {
+    @Test("Update Participant Updates Existing Participant")
+    func updateParticipant_updatesExistingParticipant() async throws {
         let environment = try makeSUT()
         let sut = environment.sut
         let context = environment.context
@@ -232,32 +230,29 @@ final class LocalParticipantRepositoryTests: XCTestCase {
             tripId: TestData.trip.id
         )
 
-        XCTAssertEqual(participants.count, 1)
-        XCTAssertEqual(participants.first?.name, "Santiago Updated")
-        XCTAssertEqual(
-            participants.first?.email,
-            "updated@example.com"
-        )
+        #expect(participants.count == 1)
+        #expect(participants.first?.name == "Santiago Updated")
+        #expect(participants.first?.email == "updated@example.com")
     }
 
-    func testUpdateParticipant_whenParticipantDoesNotExist_throwsNotFound() async throws {
+    @Test("Update Participant When Participant Does Not Exist Throws Not Found")
+    func updateParticipant_whenParticipantDoesNotExist_throwsNotFound() async throws {
         let environment = try makeSUT()
         let sut = environment.sut
 
-        do {
+        let error = await #expect(throws: RepositoryError.self) {
             try await sut.updateParticipant(TestData.participant)
-
-            XCTFail("Expected RepositoryError.notFound")
-        } catch RepositoryError.notFound {
-            // Expected error
-        } catch {
-            XCTFail("Unexpected error: \(error)")
+        }
+        guard case .notFound = error else {
+            Issue.record("Expected RepositoryError.notFound, got \(String(describing: error))")
+            return
         }
     }
 
     // MARK: - Delete Participant
 
-    func testDeleteParticipant_removesExistingParticipant() async throws {
+    @Test("Delete Participant Removes Existing Participant")
+    func deleteParticipant_removesExistingParticipant() async throws {
         let environment = try makeSUT()
         let sut = environment.sut
         let context = environment.context
@@ -277,20 +272,21 @@ final class LocalParticipantRepositoryTests: XCTestCase {
             tripId: TestData.trip.id
         )
 
-        XCTAssertTrue(participants.isEmpty)
+        #expect(participants.isEmpty)
     }
 
-    func testDeleteParticipant_whenUsedByExpense_throwsParticipantHasFinancialData() async throws {
+    @Test("Delete Participant When Used By Expense Throws Participant Has Financial Data")
+    func deleteParticipant_whenUsedByExpense_throwsParticipantHasFinancialData() async throws {
         let environment = try makeSUT()
         let context = environment.context
         try insertTrip(TestData.trip, into: context)
         try await environment.sut.addParticipant(TestData.participant, to: TestData.trip.id)
         try await environment.sut.addParticipant(TestData.anotherParticipant, to: TestData.trip.id)
 
-        let trip = try XCTUnwrap(
+        let trip = try #require(
             context.fetch(FetchDescriptor<TripEntity>()).first
         )
-        let payer = try XCTUnwrap(
+        let payer = try #require(
             trip.participants.first { $0.id == TestData.participant.id }
         )
         let expense = ExpenseEntity(
@@ -305,31 +301,31 @@ final class LocalParticipantRepositoryTests: XCTestCase {
         context.insert(expense)
         try context.save()
 
-        do {
+        let error = await #expect(throws: RepositoryError.self) {
             try await environment.sut.deleteParticipant(id: TestData.participant.id)
-            XCTFail("Expected RepositoryError.participantHasFinancialData")
-        } catch RepositoryError.participantHasFinancialData {
-            // Expected.
+        }
+        guard case .participantHasFinancialData = error else {
+            Issue.record("Expected RepositoryError.participantHasFinancialData, got \(String(describing: error))")
+            return
         }
 
         let remainingParticipants = try await environment.sut.fetchParticipants(
             tripId: TestData.trip.id
         )
-        XCTAssertEqual(remainingParticipants.count, 2)
+        #expect(remainingParticipants.count == 2)
     }
 
-    func testDeleteParticipant_whenParticipantDoesNotExist_throwsNotFound() async throws {
+    @Test("Delete Participant When Participant Does Not Exist Throws Not Found")
+    func deleteParticipant_whenParticipantDoesNotExist_throwsNotFound() async throws {
         let environment = try makeSUT()
         let sut = environment.sut
 
-        do {
+        let error = await #expect(throws: RepositoryError.self) {
             try await sut.deleteParticipant(id: UUID())
-
-            XCTFail("Expected RepositoryError.notFound")
-        } catch RepositoryError.notFound {
-            // Expected error
-        } catch {
-            XCTFail("Unexpected error: \(error)")
+        }
+        guard case .notFound = error else {
+            Issue.record("Expected RepositoryError.notFound, got \(String(describing: error))")
+            return
         }
     }
 }

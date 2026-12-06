@@ -1,9 +1,12 @@
+import Foundation
+import Testing
 @testable import TripSplit
-import XCTest
 
 @MainActor
-final class SwiftDataIntegrationTests: XCTestCase {
-    func testTripExpenseAndBalanceFlowUsesSwiftDataRepositories() async throws {
+@Suite("SwiftDataIntegration")
+struct SwiftDataIntegrationTests {
+    @Test("Trip Expense And Balance Flow Uses SwiftData Repositories")
+    func tripExpenseAndBalanceFlowUsesSwiftDataRepositories() async throws {
         let container = try DependencyContainer(environment: .testing)
         let dependencies = container.appDependencies
         let trip = Trip(
@@ -48,16 +51,17 @@ final class SwiftDataIntegrationTests: XCTestCase {
         let loadedExpenses = try await dependencies.expenseRepository.fetchExpenses(tripId: trip.id)
         let debts = try await dependencies.balanceUseCase.calculateBalances(for: trip.id)
 
-        XCTAssertEqual(loadedTrips.map(\.id), [trip.id])
-        XCTAssertEqual(loadedParticipants.count, 2)
-        XCTAssertEqual(loadedExpenses.count, 1)
-        XCTAssertEqual(debts.count, 1)
-        XCTAssertEqual(debts.first?.debtorName, debtor.name)
-        XCTAssertEqual(debts.first?.creditorName, payer.name)
-        XCTAssertEqual(debts.first?.amountCents, 5000)
+        #expect(loadedTrips.map(\.id) == [trip.id])
+        #expect(loadedParticipants.count == 2)
+        #expect(loadedExpenses.count == 1)
+        #expect(debts.count == 1)
+        #expect(debts.first?.debtorName == debtor.name)
+        #expect(debts.first?.creditorName == payer.name)
+        #expect(debts.first?.amountCents == 5000)
     }
 
-    func testDeletingTripRemovesItsParticipantsAndExpenses() async throws {
+    @Test("Deleting Trip Removes Its Participants And Expenses")
+    func deletingTripRemovesItsParticipantsAndExpenses() async throws {
         let container = try DependencyContainer(environment: .testing)
         let dependencies = container.appDependencies
         let trip = Trip(
@@ -76,8 +80,8 @@ final class SwiftDataIntegrationTests: XCTestCase {
         let remainingParticipants = try await dependencies.participantRepository.fetchParticipants(tripId: trip.id)
         let remainingExpenses = try await dependencies.expenseRepository.fetchExpenses(tripId: trip.id)
 
-        XCTAssertTrue(remainingTrips.isEmpty)
-        XCTAssertTrue(remainingParticipants.isEmpty)
-        XCTAssertTrue(remainingExpenses.isEmpty)
+        #expect(remainingTrips.isEmpty)
+        #expect(remainingParticipants.isEmpty)
+        #expect(remainingExpenses.isEmpty)
     }
 }
